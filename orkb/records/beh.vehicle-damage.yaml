@@ -1,0 +1,31 @@
+id: beh.vehicle-damage
+kind: behavior
+title: Independent OpenRage vehicle damage state
+summary: >
+  Data-driven impact handling for normalized zone deformation, authored glass states,
+  one-time detachable parts, and renderer/physics-neutral debris handoff commands.
+  Collision code supplies impact data; no commercial damage solver is reproduced.
+status: tested
+confidence: low
+subsystem: physics
+format: openrage
+compatibility: [openrage]
+tags: [vehicle, damage, deformation, glass, fragments]
+sources: [src.codewalker, src.ragekit-docs]
+depends_on: [fmt.ybn.foundation, fmt.yft.legacy.gta5, beh.aabb-vehicle-controller]
+implements: []
+related: [sys.live-entities, unk.vehicle-physics-solver]
+spec_path: research/specifications/vehicle-damage.md
+impl_paths:
+  - crates/openrage-physics/src/damage.rs
+  - crates/openrage-physics/src/lib.rs
+notes: >
+  independent_design. Zones, thresholds, deformation scale, glass transitions, and
+  debris lifetimes are OpenRage-authored controls. Public format references provide
+  only YBN/YFT context; no handling.meta or retail fragment semantics are imported.
+limitations:
+  - "No contact manifold, mass-ratio solver, raycast, or binary YBN integration"
+  - "No vertex-buffer deformation, mesh swap, particles, or renderer integration"
+  - "No parsed YFT constraint, bone, break threshold, handling.meta, or vehicle metadata"
+  - "No retail crash, glass, or detached-physics parity claim"
+updated: "2026-12-11"

@@ -1,0 +1,24 @@
+id: beh.animal-gait
+kind: behavior
+title: OpenRage animal gait selector
+summary: >
+  Original semantic animal gait selector for stand, walk, trot, canter, and gallop,
+  with bounded agitation, turn-rate control scaling, and an authored stop-match request.
+status: tested
+confidence: low
+subsystem: animation
+compatibility: [openrage]
+tags: [animal, horse, gait, locomotion, animation]
+sources: [src.rockstar-gdc-horses2021]
+depends_on: [beh.locomotion]
+implements: []
+related: [beh.character-response, sys.audio-control]
+spec_path: research/specifications/animal-gait.md
+impl_paths: [crates/openrage-animation/src/animal.rs]
+notes: >
+  independent_design. Public GDC material motivates studying animal locomotion; every
+  threshold, state, output, and stop rule is OpenRage-authored.
+limitations:
+  - "No horse AI, navmesh, terrain markings, foot IK, motion matching, animal skeleton, or retail clip data"
+  - "Stop-match is an authored-animation request, not a reproduction of a named game technique"
+updated: "2026-12-11"

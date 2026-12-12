@@ -7,6 +7,12 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 rust-version.workspace = true
+build = "build.rs"
+
+[features]
+default = []
+# Builds the pinned official Bullet submodule through CMake and enables its C ABI bridge.
+bullet-backend = []
 
 [dependencies]
 openrage-core = { workspace = true }

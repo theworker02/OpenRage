@@ -202,9 +202,7 @@ impl VehicleController {
             let mut pushed = false;
             for aabb in solids {
                 for corner in Self::sample_corners(body) {
-                    if let Some(push) =
-                        sphere_aabb_depenetrate(corner, radius, *aabb)
-                    {
+                    if let Some(push) = sphere_aabb_depenetrate(corner, radius, *aabb) {
                         body.position.x += push.x;
                         body.position.y += push.y;
                         body.position.z += push.z;
@@ -224,9 +222,7 @@ impl VehicleController {
         let bottom = body.position.z - body.half_extents.z + self.skin;
         let probe = Vec3::new(body.position.x, body.position.y, bottom - 0.05);
         let r = body.half_extents.x.min(body.half_extents.y) * 0.4;
-        solids
-            .iter()
-            .any(|a| sphere_aabb_overlaps(probe, r, *a))
+        solids.iter().any(|a| sphere_aabb_overlaps(probe, r, *a))
     }
 }
 
@@ -261,7 +257,11 @@ mod tests {
     #[test]
     fn enter_radius_detects_nearby_feet() {
         let v = VehicleBody::default();
-        let near = Vec3::new(v.position.x + 0.5, v.position.y, v.position.z - v.half_extents.z);
+        let near = Vec3::new(
+            v.position.x + 0.5,
+            v.position.y,
+            v.position.z - v.half_extents.z,
+        );
         let far = Vec3::new(v.position.x + 10.0, v.position.y, 0.0);
         let ctrl = VehicleController::default();
         assert!(v.distance_to_feet(near) < ctrl.enter_radius);

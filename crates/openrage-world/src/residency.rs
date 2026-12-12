@@ -5,12 +5,10 @@
 //! `spawn_blocking` decode, evict non-resident cache entries, and build a
 //! filtered placement scene from the warmed library.
 
-use crate::drawable_lib::{DrawableFileRequest, DrawableLibrary};
-use crate::place::{
-    build_placement_scene_with_library, default_asset_root_for, PlacementScene,
-};
-use crate::resolve::{ResolveReport, ResolvedEntity, WorldBlockFixture};
 use crate::ResolveError;
+use crate::drawable_lib::{DrawableFileRequest, DrawableLibrary};
+use crate::place::{PlacementScene, build_placement_scene_with_library, default_asset_root_for};
+use crate::resolve::{ResolveReport, ResolvedEntity, WorldBlockFixture};
 use openrage_math::Vec3;
 use openrage_streaming::{ResidencyReport, StreamCandidate, StreamingBudget, StreamingSystem};
 use openrage_vfs::VirtualFs;
@@ -85,10 +83,7 @@ impl WorldStreamer {
     ) -> Result<(PlacementScene, StreamPlaceReport), ResolveError> {
         let report = fixture.resolve()?;
         let candidates = candidates_from_report(&report);
-        let residency = self
-            .streaming
-            .update_residency(camera, &candidates)
-            .clone();
+        let residency = self.streaming.update_residency(camera, &candidates).clone();
 
         let resident: BTreeSet<usize> = residency
             .decisions
@@ -256,8 +251,7 @@ mod tests {
     }
 
     fn drawables_dir() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/world/drawables")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/world/drawables")
     }
 
     #[test]

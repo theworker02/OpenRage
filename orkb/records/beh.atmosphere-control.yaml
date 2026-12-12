@@ -1,0 +1,25 @@
+id: beh.atmosphere-control
+kind: behavior
+title: OpenRage shared atmosphere control model
+summary: >
+  Original validated atmosphere profile that derives consistent transmittance,
+  scattering, distance, and quality controls for viewport, reflection, and probe consumers.
+status: tested
+confidence: low
+subsystem: render
+compatibility: [openrage]
+tags: [atmosphere, volumetric, fog, scattering, reflection, probe]
+sources: [src.rockstar-siggraph2019]
+depends_on: [sys.render]
+implements: []
+related: [sys.weather-time]
+spec_path: research/specifications/atmosphere-control.md
+impl_paths: [crates/openrage-render/src/atmosphere.rs]
+notes: >
+  independent_design. SIGGRAPH context supports a unified atmospheric system across
+  viewport, reflections, and irradiance; all parameters, equations, and quality tiers
+  here are OpenRage-authored.
+limitations:
+  - "No voxelization, voxel storage, raymarching GPU pass, temporal reprojection, cloud simulation, or indirect-light probe renderer"
+  - "No retail timecycle, artist tool, weather data, or image/parity claim"
+updated: "2026-12-11"

@@ -19,6 +19,8 @@ related: [fmt.ydr.legacy.gta5, fmt.ydd.legacy.gta5]
 spec_path: research/specifications/yft.md
 impl_paths:
   - crates/openrage-assets/src/yft.rs
+  - crates/openrage-world/src/binary_import.rs
+  - tools/openrage-inspect/src/main.rs
 notes: >
   Main fragDrawable, extra array, bone pose walk, and PhysicsLOD1 children
   (bone tag / group index / D3D transforms + PositionOffset) covered by

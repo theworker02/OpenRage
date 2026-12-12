@@ -1,0 +1,19 @@
+id: src.rockstar-gdc-audio2014
+title: The Sound of Grand Theft Auto V
+url: https://www.gdcvault.com/play/1020247/The-Sound-of-Grand-Theft
+kind: presentation
+commit: null
+version: "GDC 2014"
+retrieved: "2026-12-11"
+http_status: 200
+license: "Presentation materials; citation only"
+redistribution: "Do not copy slides, audio, or implementation code"
+paths: []
+topics: [audio, dsp, synthesis, gta5]
+limitations:
+  - "High-level talk description does not establish binary container layouts or API contracts"
+derived_from: []
+related: []
+notes: >
+  GDC description attributes GTA V audio advances to real-time synthesis and DSP,
+  but does not publicly specify audEngine implementation or metadata layouts.

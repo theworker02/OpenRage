@@ -105,9 +105,7 @@ impl ArchetypeIndex {
     }
 
     pub fn contains_ytyp(&self, name: &str) -> bool {
-        self.ytyp_names
-            .iter()
-            .any(|n| n.eq_ignore_ascii_case(name))
+        self.ytyp_names.iter().any(|n| n.eq_ignore_ascii_case(name))
     }
 
     pub fn get(&self, archetype_name: &str) -> Option<&(String, Archetype)> {
@@ -217,10 +215,7 @@ pub fn resolve_ymap(ymap: &YmapDocument, index: &ArchetypeIndex) -> Result<Resol
         ymap_name: ymap.name.clone(),
         entities,
         unique_dependencies: unique.into_iter().collect(),
-        orkb_ids: vec![
-            "fmt.ymap.foundation".into(),
-            "fmt.ytyp.foundation".into(),
-        ],
+        orkb_ids: vec!["fmt.ymap.foundation".into(), "fmt.ytyp.foundation".into()],
     })
 }
 
@@ -281,8 +276,8 @@ impl WorldBlockFixture {
     }
 
     pub fn from_path(path: impl AsRef<Path>) -> Result<Self> {
-        let s = std::fs::read_to_string(path.as_ref())
-            .map_err(|e| ResolveError::Io(e.to_string()))?;
+        let s =
+            std::fs::read_to_string(path.as_ref()).map_err(|e| ResolveError::Io(e.to_string()))?;
         Self::from_json_str(&s)
     }
 
@@ -402,18 +397,28 @@ mod tests {
         assert_eq!(report.entities.len(), 4);
         assert_eq!(report.entities[1].asset_type, AssetType::Drawable);
         assert_eq!(report.entities[1].parent_index, 0);
-        assert!(report.entities[1].dependencies.iter().any(|d| {
-            d.kind == AssetDepKind::Drawable && d.name == "or_prop_crate"
-        }));
-        assert!(report.entities[1].dependencies.iter().any(|d| {
-            d.kind == AssetDepKind::TextureDictionary && d.name == "or_prop_crate"
-        }));
-        assert!(report.entities[2].dependencies.iter().any(|d| {
-            d.kind == AssetDepKind::DrawableDictionary && d.name == "or_ped_heads"
-        }));
-        assert!(report.entities[2].dependencies.iter().any(|d| {
-            d.kind == AssetDepKind::DrawableEntry && d.name == "or_head_001"
-        }));
+        assert!(
+            report.entities[1]
+                .dependencies
+                .iter()
+                .any(|d| { d.kind == AssetDepKind::Drawable && d.name == "or_prop_crate" })
+        );
+        assert!(
+            report.entities[1].dependencies.iter().any(|d| {
+                d.kind == AssetDepKind::TextureDictionary && d.name == "or_prop_crate"
+            })
+        );
+        assert!(
+            report.entities[2].dependencies.iter().any(|d| {
+                d.kind == AssetDepKind::DrawableDictionary && d.name == "or_ped_heads"
+            })
+        );
+        assert!(
+            report.entities[2]
+                .dependencies
+                .iter()
+                .any(|d| { d.kind == AssetDepKind::DrawableEntry && d.name == "or_head_001" })
+        );
         assert!(report.entities[3].dependencies.is_empty());
         assert!(report.unique_dependencies.len() >= 4);
     }
@@ -445,10 +450,12 @@ mod tests {
         assert_eq!(report.ymap_name, "openrage_block");
         assert_eq!(report.entities.len(), 4);
         assert_eq!(report.entities[1].parent_index, 0);
-        assert!(report
-            .unique_dependencies
-            .iter()
-            .any(|d| d.kind == AssetDepKind::Drawable));
+        assert!(
+            report
+                .unique_dependencies
+                .iter()
+                .any(|d| d.kind == AssetDepKind::Drawable)
+        );
     }
 
     #[test]

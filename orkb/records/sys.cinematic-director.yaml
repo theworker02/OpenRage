@@ -1,0 +1,29 @@
+id: sys.cinematic-director
+kind: subsystem
+title: OpenRage idle and cinematic director
+summary: >
+  Engine-neutral state machine for deadzone-aware idle entry, eligibility checks,
+  collision-validated non-repeating shots, HUD/letterbox blend output, and optional
+  host-owned auto-cruise intent.
+status: tested
+confidence: low
+subsystem: runtime
+compatibility: [openrage]
+tags: [camera, cinematic, idle, hud, input, auto-cruise]
+sources: [src.ragekit-docs]
+depends_on: [arch.host-adapters, beh.task-scheduler]
+implements: []
+related: [sys.render, sys.weather-time]
+spec_path: research/specifications/cinematic-director.md
+impl_paths:
+  - crates/openrage-runtime/src/cinematic.rs
+  - crates/openrage-runtime/src/host.rs
+notes: >
+  independent_design. Public context only informs the general separation of camera,
+  input, task, and presentation domains. All state transitions, shot templates,
+  timings, and handoff rules are OpenRage-authored.
+limitations:
+  - "No renderer camera application, HUD drawing, post-processing, raycast implementation, or terrain collision"
+  - "No navmesh, road graph, vehicle/horse controller, POI search, camera asset, or AI task mutation"
+  - "No private camDirector or retail cinematic behavior claim"
+updated: "2026-12-11"

@@ -1,23 +1,23 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
-use openrage_animation::{validate_drawable_skin, IndependentClip, TrsKey};
+use openrage_animation::{IndependentClip, TrsKey, validate_drawable_skin};
 use openrage_assets::{
-    parse_drawable, AssetKind, DrawableAsset, DrawableDictionaryAsset, FixtureAsset, FragmentAsset,
-    ParsedDrawable, ParsedSkeleton, SkinStreams, TextureDictionaryAsset,
+    AssetKind, DrawableAsset, DrawableDictionaryAsset, FixtureAsset, FragmentAsset, ParsedDrawable,
+    ParsedSkeleton, SkinStreams, TextureDictionaryAsset, parse_drawable,
 };
-use openrage_interop::{write_glb, GltfExportOptions, GltfExportRequest};
+use openrage_interop::{GltfExportOptions, GltfExportRequest, write_glb};
 use openrage_math::Vec3;
 use openrage_rpf::RpfArchive;
 use openrage_rsc::ResourceFile;
-use openrage_runtime::{Engine, EngineConfig};
+use openrage_runtime::{Engine, EngineConfig, LiveEditRegistry, TuneValue};
 use openrage_streaming::{StreamingBudget, StreamingSystem};
 use openrage_vfs::VirtualFs;
 use openrage_world::{
-    candidates_from_report, default_asset_root_for, stream_place_world_vfs, WorldBlockFixture,
-    WorldStreamer,
+    VehicleMetaDocument, WorldBlockFixture, WorldStreamer, candidates_from_report,
+    default_asset_root_for, import_yft_fragment, stream_place_world_vfs,
 };
-use std::sync::Arc;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -32,7 +32,9 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    Info { archive: PathBuf },
+    Info {
+        archive: PathBuf,
+    },
     List {
         archive: PathBuf,
         #[arg(default_value = "")]
@@ -49,10 +51,16 @@ enum Commands {
         #[arg(long)]
         all: bool,
     },
-    Probe { file: PathBuf },
-    Runtime { archives: Vec<PathBuf> },
+    Probe {
+        file: PathBuf,
+    },
+    Runtime {
+        archives: Vec<PathBuf>,
+    },
     /// Structural skin/skeleton checks on a user-supplied .ydr/.yft/.ydd (no data leaves the machine).
-    ValidateSkin { file: PathBuf },
+    ValidateSkin {
+        file: PathBuf,
+    },
     /// Resolve a world-block JSON fixture (YMAP + YTYP) to drawable/texture deps.
     ResolveWorld {
         /// Path to tests/fixtures/world/*.json (or any WorldBlockFixture JSON)
@@ -157,6 +165,48 @@ enum Commands {
         #[arg(long, default_value_t = 256)]
         max_ops: usize,
     },
+    /// Compile an internal OpenScript source file into synthetic IR and optionally run it.
+    CompileScript {
+        /// Path to an OpenRage-authored .ors source file
+        file: PathBuf,
+        /// Run the compiled program after static validation
+        #[arg(long)]
+        run: bool,
+        /// Simulated seconds when --run is set
+        #[arg(long, default_value_t = 1.0)]
+        seconds: f32,
+        /// Fixed step Hz when --run is set
+        #[arg(long, default_value_t = 60.0)]
+        hz: f32,
+        /// Max IR ops per tick when --run is set
+        #[arg(long, default_value_t = 256)]
+        max_ops: usize,
+    },
+    /// Import the supported named-field subset of an XML vehicle metadata file.
+    ImportVehicleMeta {
+        file: PathBuf,
+    },
+    /// Import documented legacy YFT physics-child anchors into an OpenRage binding.
+    ImportYft {
+        file: PathBuf,
+        /// OpenRage-owned archetype name that receives the imported anchors.
+        #[arg(long)]
+        archetype: String,
+    },
+    /// Inspect, batch-edit, save, or load validated local live-tuning values.
+    LiveEdit {
+        /// Apply `id=value`; repeat for an atomic batch.
+        #[arg(long)]
+        set: Vec<String>,
+        /// Load a versioned local JSON preset before applying --set values.
+        #[arg(long)]
+        load: Option<PathBuf>,
+        /// Write the resulting state as a versioned local JSON preset.
+        #[arg(long)]
+        save: Option<PathBuf>,
+        #[arg(long, default_value = "cli-preset")]
+        preset_name: String,
+    },
     /// Step OpenRage clock + weather (`sys.weather-time`).
     SimWeather {
         #[arg(long, default_value_t = 12)]
@@ -253,6 +303,21 @@ fn main() -> Result<()> {
             hz,
             max_ops,
         } => cmd_run_script(file, seconds, hz, max_ops),
+        Commands::CompileScript {
+            file,
+            run,
+            seconds,
+            hz,
+            max_ops,
+        } => cmd_compile_script(file, run, seconds, hz, max_ops),
+        Commands::ImportVehicleMeta { file } => cmd_import_vehicle_meta(file),
+        Commands::ImportYft { file, archetype } => cmd_import_yft(file, archetype),
+        Commands::LiveEdit {
+            set,
+            load,
+            save,
+            preset_name,
+        } => cmd_live_edit(set, load, save, preset_name),
         Commands::SimWeather {
             hour,
             minute,
@@ -265,13 +330,112 @@ fn main() -> Result<()> {
     }
 }
 
+fn cmd_live_edit(
+    set: Vec<String>,
+    load: Option<PathBuf>,
+    save: Option<PathBuf>,
+    preset_name: String,
+) -> Result<()> {
+    let mut engine = Engine::new(EngineConfig::default());
+    if let Some(path) = load {
+        let preset =
+            LiveEditRegistry::read_preset(&path).map_err(|error| anyhow::anyhow!(error))?;
+        engine
+            .apply_live_edit_preset(&preset)
+            .map_err(|error| anyhow::anyhow!(error))?;
+    }
+    let mut edits = Vec::new();
+    for change in set {
+        let (id, raw) = change.split_once('=').context("--set must be id=value")?;
+        let property = engine
+            .live_edit
+            .property(id)
+            .context("unknown live-edit property")?;
+        let value = match &property.value {
+            TuneValue::Bool(_) => TuneValue::Bool(raw.parse().context("expected true or false")?),
+            TuneValue::Float(_) => TuneValue::Float(raw.parse().context("expected a float")?),
+            TuneValue::Choice(_) => TuneValue::Choice(raw.into()),
+        };
+        edits.push((id.to_owned(), value));
+    }
+    engine
+        .apply_live_edit_batch(&edits)
+        .map_err(|error| anyhow::anyhow!(error))?;
+    if let Some(path) = save {
+        let preset = engine.live_edit.preset(preset_name);
+        LiveEditRegistry::write_preset(&path, &preset).map_err(|error| anyhow::anyhow!(error))?;
+        println!("saved {}", path.display());
+    }
+    let snapshot = engine.live_edit.snapshot();
+    println!(
+        "revision={} overlays={:?}",
+        snapshot.revision, snapshot.overlays
+    );
+    for property in snapshot.properties {
+        println!(
+            "{} [{}] {:?} live_safe={}",
+            property.id, property.group, property.value, property.live_safe
+        );
+    }
+    println!("ORKB: sys.live-edit");
+    for event in engine.live_edit.audit() {
+        println!(
+            "audit revision={} {}={:?}",
+            event.revision, event.id, event.value
+        );
+    }
+    Ok(())
+}
+
+fn cmd_import_vehicle_meta(file: PathBuf) -> Result<()> {
+    let document = VehicleMetaDocument::from_path(&file)
+        .with_context(|| format!("importing vehicle metadata {}", file.display()))?;
+    println!("vehicles={}", document.vehicles.len());
+    for vehicle in document.vehicles {
+        println!(
+            "  model={} handling={} layout={} class={} audio={}",
+            vehicle.model_name,
+            vehicle.handling_name.as_deref().unwrap_or("-"),
+            vehicle.layout_name.as_deref().unwrap_or("-"),
+            vehicle.vehicle_class.as_deref().unwrap_or("-"),
+            vehicle.audio_name.as_deref().unwrap_or("-"),
+        );
+    }
+    println!("ORKB: fmt.vehicle-meta-xml");
+    Ok(())
+}
+
+fn cmd_import_yft(file: PathBuf, archetype: String) -> Result<()> {
+    let bytes = std::fs::read(&file).with_context(|| format!("reading {}", file.display()))?;
+    let imported = import_yft_fragment(archetype, &bytes)
+        .with_context(|| format!("importing YFT {}", file.display()))?;
+    println!(
+        "fragment={} anchors={}",
+        imported.binding.fragment_ref,
+        imported.binding.bones.len()
+    );
+    for bone in &imported.binding.bones {
+        let translation = bone.local_offset.translation();
+        println!(
+            "  {} at ({:.3}, {:.3}, {:.3})",
+            bone.name, translation.x, translation.y, translation.z
+        );
+    }
+    println!("ORKB: {}", imported.source_orkb_ids.join(", "));
+    Ok(())
+}
+
 fn cmd_resolve_world(file: PathBuf) -> Result<()> {
     let fixture = WorldBlockFixture::from_path(&file)
         .with_context(|| format!("loading world fixture {}", file.display()))?;
     let report = fixture
         .resolve()
         .with_context(|| format!("resolving {}", file.display()))?;
-    println!("ymap={} entities={}", report.ymap_name, report.entities.len());
+    println!(
+        "ymap={} entities={}",
+        report.ymap_name,
+        report.entities.len()
+    );
     println!("ORKB: {}", report.orkb_ids.join(", "));
     for e in &report.entities {
         println!(
@@ -382,8 +546,8 @@ fn cmd_sim_weather(
 ) -> Result<()> {
     use openrage_runtime::{WeatherKind, WeatherSystem};
 
-    let kind = WeatherKind::parse(&weather)
-        .with_context(|| format!("unknown weather `{weather}`"))?;
+    let kind =
+        WeatherKind::parse(&weather).with_context(|| format!("unknown weather `{weather}`"))?;
     let mut w = WeatherSystem::default();
     w.set_clock(hour, minute, 0);
     w.time_scale = time_scale;
@@ -411,18 +575,52 @@ fn cmd_sim_weather(
             );
         }
     }
-    println!(
-        "active={} ORKB: sys.weather-time",
-        w.active_weather()
-    );
+    println!("active={} ORKB: sys.weather-time", w.active_weather());
     Ok(())
 }
 
 fn cmd_run_script(file: PathBuf, seconds: f32, hz: f32, max_ops: usize) -> Result<()> {
-    use openrage_script::{ScriptProgram, ScriptSystem, ThreadState};
+    use openrage_script::ScriptProgram;
 
     let program = ScriptProgram::from_path(&file)
         .map_err(|e| anyhow::anyhow!("loading script {}: {e}", file.display()))?;
+    run_script_program(program, seconds, hz, max_ops)
+}
+
+fn cmd_compile_script(
+    file: PathBuf,
+    run: bool,
+    seconds: f32,
+    hz: f32,
+    max_ops: usize,
+) -> Result<()> {
+    use openrage_script::{ScriptSystem, compile_openscript};
+
+    let source = std::fs::read_to_string(&file)
+        .with_context(|| format!("reading OpenScript source {}", file.display()))?;
+    let sys = ScriptSystem::new().map_err(|e| anyhow::anyhow!("native host: {e}"))?;
+    let program = compile_openscript(&source, &sys.host.registry)
+        .map_err(|e| anyhow::anyhow!("compiling {}: {e}", file.display()))?;
+    println!(
+        "compiled OpenScript program={} ir_ops={} ORKB: {}",
+        program.name,
+        program.code.len(),
+        program.orkb_ids.join(", ")
+    );
+    if run {
+        run_script_program(program, seconds, hz, max_ops)?;
+    }
+    Ok(())
+}
+
+fn run_script_program(
+    program: openrage_script::ScriptProgram,
+    seconds: f32,
+    hz: f32,
+    max_ops: usize,
+) -> Result<()> {
+    use openrage_script::{ScriptSystem, ThreadState};
+
     let orkb = program.orkb_ids.clone();
     let name = program.name.clone();
     let mut sys = ScriptSystem::new().map_err(|e| anyhow::anyhow!("native host: {e}"))?;
@@ -847,7 +1045,11 @@ fn cmd_validate_skin(file: PathBuf) -> Result<()> {
         "ydr" => vec![(name.clone(), parse_drawable(&ResourceFile::parse(&data)?)?)],
         "yft" => {
             let frag = FragmentAsset::from_bytes(&name, &data)?;
-            let mut v: Vec<_> = frag.drawable.into_iter().map(|d| (format!("{name} main"), d)).collect();
+            let mut v: Vec<_> = frag
+                .drawable
+                .into_iter()
+                .map(|d| (format!("{name} main"), d))
+                .collect();
             v.extend(
                 frag.extra_drawables
                     .into_iter()
@@ -879,7 +1081,9 @@ fn cmd_validate_skin(file: PathBuf) -> Result<()> {
     println!();
     println!("Structural consistency under OpenRAGE's documented reading only");
     println!("(fmt.skeleton.gta5, fmt.skin-streams.gta5, beh.skinning-cpu-reference).");
-    println!("Engine comparison: PENDING (exp.observer-skin-bind-pose). A clean report is not a parity claim.");
+    println!(
+        "Engine comparison: PENDING (exp.observer-skin-bind-pose). A clean report is not a parity claim."
+    );
     if failures > 0 {
         bail!("{failures} check(s) failed");
     }
@@ -933,12 +1137,7 @@ fn cmd_list(archive: PathBuf, path: String, recursive: bool) -> Result<()> {
     Ok(())
 }
 
-fn cmd_extract(
-    archive: PathBuf,
-    path: Option<String>,
-    out: PathBuf,
-    all: bool,
-) -> Result<()> {
+fn cmd_extract(archive: PathBuf, path: Option<String>, out: PathBuf, all: bool) -> Result<()> {
     let arch = RpfArchive::open(&archive)?;
     if all {
         std::fs::create_dir_all(&out)?;
@@ -949,7 +1148,10 @@ fn cmd_extract(
             count += 1;
             bytes += n;
         }
-        println!("extracted {count} files ({bytes} bytes) → {}", out.display());
+        println!(
+            "extracted {count} files ({bytes} bytes) → {}",
+            out.display()
+        );
         return Ok(());
     }
     let path = path.expect("path required unless --all");
@@ -997,7 +1199,11 @@ fn cmd_probe(file: PathBuf) -> Result<()> {
             Err(e) => println!("ydr:    {e}"),
         },
         AssetKind::TextureDictionary => match TextureDictionaryAsset::from_bytes(name, &data) {
-            Ok(t) => println!("ytd:    textures={} orkb={:?}", t.textures.len(), t.orkb_ids),
+            Ok(t) => println!(
+                "ytd:    textures={} orkb={:?}",
+                t.textures.len(),
+                t.orkb_ids
+            ),
             Err(e) => println!("ytd:    {e}"),
         },
         _ => {}

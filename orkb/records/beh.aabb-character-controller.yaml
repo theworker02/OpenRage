@@ -32,6 +32,6 @@ notes: >
 limitations:
   - "No binary YBN / phBound primitives beyond AABB solids"
   - "No continuous collision / CCD"
-  - "No vehicle / ragdoll / Euphoria"
+  - "No vehicle impacts or articulated-ragdoll physics; see independent beh.character-response state"
   - "Proxy volumes (`*_proxy`) skipped — framing only"
 updated: "2026-12-06"

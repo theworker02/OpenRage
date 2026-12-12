@@ -19,3 +19,16 @@
 ```
 
 Confidence (research) and status (implementation) are tracked separately in ORKB.
+
+## Host boundary
+
+`openrage-runtime` exposes engine-neutral `TransformProvider`, `TransformSink`,
+`MeshSink`, `LightSink`, `AudioBackend`, `InputSource`, and `FileSystem` contracts.
+They use only OpenRage core values—never Unity, Unreal, window, or GPU types.
+
+`BridgeSession` owns explicit timing and transform ownership. A host chooses either
+`TransformAuthority::Core` (the core pushes post-simulation transforms) or
+`TransformAuthority::Host` (the core pulls host transforms before simulation). It
+runs scripts once per visible frame and game systems in bounded fixed steps; it has
+no hidden background tick or global scene mutation. This is the supported foundation
+for a standalone frontend or a future Unity/Unreal adapter, not a shipped plugin.

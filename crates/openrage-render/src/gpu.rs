@@ -362,7 +362,11 @@ impl Renderer {
             });
             self.depth_tex = Some((depth, width, height));
         }
-        self.depth_tex.as_ref().unwrap().0.create_view(&Default::default())
+        self.depth_tex
+            .as_ref()
+            .unwrap()
+            .0
+            .create_view(&Default::default())
     }
 
     /// Draw the loaded scene into an existing color target (window surface or offscreen).

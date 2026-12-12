@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CVehicleModelInfo__InitDataList>
+  <InitDatas>
+    <Item>
+      <modelName>or_testcar</modelName>
+      <handlingId>OR_TESTCAR</handlingId>
+      <vehicleLayout>LAYOUT_STANDARD</vehicleLayout>
+      <vehicleClass>VC_SPORT</vehicleClass>
+      <audioNameHash>OR_TESTCAR_AUDIO</audioNameHash>
+      <flags>FLAG_HAS_LIVERY FLAG_HAS_BULLETPROOF_GLASS</flags>
+    </Item>
+  </InitDatas>
+</CVehicleModelInfo__InitDataList>

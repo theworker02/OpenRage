@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod animal;
 pub mod locomotion;
 pub mod sampling;
 pub mod skeleton_eval;
@@ -13,6 +14,7 @@ pub mod skin;
 pub mod validate;
 pub mod verify;
 
+pub use animal::{AnimalGait, AnimalGaitOutput, AnimalGaitProfile, AnimalMotionInput};
 pub use locomotion::{LocomotionClips, LocomotionPlayback, LocomotionState};
 pub use openrage_assets::ClipDictionaryAsset;
 pub use sampling::{IndependentClip, PlaybackState, TrsKey, sample_clip};

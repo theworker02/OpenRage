@@ -1,0 +1,19 @@
+id: src.rockstar-siggraph2019
+title: Creating the Atmospheric World of Red Dead Redemption 2
+url: https://advances.realtimerendering.com/s2019/
+kind: presentation
+commit: null
+version: "SIGGRAPH 2019"
+retrieved: "2026-12-11"
+http_status: 200
+license: "Presentation materials; citation only"
+redistribution: "Do not copy slides, artwork, or implementation code"
+paths: []
+topics: [volumetric, clouds, fog, lighting, rdr2]
+limitations:
+  - "Presentation describes a rendering system, not the complete RAGE runtime"
+derived_from: []
+related: []
+notes: >
+  Rockstar presentation abstract states voxelization/raymarching for scattering and
+  transmittance across viewport, reflections, and sky irradiance probe grid.

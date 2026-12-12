@@ -4,12 +4,10 @@
 //! through the normal asset decoders. Async prefetch uses `tokio::fs` (dir) or
 //! `spawn_blocking` VFS reads; decode always runs on `spawn_blocking`.
 
+use crate::ResolveError;
 use crate::resolve::{AssetDepKind, ResolvedEntity};
 use crate::ytyp::AssetType;
-use crate::ResolveError;
-use openrage_assets::{
-    DrawableAsset, DrawableDictionaryAsset, FragmentAsset, Mesh, TextureImage,
-};
+use openrage_assets::{DrawableAsset, DrawableDictionaryAsset, FragmentAsset, Mesh, TextureImage};
 use openrage_vfs::VirtualFs;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -265,9 +263,9 @@ impl DrawableLibrary {
                     ResolveError::Io(format!("reading drawable {} ({e})", path.display()))
                 })
             }
-            AssetByteSource::Vfs(vfs) => vfs.read(file_name).map_err(|e| {
-                ResolveError::Io(format!("vfs reading drawable {file_name} ({e})"))
-            }),
+            AssetByteSource::Vfs(vfs) => vfs
+                .read(file_name)
+                .map_err(|e| ResolveError::Io(format!("vfs reading drawable {file_name} ({e})"))),
         }
     }
 
@@ -452,9 +450,7 @@ impl DrawableLibrary {
                     ))
                 })?;
                 let mesh = slot.drawable.merged_mesh().ok_or_else(|| {
-                    ResolveError::Message(format!(
-                        "YDD entry '{entry}' in '{dict}' has no mesh"
-                    ))
+                    ResolveError::Message(format!("YDD entry '{entry}' in '{dict}' has no mesh"))
                 })?;
                 Ok(Some(LoadedDrawableMesh {
                     mesh,
@@ -503,14 +499,14 @@ fn dep_name<'a>(entity: &'a ResolvedEntity, kind: AssetDepKind) -> Option<&'a st
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::place::placement_scene_from_path_with_options;
     use crate::place::PlacementOptions;
+    use crate::place::placement_scene_from_path_with_options;
     use std::path::PathBuf;
 
     #[test]
     fn world_drawables_load_through_decoders() {
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/world/drawables");
+        let root =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/world/drawables");
         let block = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/world/openrage_block.json");
         let opts = PlacementOptions {
@@ -519,18 +515,24 @@ mod tests {
         };
         let placed = placement_scene_from_path_with_options(&block, &opts).unwrap();
         assert_eq!(placed.instances.iter().filter(|i| i.drew_mesh).count(), 2);
-        assert!(placed
-            .instances
-            .iter()
-            .any(|i| i.mesh_source == Some(MeshSource::Ydr)));
-        assert!(placed
-            .instances
-            .iter()
-            .any(|i| i.mesh_source == Some(MeshSource::YddEntry)));
-        assert!(placed
-            .scene
-            .orkb_ids
-            .iter()
-            .any(|id| id == "fmt.ydr.legacy.gta5" || id == "fmt.ydd.legacy.gta5"));
+        assert!(
+            placed
+                .instances
+                .iter()
+                .any(|i| i.mesh_source == Some(MeshSource::Ydr))
+        );
+        assert!(
+            placed
+                .instances
+                .iter()
+                .any(|i| i.mesh_source == Some(MeshSource::YddEntry))
+        );
+        assert!(
+            placed
+                .scene
+                .orkb_ids
+                .iter()
+                .any(|id| id == "fmt.ydr.legacy.gta5" || id == "fmt.ydd.legacy.gta5")
+        );
     }
 }

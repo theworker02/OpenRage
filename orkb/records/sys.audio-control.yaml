@@ -2,7 +2,7 @@ id: sys.audio-control
 kind: subsystem
 title: Independent OpenRage adaptive-score and engine-loop controls
 summary: >
-  Deterministic linear stem-gain ramps plus a three-band vehicle engine-loop
+  Deterministic linear stem-gain ramps plus a telemetry-driven vehicle engine-loop
   parameter model, including an optional three-voice plan from one authored source.
   Produces control values for a future playback backend; it does
   not parse, play, or claim compatibility with AWC, REL, or a retail audio mixer.
@@ -19,12 +19,14 @@ related: [arch.rage-implementation-order]
 spec_path: research/specifications/audio-control.md
 impl_paths:
   - crates/openrage-audio/src/lib.rs
+  - crates/openrage-audio/src/vehicle.rs
 notes: >
   independent_design. src.ragekit-docs is cited only to identify AWC/REL as future
   evidence-gated format work; no binary layout, bank data, or mixer behaviour is
   imported. Gain ramps, crossfade bands, and pitch values are OpenRage choices.
 limitations:
   - "No AWC or REL parser, decoder, or asset I/O"
-  - "No output backend, spatialization, occlusion, ambience, or beat grid"
+  - "No output backend, spatialization, occlusion raycasts, ambience, or beat grid"
+  - "Surface/contact values are caller-supplied; no physics material query or animation-event parser"
   - "No retail vehicle-audio, music, or mixer parity claim"
 updated: "2026-12-11"

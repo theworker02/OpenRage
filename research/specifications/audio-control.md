@@ -25,10 +25,22 @@ For applications that choose to author one engine source clip, `EngineVoicePlan`
 can derive idle, cruise, and redline virtual voices from that one source identifier.
 The plan contains gains and playback rates only; it neither decodes nor plays audio.
 
+## Telemetry and contact events
+
+`VehicleAudioProfile` maps original runtime telemetry—RPM, throttle, engine load,
+turbo boost, wheel slip, surface material, listener enclosure, and occlusion—into
+engine, intake, exhaust, skid, gain, and low-pass control values. The profile is an
+OpenRage design, not a reproduction of a commercial curve or DSP graph.
+
+`SurfaceContactEvent` gives animation systems a deterministic way to request hoof
+or footstep foley variations by gait and surface. Its event ID selects a stable
+variation and bounded gain/pitch jitter; event timing and actual sample playback
+remain outside this crate.
+
 ## Explicit exclusions
 
 - No AWC or REL binary parsing, decoding, or writing.
-- No output backend, spatial audio, occlusion, ambient zones, or beat scheduling.
+- No output backend, spatial audio, occlusion raycasts, ambient zones, or beat scheduling.
 - No claim of `audEngine`, GTA V, or Red Dead audio compatibility.
 
 Format research remains evidence-gated; see

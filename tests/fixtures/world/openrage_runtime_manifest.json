@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "openrage_runtime_demo",
+  "orkb_ids": ["sys.live-entities", "fmt.ybn.foundation", "fmt.yft.legacy.gta5"],
+  "archetypes": [
+    {
+      "name": "or_vehicle",
+      "asset_type": "fragment",
+      "behavior_flags": 5,
+      "default_health": 250.0,
+      "collision_ref": "crate_col"
+    },
+    { "name": "or_ped", "asset_type": "drawable", "default_health": 100.0 }
+  ],
+  "vehicle_layouts": [
+    {
+      "archetype_name": "or_vehicle",
+      "seats": [{ "id": "driver", "bone": "seat_driver" }],
+      "doors": [{ "id": "front_left", "bone": "door_lf" }]
+    }
+  ],
+  "fragment_bindings": [
+    {
+      "archetype_name": "or_vehicle",
+      "fragment_ref": "openrage_frag",
+      "bones": [{ "name": "wheel_lf" }]
+    }
+  ]
+}

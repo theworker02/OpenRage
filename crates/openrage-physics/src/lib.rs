@@ -5,14 +5,31 @@
 //! vehicle. No binary YBN decode, no Bullet/Euphoria, no retail tire solver
 //! (`unk.vehicle-physics-solver`).
 
-#![forbid(unsafe_code)]
+// The crate is safe by default. The `bullet_backend` module contains the only
+// reviewed FFI boundary and is compiled solely with its opt-in feature.
+#![deny(unsafe_code)]
 
+#[cfg(feature = "bullet-backend")]
+#[allow(unsafe_code)]
+mod bullet_backend;
 mod character;
+mod character_response;
+mod damage;
 mod vehicle;
 
+#[cfg(feature = "bullet-backend")]
+pub use bullet_backend::{BulletError, BulletRagdoll, BulletWorld};
 pub use character::{
-    sphere_aabb_depenetrate, sphere_aabb_overlaps, CharacterBody, CharacterController,
-    CharacterStepReport,
+    CharacterBody, CharacterController, CharacterStepReport, sphere_aabb_depenetrate,
+    sphere_aabb_overlaps,
+};
+pub use character_response::{
+    ArticulatedRig, BodyPart, CharacterDamageProfile, CharacterHit, CharacterResponseState,
+    DamageKind, DamageResult, ReactionTask, ResponseMode,
+};
+pub use damage::{
+    DamageOutcome, DamageZone, DetachablePartProfile, DetachedPartCommand, GlassState, Impact,
+    VehicleDamageProfile, VehicleDamageState,
 };
 pub use vehicle::{VehicleBody, VehicleController, VehicleStepReport};
 
@@ -31,6 +48,7 @@ pub struct PhysicsSystem {
     pub collision: Option<YbnDocument>,
     pub character: CharacterBody,
     pub controller: CharacterController,
+    pub character_response: CharacterResponseState,
     pub vehicle: VehicleBody,
     pub vehicle_controller: VehicleController,
     pub mode: ControlMode,
@@ -39,6 +57,22 @@ pub struct PhysicsSystem {
 impl PhysicsSystem {
     pub fn tick(&mut self, _dt: f32) {
         self.ticks += 1;
+        self.character_response.tick(_dt, self.character.on_ground);
+    }
+
+    /// Applies an application-authored character hit and returns a scheduler-facing reaction.
+    /// Script or AI hosts must opt in explicitly; they are never mutated from physics ticks.
+    pub fn apply_character_hit(&mut self, hit: CharacterHit) -> DamageResult {
+        self.character_response
+            .apply_hit(CharacterDamageProfile::default(), hit)
+    }
+
+    pub fn set_character_invulnerable(&mut self, value: bool) {
+        self.character_response.set_invulnerable(value);
+    }
+
+    pub fn force_character_ragdoll(&mut self, impulse: openrage_math::Vec3) {
+        self.character_response.force_ragdoll(impulse);
     }
 
     pub fn load_ybn_fixture(&mut self, doc: YbnDocument) {
@@ -58,10 +92,7 @@ impl PhysicsSystem {
     }
 
     pub fn bound_count(&self) -> usize {
-        self.collision
-            .as_ref()
-            .map(|d| d.bounds.len())
-            .unwrap_or(0)
+        self.collision.as_ref().map(|d| d.bounds.len()).unwrap_or(0)
     }
 
     pub fn union_aabb(&self) -> Option<openrage_world::Aabb> {
@@ -243,5 +274,21 @@ mod tests {
         assert!(phys.vehicle.speed > 0.5);
         assert!(phys.try_exit_vehicle());
         assert_eq!(phys.mode, ControlMode::OnFoot);
+    }
+
+    #[test]
+    fn explicit_character_damage_api_does_not_require_an_ai_or_script_dependency() {
+        let mut physics = PhysicsSystem::default();
+        let result = physics.apply_character_hit(CharacterHit {
+            part: BodyPart::Chest,
+            kind: DamageKind::Blunt,
+            amount: 12.0,
+            impulse: Vec3::new(1.0, 0.0, 0.0),
+        });
+        assert_eq!(result.task, ReactionTask::Stagger);
+        assert_eq!(
+            physics.character_response.take_reaction_task(),
+            ReactionTask::Stagger
+        );
     }
 }

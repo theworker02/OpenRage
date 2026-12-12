@@ -1,0 +1,30 @@
+id: arch.host-adapters
+kind: structure
+title: OpenRage host adapter contracts and explicit frame ownership
+summary: >
+  Engine-neutral contracts for transforms, mesh/light/audio output, input, and files;
+  plus a bridge session with bounded fixed stepping and explicit core-versus-host
+  transform authority for standalone or embedded frontends.
+status: tested
+confidence: low
+subsystem: architecture
+format: openrage
+compatibility: [openrage]
+tags: [host, adapter, runtime, standalone, embedded, interop]
+sources: [src.gltf]
+depends_on: [sys.live-entities]
+implements: []
+related: [interop.gltf, sys.render, sys.audio-control]
+spec_path: docs/architecture.md
+impl_paths:
+  - crates/openrage-runtime/src/host.rs
+  - crates/openrage-runtime/src/bridge.rs
+  - crates/openrage-runtime/src/engine.rs
+notes: >
+  independent_design. src.gltf is cited only as existing interchange context;
+  contracts, scheduling, authority semantics, and host IDs are OpenRage-owned.
+limitations:
+  - "No Unity, Unreal, C ABI, native-plugin, renderer, audio, or input adapter shipped"
+  - "Only transforms synchronize today; mesh/light/audio commands are contracts for future hosts"
+  - "No multithread scheduler, replay, networking, or host lifecycle integration"
+updated: "2026-12-11"

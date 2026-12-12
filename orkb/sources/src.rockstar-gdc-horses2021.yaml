@@ -1,0 +1,19 @@
+id: src.rockstar-gdc-horses2021
+title: Making the Believable Horses of Red Dead Redemption II
+url: https://www.youtube.com/watch?v=8vtCqfFAjKQ
+kind: presentation
+commit: null
+version: "GDC 2021"
+retrieved: "2026-12-11"
+http_status: 200
+license: "Presentation materials; citation only"
+redistribution: "Do not copy video, slides, or implementation code"
+paths: []
+topics: [horses, locomotion, animation, ai, rdr2]
+limitations:
+  - "Talk content is design/implementation context, not a public runtime API or file-format specification"
+derived_from: []
+related: []
+notes: >
+  Official GDC listing identifies the Rockstar speaker and subject. Secondary reports
+  can guide research leads but are not promoted to format evidence without corroboration.

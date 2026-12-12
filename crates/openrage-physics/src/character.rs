@@ -46,11 +46,7 @@ impl CharacterBody {
             self.position.y,
             self.position.z + self.height,
         );
-        let mid = Vec3::new(
-            self.position.x,
-            self.position.y,
-            (feet.z + head.z) * 0.5,
-        );
+        let mid = Vec3::new(self.position.x, self.position.y, (feet.z + head.z) * 0.5);
         [feet, mid, head]
     }
 }
@@ -111,8 +107,10 @@ impl CharacterController {
             wish.y /= wish_len;
             let target_vx = wish.x * self.max_speed;
             let target_vy = wish.y * self.max_speed;
-            let ax = (target_vx - body.velocity.x).clamp(-self.acceleration * dt, self.acceleration * dt);
-            let ay = (target_vy - body.velocity.y).clamp(-self.acceleration * dt, self.acceleration * dt);
+            let ax = (target_vx - body.velocity.x)
+                .clamp(-self.acceleration * dt, self.acceleration * dt);
+            let ay = (target_vy - body.velocity.y)
+                .clamp(-self.acceleration * dt, self.acceleration * dt);
             body.velocity.x += ax;
             body.velocity.y += ay;
         } else {
@@ -166,7 +164,8 @@ impl CharacterController {
             let mut pushed = false;
             for aabb in solids {
                 for center in body.sample_centers() {
-                    if let Some(push) = sphere_aabb_depenetrate(center, body.radius + self.skin, *aabb)
+                    if let Some(push) =
+                        sphere_aabb_depenetrate(center, body.radius + self.skin, *aabb)
                     {
                         body.position.x += push.x;
                         body.position.y += push.y;
@@ -281,7 +280,11 @@ mod tests {
             ctrl.step(&mut body, &[floor], Vec3::ZERO, false, 1.0 / 60.0);
         }
         assert!(body.on_ground, "expected grounded, z={}", body.position.z);
-        assert!(body.position.z < 0.2, "feet near floor, z={}", body.position.z);
+        assert!(
+            body.position.z < 0.2,
+            "feet near floor, z={}",
+            body.position.z
+        );
         assert!(body.velocity.z.abs() < 0.5);
     }
 
@@ -296,7 +299,13 @@ mod tests {
         };
         // Settle.
         for _ in 0..60 {
-            ctrl.step(&mut body, &[floor, crate_box], Vec3::ZERO, false, 1.0 / 60.0);
+            ctrl.step(
+                &mut body,
+                &[floor, crate_box],
+                Vec3::ZERO,
+                false,
+                1.0 / 60.0,
+            );
         }
         // Walk +X into the crate.
         for _ in 0..180 {

@@ -1,0 +1,24 @@
+id: src.bullet3
+title: Bullet Physics SDK (official source repository)
+url: https://github.com/bulletphysics/bullet3
+kind: repository
+commit: "d3afe76132fc76b0f9b2359cbaef47a3766e7fbb"
+version: null
+retrieved: "2026-12-11"
+http_status: 200
+license: "zlib (repository LICENSE.txt; exceptions noted for Extras and examples/ThirdPartyLibs)"
+redistribution: "Retain the upstream license notice; acknowledge Bullet in third-party notices; do not claim upstream code as OpenRage-authored"
+paths:
+  - LICENSE.txt
+  - src/BulletCollision
+  - src/BulletDynamics
+  - src/LinearMath
+topics: [rigid-body, collision, constraints, physics]
+limitations:
+  - "Official upstream source; integration scope is limited to the OpenRage C ABI bridge"
+  - "No claim that any private game-engine wrapper or configuration is reproduced"
+derived_from: []
+related: []
+notes: >
+  Pinned as vendor/bullet3 git submodule. OpenRage compiles only through an opt-in
+  CMake feature and exposes no Bullet C++ types across the Rust ABI.

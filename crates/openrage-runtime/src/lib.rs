@@ -4,8 +4,27 @@
 
 #![forbid(unsafe_code)]
 
+pub mod bridge;
+pub mod cinematic;
 pub mod engine;
+pub mod host;
+pub mod live_edit;
 pub mod weather;
 
+pub use bridge::{
+    BridgeSession, EntityBinding, FrameReport, FrameTiming, RuntimeMode, TransformAuthority,
+};
+pub use cinematic::{
+    AutoCruiseIntent, CameraShot, CinematicCollisionProbe, CinematicConfig, CinematicContext,
+    CinematicDirector, CinematicFrame, CinematicState, CinematicTarget, ShotKind,
+};
 pub use engine::{Engine, EngineConfig, EngineError};
+pub use host::{
+    AudioBackend, AudioCommand, FileSystem, HostEntityId, InputSnapshot, InputSource, LightCommand,
+    LightSink, MeshCommand, MeshSink, TransformProvider, TransformSink,
+};
+pub use live_edit::{
+    LIVE_EDIT_PRESET_VERSION, LiveEditChangeSet, LiveEditEvent, LiveEditHistory, LiveEditPreset,
+    LiveEditRegistry, LiveEditSnapshot, OverlayState, TuneError, TuneProperty, TuneRule, TuneValue,
+};
 pub use weather::{WeatherKind, WeatherSystem};

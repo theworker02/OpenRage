@@ -7,6 +7,13 @@
 
 #![forbid(unsafe_code)]
 
+pub mod vehicle;
+
+pub use vehicle::{
+    CreatureGait, FoleyCommand, SurfaceContactEvent, SurfaceMaterial, VehicleAudioFrame,
+    VehicleAudioProfile, VehicleTelemetry, select_surface_contact,
+};
+
 /// A named adaptive-music stem and its current/desired linear gains.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScoreStem {

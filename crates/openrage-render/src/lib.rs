@@ -4,12 +4,14 @@
 
 #![forbid(unsafe_code)]
 
+mod atmosphere;
 mod camera;
 mod gpu;
 mod pass;
 mod skin;
 
+pub use atmosphere::{AtmosphereError, AtmosphereFrame, AtmosphereProfile, AtmosphereTarget};
 pub use camera::{Camera, CameraMode};
 pub use gpu::{OverlayVertex, RenderError, Renderer, RendererStats};
 pub use pass::DrawMode;
-pub use skin::{apply_skinned_vertices, GpuSkinInput, GpuSkinner, SkinnedVertices};
+pub use skin::{GpuSkinInput, GpuSkinner, SkinnedVertices, apply_skinned_vertices};

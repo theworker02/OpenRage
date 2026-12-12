@@ -4,10 +4,10 @@
 //! asset root (`.ydr` / `.ydd` / `.yft` via `DrawableLibrary`). Optional
 //! AssetType placeholders remain as fallback for authoring without files.
 
+use crate::ResolveError;
 use crate::drawable_lib::{DrawableLibrary, MeshSource};
 use crate::resolve::{ResolveReport, ResolvedEntity, WorldBlockFixture};
 use crate::ytyp::AssetType;
-use crate::ResolveError;
 use openrage_assets::{FixtureScene, Material, Mesh, TextureImage};
 use openrage_streaming::lod_parent_indices;
 use serde::{Deserialize, Serialize};
@@ -270,9 +270,7 @@ pub fn build_placement_scene_with_library(
             position: resolved.position,
             drew_mesh: true,
             mesh_source: Some(loaded.source),
-            asset_path: loaded
-                .asset_path
-                .map(|p| p.display().to_string()),
+            asset_path: loaded.asset_path.map(|p| p.display().to_string()),
         });
     }
 
@@ -448,14 +446,18 @@ mod tests {
         assert_eq!(placed.skipped_assetless, 2);
         assert_eq!(placed.drawable_instances, 2);
         assert_eq!(placed.placeholder_instances, 0);
-        assert!(placed
-            .instances
-            .iter()
-            .any(|i| i.mesh_source == Some(MeshSource::Ydr)));
-        assert!(placed
-            .instances
-            .iter()
-            .any(|i| i.mesh_source == Some(MeshSource::YddEntry)));
+        assert!(
+            placed
+                .instances
+                .iter()
+                .any(|i| i.mesh_source == Some(MeshSource::Ydr))
+        );
+        assert!(
+            placed
+                .instances
+                .iter()
+                .any(|i| i.mesh_source == Some(MeshSource::YddEntry))
+        );
         assert!(!placed.scene.mesh.is_simple_geometry());
     }
 

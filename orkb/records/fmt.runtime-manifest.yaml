@@ -1,0 +1,29 @@
+id: fmt.runtime-manifest
+kind: format
+title: OpenRage runtime world manifest
+summary: >
+  Versioned JSON format for original archetypes, normalized collision references,
+  vehicle seat/door anchors, and fragment bone anchors. Validates ownership and
+  anchor uniqueness before building the live-entity archetype registry.
+status: tested
+confidence: low
+subsystem: world
+format: openrage-json
+compatibility: [openrage]
+tags: [manifest, archetype, vehicle, fragment, attachment]
+sources: [src.ragekit-docs]
+depends_on: [sys.live-entities]
+implements: []
+related: [fmt.ytyp.foundation, fmt.ybn.foundation, fmt.yft.legacy.gta5]
+spec_path: research/specifications/live-entities.md
+impl_paths:
+  - crates/openrage-world/src/manifest.rs
+  - tests/fixtures/world/openrage_runtime_manifest.json
+notes: >
+  independent_design. src.ragekit-docs is context for the public distinction between
+  world/archetype data and assets only. This OpenRage-owned interchange format has no
+  binary-layout relationship to YTYP, YBN, YFT, vehicles.meta, or vehiclelayouts.meta.
+limitations:
+  - "No parser or writer for commercial metadata formats"
+  - "Collision references and anchors are names only; no asset-resolution or transform propagation"
+updated: "2026-12-11"

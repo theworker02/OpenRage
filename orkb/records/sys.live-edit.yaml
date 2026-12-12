@@ -1,0 +1,24 @@
+id: sys.live-edit
+kind: subsystem
+title: OpenRage local live-edit registry
+summary: >
+  Typed, bounded, revisioned property registry and overlay state for original local
+  host UIs, CLIs, or test harnesses. Properties declare their own live-edit safety.
+status: tested
+confidence: low
+subsystem: runtime
+compatibility: [openrage]
+tags: [debug, editor, tuning, overlay, local]
+sources: [src.ragekit-docs]
+depends_on: [arch.host-adapters]
+implements: []
+related: [sys.cinematic-director, sys.weather-time]
+spec_path: research/specifications/live-edit.md
+impl_paths: [crates/openrage-runtime/src/live_edit.rs]
+notes: >
+  independent_design. This is a local, transport-free OpenRage registry, not a
+  recreation of an internal remote UI, console connection, or proprietary tool.
+limitations:
+  - "No GUI, network server, remote runtime attachment, authentication, persistence, or undo stack"
+  - "No editor, asset compiler, terrain authoring, map writer, or retail tool compatibility"
+updated: "2026-12-11"

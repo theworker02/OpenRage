@@ -5,7 +5,7 @@ YBN AABB debug draw, and OpenRage streaming residency budgets. Not a city-scale
 streamer and not a meta/PSO binary parser.
 
 ORKB: `fmt.ymap.foundation`, `fmt.ytyp.foundation`, `fmt.ybn.foundation`,
-`sys.streaming-budgets`, `beh.static-placements`.
+`sys.streaming-budgets`, `beh.static-placements`, `sys.live-entities`.
 
 ## Evidence
 
@@ -72,6 +72,7 @@ Not Rockstar parity.
 | Sector grid + residency budgets + parent_index LOD suppress | Implemented / tested |
 | Residency-gated drawable load/unload | Implemented / tested (async + spawn_blocking decode; dir/VFS loose + OPEN RPF) |
 | Static viewer placements | Implemented / tested (decoded fixture YDR/YDD) |
+| Original live-entity model | Implemented / tested (archetype registry + mutable instances) |
 | Meta binary parse | Not started |
 | Binary YBN decode | Not started |
 | Retail RPF drawable residency | Not claimed (encrypted / no extracts) |
@@ -82,3 +83,10 @@ Not Rockstar parity.
 Semantic Bound extents only (`fmt.ybn.foundation`). Wireframe AABBs feed
 `PhysicsSystem::debug_aabb_edges` and the viewer `--collision` overlay. No
 dynamics solver and no binary YBN parser.
+
+## Vehicle damage
+
+`beh.vehicle-damage` adds original, data-driven vehicle impact state: bounded zone
+deformation, authored glass transitions, detach-once part state, and debris handoff
+commands. It is separate from the arcade controller and does not alter collision
+bounds or parse vehicle metadata.

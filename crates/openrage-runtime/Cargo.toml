@@ -19,5 +19,7 @@ openrage-animation = { workspace = true }
 openrage-audio = { workspace = true }
 openrage-script = { workspace = true }
 openrage-ai = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }

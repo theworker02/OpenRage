@@ -1,0 +1,8 @@
+# OpenRage-authored OpenScript fixture. This is not a retail script format.
+program pace
+
+push ped 1
+push float 1.0
+call SET_PED_DESIRED_MOVE_BLEND_RATIO
+wait 50
+halt

@@ -1,0 +1,31 @@
+id: sys.bullet-backend
+kind: subsystem
+title: Optional Bullet native physics backend
+summary: >
+  Opt-in CMake build of the official pinned Bullet source with a small OpenRage-owned
+  C ABI for a gravity world, dynamic spheres/capsules, cone-twist constraints,
+  torque input, simulation stepping, and body positions.
+status: implemented
+confidence: low
+subsystem: physics
+compatibility: [openrage, bullet-optional]
+tags: [bullet, native, ffi, rigid-body, collision]
+sources: [src.bullet3]
+depends_on: [beh.aabb-character-controller, beh.character-response]
+implements: []
+related: [unk.vehicle-physics-solver]
+spec_path: research/specifications/bullet-backend.md
+impl_paths:
+  - vendor/bullet3
+  - crates/openrage-physics/build.rs
+  - crates/openrage-physics/native/CMakeLists.txt
+  - crates/openrage-physics/native/bullet_bridge.cpp
+  - crates/openrage-physics/src/bullet_backend.rs
+notes: >
+  The feature is disabled by default and requires CMake plus a C++ compiler. It is an
+  original OpenRage integration layer, not a reproduction of a proprietary wrapper.
+limitations:
+  - "Only world creation, sphere/capsule bodies, cone-twist constraints, torque, stepping, and position queries are bridged"
+  - "A three-body test ragdoll exists; no full production skeleton, motor controller, IK, animation, or streaming integration"
+  - "No claim about Rockstar's historical Bullet version, patches, configurations, or internal APIs"
+updated: "2026-12-11"

@@ -111,11 +111,20 @@ not an aspiration checklist.
 | Archives | RPF7 inspection for unencrypted/OPEN archives | No decryption or Enhanced archive support |
 | Resources | RSC7 headers, page mapping, virtual pointer work | Only documented/implemented paths |
 | Assets | Fixture-led YDR/YDD/YFT/YTD normalization; Gen9 texture probe | Incomplete retail graph coverage |
-| World | Semantic YMAP/YTYP resolution and fixture AABB debug | No general binary metadata parser |
+| World | Semantic YMAP/YTYP resolution, bounded XML vehicle metadata subset, fixture AABB debug, and legacy-YFT anchor adapter | No general binary metadata parser |
+| Live entities | Original immutable-archetype / mutable-instance store, health, flags, and attachment contracts | No retail entity, vehicle-layout, or IK compatibility claim |
 | Streaming | Sector grid, LOD/budget decisions, sync and async fixture loading | No retail streaming parity |
+| Host adapters | Engine-neutral contracts and explicit fixed/frame coordinator for standalone or embedded hosts | No Unity/Unreal plugin yet |
 | Rendering | wgpu headless rendering, skins, skeleton overlay, GPU/CPU reference comparison | Not a deferred RAGE renderer |
+| Atmosphere | Shared viewport/reflection/probe atmosphere controls with validated scattering estimates | No volumetric GPU pass, cloud simulation, or visual-parity claim |
 | Animation | Original clip sampling, skeleton evaluation, skinning, locomotion clip selection | YCD compressed sequences unsupported |
+| Animal locomotion | Original gait/temperament and stop-match intent for authored animal clips | No horse AI, foot IK, motion matching, or retail data |
 | Simulation | Capsule/AABB character, arcade vehicle, weather, clock, task/locomotion hosts | Not a production physics or AI suite |
+| Character response | Original hit zones, armor/health, active-balance intent, ragdoll/recovery state, and AI task handoff | No articulated solver, IK, Euphoria, gore, or retail-ped parity |
+| Native physics | Optional, pinned Bullet source build behind `bullet-backend` | Minimal sphere-world bridge; no private-engine wrapper claim |
+| Cinematic director | Idle/manual cinematic policy, shot validation hooks, letterbox/HUD output, auto-cruise intent | No renderer, HUD, road graph, or proprietary camera implementation |
+| Live edit | Local typed tuning registry, validation, snapshots, debug-overlay state | No remote UI, game attachment, or asset-authoring suite |
+| Vehicle damage | Original zone deformation, glass state, detachable-part, and debris-handoff controls | No vertex deformation, metadata parsing, or retail crash parity |
 | Scripting | Synthetic IR VM, cooperative mission programs, typed native boundary, OpenScript compiler | Not a `.ysc` runtime or validator |
 | Audio | Adaptive stem control, engine-loop parameters, optional one-source virtual voice plan | No playback, AWC/REL decoder, or spatial mixer |
 
@@ -263,6 +272,28 @@ cargo run -p openrage-inspect -- run-script tests/fixtures/scripts/mbr_demo.json
 
 Script fixtures use OpenRage’s synthetic IR. They do not represent a decoded retail
 script format.
+
+### Compile an authored OpenScript program
+
+```bash
+cargo run -p openrage-inspect -- compile-script tests/fixtures/scripts/pace.ors
+cargo run -p openrage-inspect -- compile-script tests/fixtures/scripts/pace.ors --run --seconds 1
+```
+
+This command reads only the OpenRage-authored source file, validates calls against
+the pinned signature snapshot, and emits or runs synthetic IR locally.
+
+### Inspect bounded vehicle metadata and fragment anchors
+
+```bash
+cargo run -p openrage-inspect -- import-vehicle-meta tests/fixtures/metadata/openrage_vehicles.meta
+cargo run -p openrage-inspect -- import-yft tests/fixtures/legacy_frag.yft --archetype or_vehicle
+```
+
+`import-vehicle-meta` accepts a small, documented XML field set and keeps unknown
+flag text opaque. `import-yft` reuses the legacy YFT reader only to create original
+OpenRage `bone_tag_<number>` attachment anchors. Neither command is a general
+metadata importer or a claim of commercial-game compatibility.
 
 ## OpenScript: internal authored scripting
 

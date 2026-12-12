@@ -23,6 +23,7 @@ impl_paths:
   - crates/openrage-script/src/language.rs
   - crates/openrage-script/tests/pause_demo.rs
   - tests/fixtures/scripts/pause_demo.json
+  - tests/fixtures/scripts/pace.ors
   - tools/openrage-inspect/src/main.rs
 notes: >
   independent_design. IR opcodes, wait semantics, and host stubs are OpenRage choices.

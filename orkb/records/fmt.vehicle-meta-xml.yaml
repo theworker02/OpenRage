@@ -1,0 +1,31 @@
+id: fmt.vehicle-meta-xml
+kind: format
+title: XML vehicle metadata, named-field subset
+summary: >
+  Bounded XML import of modelName, handlingId/handlingName, vehicleLayout/layout,
+  vehicleClass, audioNameHash/audioName, and flags into OpenRage-owned data types.
+status: tested
+confidence: low
+subsystem: world
+format: xml
+compatibility: [metadata-xml]
+tags: [vehicle, metadata, xml, importer]
+sources: [src.ragekit, src.ragekit-docs]
+depends_on: []
+implements: []
+related: [fmt.runtime-manifest, fmt.yft.legacy.gta5]
+spec_path: research/specifications/vehicle-meta-xml.md
+impl_paths:
+  - crates/openrage-world/src/vehicle_meta.rs
+  - tools/openrage-inspect/src/main.rs
+  - tests/fixtures/metadata/openrage_vehicles.meta
+notes: >
+  Public tooling documents XML vehicle metadata and the named categories used here.
+  This record does not assert that every XML element, flag, enum, or game-specific
+  semantic is understood. The importer retains flags as opaque text.
+limitations:
+  - "Only named text fields in the documented OpenRage subset are imported"
+  - "Unknown elements and attributes are ignored"
+  - "No binary metadata, asset loading, flag semantics, or retail compatibility claim"
+  - "Input is bounded to 1 MiB, 64 nesting levels, 10,000 items, and 4 KiB text fields"
+updated: "2026-12-11"

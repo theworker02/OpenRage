@@ -1,3 +1,7 @@
+use crate::live_edit::{
+    LiveEditChangeSet, LiveEditHistory, LiveEditPreset, LiveEditRegistry, TuneError, TuneProperty,
+    TuneRule, TuneValue,
+};
 use crate::weather::WeatherSystem;
 use openrage_ai::AiSystem;
 use openrage_ai::{MoveBlendBand, PedId};
@@ -63,6 +67,8 @@ pub struct Engine {
     pub ai: AiSystem,
     pub weather: WeatherSystem,
     pub audio: AudioSystem,
+    pub live_edit: LiveEditRegistry,
+    pub live_edit_history: LiveEditHistory,
 }
 
 impl Engine {
@@ -71,6 +77,8 @@ impl Engine {
         render.enabled = config.enable_render;
         let mut audio = AudioSystem::default();
         audio.enabled = config.enable_audio;
+        let mut live_edit = LiveEditRegistry::default();
+        register_default_tuning(&mut live_edit);
         Self {
             config,
             vfs: VirtualFs::new(),
@@ -83,11 +91,118 @@ impl Engine {
             ai: AiSystem::default(),
             weather: WeatherSystem::default(),
             audio,
+            live_edit,
+            live_edit_history: LiveEditHistory::default(),
         }
     }
 
     pub fn config(&self) -> &EngineConfig {
         &self.config
+    }
+
+    /// Validated local inspector entrypoint. Only named, registered properties can
+    /// alter runtime state; arbitrary memory or file edits are never exposed.
+    pub fn apply_live_edit(
+        &mut self,
+        id: &str,
+        value: TuneValue,
+    ) -> std::result::Result<(), TuneError> {
+        self.live_edit.set(id, value.clone())?;
+        match (id, value) {
+            ("weather.time-scale", TuneValue::Float(value)) => self.weather.time_scale = value,
+            ("weather.transition-rate", TuneValue::Float(value)) => {
+                self.weather.transition_rate = value
+            }
+            ("physics.character-invulnerable", TuneValue::Bool(value)) => {
+                self.physics.set_character_invulnerable(value)
+            }
+            ("debug.show-collision", TuneValue::Bool(value)) => {
+                let mut overlays = self.live_edit.snapshot().overlays;
+                overlays.show_collision = value;
+                self.live_edit.set_overlays(overlays);
+            }
+            ("debug.show-streaming", TuneValue::Bool(value)) => {
+                let mut overlays = self.live_edit.snapshot().overlays;
+                overlays.show_streaming = value;
+                self.live_edit.set_overlays(overlays);
+            }
+            ("debug.show-entities", TuneValue::Bool(value)) => {
+                let mut overlays = self.live_edit.snapshot().overlays;
+                overlays.show_entities = value;
+                self.live_edit.set_overlays(overlays);
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Validates all requested edits before applying any runtime change.
+    pub fn apply_live_edit_batch(
+        &mut self,
+        edits: &[(String, TuneValue)],
+    ) -> std::result::Result<(), TuneError> {
+        for (id, value) in edits {
+            self.live_edit.validate_change(id, value)?;
+        }
+        for (id, value) in edits {
+            self.apply_live_edit(id, value.clone())?;
+        }
+        Ok(())
+    }
+
+    pub fn apply_live_edit_preset(
+        &mut self,
+        preset: &LiveEditPreset,
+    ) -> std::result::Result<(), TuneError> {
+        self.live_edit.validate_preset(preset)?;
+        let edits: Vec<_> = preset
+            .values
+            .iter()
+            .map(|(id, value)| (id.clone(), value.clone()))
+            .collect();
+        self.apply_live_edit_batch(&edits)?;
+        self.live_edit.set_overlays(preset.overlays);
+        Ok(())
+    }
+
+    pub fn apply_live_edit_batch_recorded(
+        &mut self,
+        label: impl Into<String>,
+        edits: &[(String, TuneValue)],
+    ) -> std::result::Result<(), TuneError> {
+        let before = edits
+            .iter()
+            .map(|(id, _)| {
+                self.live_edit
+                    .value(id)
+                    .cloned()
+                    .map(|value| (id.clone(), value))
+                    .ok_or_else(|| TuneError::Unknown(id.clone()))
+            })
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        self.apply_live_edit_batch(edits)?;
+        self.live_edit_history.record(LiveEditChangeSet {
+            label: label.into(),
+            before,
+            after: edits.to_vec(),
+        });
+        Ok(())
+    }
+
+    pub fn undo_live_edit(&mut self) -> std::result::Result<bool, TuneError> {
+        let Some(change) = self.live_edit_history.take_undo() else {
+            return Ok(false);
+        };
+        self.apply_live_edit_batch(&change.before)?;
+        Ok(true)
+    }
+
+    pub fn redo_live_edit(&mut self) -> std::result::Result<bool, TuneError> {
+        let Some(change) = self.live_edit_history.take_redo() else {
+            return Ok(false);
+        };
+        self.apply_live_edit_batch(&change.after)?;
+        Ok(true)
     }
 
     pub fn mount_archive(&mut self, name: &str, path: impl AsRef<Path>) -> Result<()> {
@@ -135,6 +250,69 @@ impl Engine {
     }
 }
 
+fn register_default_tuning(registry: &mut LiveEditRegistry) {
+    for property in [
+        TuneProperty {
+            id: "weather.time-scale".into(),
+            group: "weather".into(),
+            label: "Game hours per real second".into(),
+            value: TuneValue::Float(1.0 / 60.0),
+            rule: TuneRule::Float {
+                min: 0.0,
+                max: 24.0,
+            },
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "debug.show-streaming".into(),
+            group: "debug".into(),
+            label: "Show streaming overlay".into(),
+            value: TuneValue::Bool(false),
+            rule: TuneRule::Bool,
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "debug.show-entities".into(),
+            group: "debug".into(),
+            label: "Show entity overlay".into(),
+            value: TuneValue::Bool(false),
+            rule: TuneRule::Bool,
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "weather.transition-rate".into(),
+            group: "weather".into(),
+            label: "Weather blend rate".into(),
+            value: TuneValue::Float(0.05),
+            rule: TuneRule::Float {
+                min: 0.0,
+                max: 10.0,
+            },
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "physics.character-invulnerable".into(),
+            group: "physics".into(),
+            label: "Character invulnerable".into(),
+            value: TuneValue::Bool(false),
+            rule: TuneRule::Bool,
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "debug.show-collision".into(),
+            group: "debug".into(),
+            label: "Show collision overlay".into(),
+            value: TuneValue::Bool(false),
+            rule: TuneRule::Bool,
+            live_safe: true,
+        },
+    ] {
+        registry
+            .register(property)
+            .expect("built-in tuning schema is valid");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,5 +327,53 @@ mod tests {
         engine.tick_gameplay(1.0 / 60.0);
         assert_eq!(engine.scripts.ticks, 1);
         assert_eq!(engine.ai.ticks, 1);
+    }
+
+    #[test]
+    fn registered_live_edit_updates_real_runtime_state() {
+        let mut engine = Engine::new(EngineConfig::default());
+        engine
+            .apply_live_edit("weather.time-scale", TuneValue::Float(2.0))
+            .unwrap();
+        engine
+            .apply_live_edit("physics.character-invulnerable", TuneValue::Bool(true))
+            .unwrap();
+        assert_eq!(engine.weather.time_scale, 2.0);
+        assert_eq!(engine.physics.character_response.health, 100.0);
+    }
+
+    #[test]
+    fn batch_validation_prevents_partial_engine_mutation() {
+        let mut engine = Engine::new(EngineConfig::default());
+        let edits = [
+            ("weather.time-scale".into(), TuneValue::Float(2.0)),
+            ("weather.transition-rate".into(), TuneValue::Float(50.0)),
+        ];
+        assert!(engine.apply_live_edit_batch(&edits).is_err());
+        assert_eq!(engine.weather.time_scale, 1.0 / 60.0);
+    }
+
+    #[test]
+    fn preset_applies_as_one_validated_runtime_transaction() {
+        let mut engine = Engine::new(EngineConfig::default());
+        let mut preset = engine.live_edit.preset("fast-clock");
+        preset
+            .values
+            .insert("weather.time-scale".into(), TuneValue::Float(3.0));
+        engine.apply_live_edit_preset(&preset).unwrap();
+        assert_eq!(engine.weather.time_scale, 3.0);
+    }
+
+    #[test]
+    fn recorded_edits_undo_and_redo_real_runtime_state() {
+        let mut engine = Engine::new(EngineConfig::default());
+        let edits = [("weather.time-scale".into(), TuneValue::Float(3.0))];
+        engine
+            .apply_live_edit_batch_recorded("fast", &edits)
+            .unwrap();
+        engine.undo_live_edit().unwrap();
+        assert_eq!(engine.weather.time_scale, 1.0 / 60.0);
+        engine.redo_live_edit().unwrap();
+        assert_eq!(engine.weather.time_scale, 3.0);
     }
 }

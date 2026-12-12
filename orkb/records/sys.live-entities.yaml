@@ -1,0 +1,34 @@
+id: sys.live-entities
+kind: subsystem
+title: Independent OpenRage archetype and live-entity runtime model
+summary: >
+  Immutable, application-authored runtime archetypes are registered separately from
+  spawned mutable entities. Live entities own transform, flags, health/damage,
+  optional physics-body keys, and validated attachments to named parent anchors.
+status: tested
+confidence: low
+subsystem: world
+format: openrage
+compatibility: [openrage]
+tags: [world, entities, archetypes, attachments, damage]
+sources: [src.codewalker, src.ragekit-docs]
+depends_on: [fmt.ytyp.foundation, fmt.ymap.foundation]
+implements: []
+related: [beh.static-placements, fmt.ybn.foundation, beh.aabb-vehicle-controller, beh.task-scheduler]
+spec_path: research/specifications/live-entities.md
+impl_paths:
+  - crates/openrage-world/src/entity.rs
+  - crates/openrage-world/src/manifest.rs
+  - crates/openrage-world/src/lib.rs
+  - tests/fixtures/world/openrage_runtime_manifest.json
+notes: >
+  independent_design. Public sources provide archetype/entity context only. Runtime
+  flags, damage rules, attachment validation, physics-body keys, and all attachment
+  point names are OpenRage-authored; no retail layout, flag meaning, or task model is claimed.
+limitations:
+  - "No binary YTYP/YMAP, vehicle metadata, YBN, or YFT parser additions in this subsystem"
+  - "Seat, door, bone, and collision-reference names come from authored OpenRage manifests, not parsed commercial metadata"
+  - "No skeleton transform propagation or IK"
+  - "No task/scenario discovery, pathfinding, raycasts, or entity native surface"
+  - "No retail fwEntity / CPhysical compatibility claim"
+updated: "2026-12-11"
