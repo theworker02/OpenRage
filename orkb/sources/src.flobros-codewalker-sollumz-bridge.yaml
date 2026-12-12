@@ -1,0 +1,26 @@
+id: src.flobros-codewalker-sollumz-bridge
+title: codewalker_sollumz_bridge (flobros)
+url: https://github.com/flobros/codewalker_sollumz_bridge
+kind: repository
+commit: "3936dfe90f819ea043a2f42e34b4923ece5de578"
+version: null
+retrieved: "2026-11-26"
+http_status: 200
+license: "MIT (Copyright 2024 tr1cks; LICENSE file present)"
+redistribution: "MIT — may be cited and reused with notice; not yet studied in depth"
+paths:
+  - ops.py
+  - utils.py
+  - props.py
+limitations:
+  - "Surveyed only: file list and licence checked; no code read for format facts yet"
+  - "Bridges CodeWalker exports to Sollumz; inherits CodeWalker's format interpretation and its unlicensed status"
+derived_from:
+  - src.codewalker
+  - src.sollumz
+related:
+  - src.codewalker
+  - src.sollumz
+notes: >
+  Lineage: a bridge between two tools, so it adds no independent format evidence. Useful as a
+  record of how the XML route is used in practice.

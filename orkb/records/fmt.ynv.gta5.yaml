@@ -1,0 +1,29 @@
+id: fmt.ynv.gta5
+kind: format
+title: GTA V navmesh (YNV) — polygon flag words and portal/point naming (surveyed)
+summary: >
+  Records the names and bit positions of the two polygon flag words that Sollumz's YNV
+  importer uses, plus the point and portal concepts it maps to Blender objects. Facts drawn
+  from GPL-3.0 code and cited; nothing copied. The binary YNV layout is not established here.
+status: draft
+confidence: low
+subsystem: world
+format: ynv
+compatibility: [gta5]
+tags: [navmesh, ynv, flags, cwxml]
+sources: [src.sollumz, src.codewalker]
+depends_on: []
+implements: []
+related: [src.flobros-codewalker-sollumz-bridge, src.foxxyyy-rdr2-sollumz-navmesh]
+spec_path: research/specifications/ynv-navmesh.md
+impl_paths: []
+notes: >
+  Lineage: the importer reads szio cwxml (XML), so these names and bits are the XML route's
+  interpretation, not an observed binary layout. Sollumz and CodeWalker are not independent
+  for this purpose. Confidence low. Draft, so no implementation is claimed.
+limitations:
+  - "Binary YNV layout not confirmed; field offsets not recorded"
+  - "Bit meanings are names from one importer, not engine-verified"
+  - "Only the flag names and bit positions are recorded; points and portals are not decoded"
+  - "The importer's colour mapping is a display choice and is not format information"
+updated: "2026-11-26"

@@ -1,0 +1,22 @@
+id: fmt.rsc7.page-flags
+kind: structure
+title: RSC7 system/graphics page flags
+summary: >
+  Packed u32 flags decode to segment byte size via baseSize = 0x200 << (flags&0xF)
+  and weighted page counts in higher bits (CodeWalker GetSizeFromFlags).
+status: implemented
+confidence: medium
+subsystem: resources
+format: rsc7
+compatibility: [gta5-legacy]
+tags: [rsc7, pages]
+sources: [src.codewalker]
+depends_on: [fmt.rsc7.header]
+implements: []
+related: [fmt.rsc7.virtual-pointers]
+spec_path: research/specifications/rsc7.md
+impl_paths: [crates/openrage-rsc/src/pages.rs]
+notes: "Evidence from CodeWalker RpfFile.cs GetSizeFromFlags; dexfx simplified form."
+limitations:
+  - "Flag packing for writer path uses a simplified encoder sufficient for fixtures"
+updated: "2026-11-24"

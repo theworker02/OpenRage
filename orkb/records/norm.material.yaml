@@ -1,0 +1,23 @@
+id: norm.material
+kind: structure
+title: OpenRage normalized material
+summary: Base color, texture maps, alpha mode — separates Rage shader params from OpenRage approximations.
+status: implemented
+confidence: medium
+subsystem: assets
+format: openrage-material
+compatibility: [openrage]
+tags: [material]
+sources: [src.sollumz-docs, src.courreges-gtav-gfx]
+depends_on: [norm.texture]
+implements: []
+related: [sys.render]
+spec_path: research/specifications/normalized-assets.md
+impl_paths: [crates/openrage-assets/src/material.rs]
+notes: >
+  SPS vectors (HardAlphaBlend, specular*, matMaterialColorScale, emissive*, …)
+  drive transparent/metallic/roughness/emissive approximations via
+  fmt.shader-group.gta5. No Rockstar visual-parity claim.
+limitations:
+  - "Specular/roughness/metallic remain approximations"
+updated: "2026-11-25"

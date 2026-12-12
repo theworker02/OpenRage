@@ -1,0 +1,33 @@
+id: exp.observer-skin-bind-pose
+kind: experiment
+title: Observer experiment — skinned bind pose against a reference install (pending)
+summary: >
+  Defines how CPU skinning output would be compared with an observer capture from a
+  user-owned reference install. No observer capture exists, so the comparison is
+  PENDING and this record makes no compatibility claim.
+status: research
+confidence: unverified
+subsystem: research
+format: ydr
+compatibility: [gta5-legacy]
+tags: [experiment, observer, pending, verification]
+sources: [src.codewalker]
+depends_on: [beh.skinning-cpu-reference, fmt.skin-streams.gta5]
+implements: []
+related: [unk.skin-palette-bone-id]
+spec_path: research/experiments/observer-skin-bind-pose.yaml
+impl_paths:
+  - crates/openrage-animation/src/verify.rs
+  - crates/openrage-animation/src/validate.rs
+  - tools/openrage-inspect/src/main.rs
+notes: >
+  The verification scaffold is implemented and tested against a synthetic case. Its observer
+  backend returns Pending by design. A local preflight, `openrage validate-skin`, checks a
+  user-supplied file for self-consistency (bind × inverse bind = identity, bind-pose skinning
+  = identity, palette range, stream contract). It has only been run on synthetic fixtures in
+  this repository. Nothing in this record is evidence that OpenRAGE matches the engine.
+limitations:
+  - "No observer capture; results: none"
+  - "Tolerance deliberately unset until observer noise floor is measured"
+  - "Reference install not present; no GTA V download in this phase"
+updated: "2026-11-25"

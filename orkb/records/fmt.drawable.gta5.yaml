@@ -1,0 +1,40 @@
+id: fmt.drawable.gta5
+kind: format
+title: GTA V rmcDrawable graph (legacy)
+summary: >
+  Single drawable at RSC system root: ShaderGroup @0x10, bounds @0x20..0x4C,
+  LOD model lists High/Med/Low/VLow @0x50..0x68 (ResourcePointerList64 headers),
+  LOD distances @0x70..0x7C, optional DrawableModelsPointer @0xA0, name @0xA8.
+  Each DrawableModel holds geometry pointer array @0x08 and counts @0x10;
+  DrawableGeometry holds VertexBuffer @0x18, IndexBuffer @0x38, counts @0x58/@0x60,
+  bone palette pointer @0x68 with count @0x72 (BoneIds, used by skin streams).
+status: implemented
+confidence: high
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [drawable, ydr, lod, geometry]
+sources: [src.codewalker, src.blancodagoat-formats, src.rage-formats-viruxe, src.sollumz]
+depends_on:
+  - fmt.rsc7.header
+  - fmt.rsc7.virtual-pointers
+  - fmt.rsc.pointer-list64
+  - fmt.vertex-declaration.gta5
+  - fmt.vertex-buffer.gta5
+implements: []
+related: [fmt.ydr.legacy.gta5, fmt.ydd.legacy.gta5, fmt.shader-group.gta5]
+spec_path: research/specifications/drawable-graph.md
+impl_paths:
+  - crates/openrage-assets/src/drawable.rs
+  - crates/openrage-assets/src/ydr.rs
+notes: >
+  OpenRage decodes a synthetic complex-mesh fixture matching these offsets.
+  Full ShaderFX parameter blocks and embedded TXD walks are incremental.
+  Skin streams are decoded into ParsedGeometry.skin only when the palette reads and every
+  influence validates (fmt.skin-streams.gta5); otherwise a diagnostic records why.
+limitations:
+  - "Gen9 drawable layout not decoded"
+  - "Joints block deferred"
+  - "Skin streams decoded beside Mesh, not merged into it; retail skinned drawable not validated"
+  - "Palette @0x68/@0x72 offsets from CodeWalker only; not confirmed on a retail asset"
+updated: "2026-11-25"

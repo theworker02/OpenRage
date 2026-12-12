@@ -1,0 +1,29 @@
+id: fmt.yft.legacy.gta5
+kind: format
+title: GTA V Legacy YFT fragment
+summary: >
+  FragType resource (version family 162) wrapping a main fragDrawable plus
+  optional drawable array. DrawablePointer @0x30, NamePointer @0x58;
+  fragDrawable name pointer @0x130. BoneTransforms @0xA8 (count @+0x10,
+  3×4 poses @+0x20). PhysicsLODGroup @0xF0 → PhysicsLOD1 children/transforms.
+status: implemented
+confidence: high
+subsystem: assets
+format: yft
+compatibility: [gta5-legacy]
+tags: [yft, fragment, drawable, physics]
+sources: [src.codewalker, src.rage-formats-viruxe]
+depends_on: [fmt.drawable.gta5, fmt.rsc7.header]
+implements: []
+related: [fmt.ydr.legacy.gta5, fmt.ydd.legacy.gta5]
+spec_path: research/specifications/yft.md
+impl_paths:
+  - crates/openrage-assets/src/yft.rs
+notes: >
+  Main fragDrawable, extra array, bone pose walk, and PhysicsLOD1 children
+  (bone tag / group index / D3D transforms + PositionOffset) covered by
+  synthetic fixtures. Shared child→main drawable soft-skips on visit cycles.
+limitations:
+  - "Physics groups / bounds / articulation beyond child transforms deferred"
+  - "No retail vehicle/prop parity claim"
+updated: "2026-11-25"

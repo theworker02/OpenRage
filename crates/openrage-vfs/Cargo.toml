@@ -1,0 +1,18 @@
+[package]
+name = "openrage-vfs"
+description = "Virtual filesystem / mount layer over RPF and loose files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-core = { workspace = true }
+openrage-rpf = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,0 +1,50 @@
+id: src.codewalker
+title: CodeWalker
+url: https://github.com/dexyfex/CodeWalker
+kind: repository
+commit: "9b21a84f5684ea7336984a1b4441cc509a5624d8"
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "None declared. GitHub API reports no licence; the repo has no LICENSE file; README has no licence statement. Only ResourceData.cs carries a file header (MIT, Neodymium)."
+redistribution: "Do not vendor into OpenRage crates; cite paths and commits only. No licence means all rights reserved by default, so only facts (offsets, field meanings, sizes) are recorded, never code or comments."
+paths:
+  - CodeWalker.Core/GameFiles/Resources/Drawable.cs
+  - CodeWalker.Core/GameFiles/Resources/Texture.cs
+  - CodeWalker.Core/GameFiles/Resources/Clip.cs
+  - CodeWalker.Core/GameFiles/Resources/ResourceData.cs
+  - CodeWalker.Core/GameFiles/RpfFile.cs
+  - CodeWalker/Rendering/Renderable.cs
+line_ranges:
+  - "ResourceData.cs: SYSTEM_BASE 0x50000000 / GRAPHICS_BASE 0x60000000"
+  - "RpfFile.cs:GetSizeFromFlags (~L2233)"
+  - "Drawable.cs: ShaderGroup BlockLength 64; Skeleton 112; Bone 80; SkeletonPointer @ DrawableBase+0x18"
+  - "Texture.cs: TextureDictionary BlockLength 64"
+  - "Clip.cs: ClipDictionary BlockLength 64; AnimationMap 48; Animation 96"
+  - "Drawable.cs ~L1558-1580: Skeleton.BuildBonesMap (tag map keyed by Bone.Tag, sorted by Index)"
+  - "Drawable.cs ~L1792-1820: Skeleton.BuildTransformations (Column4 = TransformUnk on locals, 0 on inverses)"
+  - "Drawable.cs ~L1890-1907: Skeleton.UpdateBoneTransforms (BoneTransforms[i] per bone array position)"
+  - "Drawable.cs ~L2520-2530: Bone fields Flags 0x40, Index 0x42, Tag 0x44, Index2 0x46"
+  - "Drawable.cs ~L2652-2689: Bone.UpdateAnimTransform / UpdateSkinTransform (SkinTransform = BindTransformInv * AnimTransform; M44 forced 1)"
+  - "Drawable.cs ~L3604-3623: DrawableGeometry BoneIdsPointer 0x68, VertexStride 0x70, BoneIdsCount 0x72"
+  - "Renderable.cs @485d56be ~L415-429 skin branch: geom.BoneTransforms[b] = bonetransforms[boneids[b]] (only when palette length != bone count)"
+topics:
+  - rsc
+  - ydr
+  - ytd
+  - ycd
+  - skeleton
+  - ymap
+  - streaming
+  - world
+  - animation
+limitations:
+  - "C# reference implementation; Gen9 variants diverge"
+  - "Not an official Rockstar specification"
+  - "Unlicensed on GitHub: facts-only use; a copyright-clean replacement needs independent verification"
+  - "Earlier ORKB text described the licence as MIT/mixed; corrected 2026-11-26 after GitHub API check"
+derived_from:
+  - src.neodymium-resourcedata
+related:
+  - src.sollumz
+notes: "Primary world/asset reference. Prioritize Drawable.cs, Texture.cs, ResourceData.cs."

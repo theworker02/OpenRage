@@ -1,0 +1,42 @@
+id: arch.rage-implementation-order
+kind: structure
+title: Public RAGE corpus and practical OpenRage implementation order
+summary: >
+  Maps open-source format references (CodeWalker, ragekit, RageForge), frame studies
+  (Courrèges, imgeself), script/native corpora (FiveM, alloc8or), and middleware
+  boundaries (Euphoria vs in-house physics/animation/audio) onto a four-step
+  implementation order: VFS/paging → metadata → streaming/LOD → script VM/natives.
+status: research
+confidence: medium
+subsystem: architecture
+compatibility: [gta5, openrage]
+tags: [roadmap, research, rpf7, rsc7, streaming, natives]
+sources:
+  - src.codewalker
+  - src.ragekit
+  - src.ragekit-docs
+  - src.rageforge
+  - src.courreges-gtav-gfx
+  - src.imgeself-rdr2-gfx
+  - src.fivem
+  - src.alloc8or-gta5-natives
+depends_on: [fmt.rpf7, fmt.rsc7.header]
+implements: []
+related:
+  - arch.engine-relationships
+  - fmt.ymap.foundation
+  - fmt.ytyp.foundation
+  - fmt.ybn.foundation
+  - sys.streaming-budgets
+  - sys.streaming-load
+  - native.ped-anim-task-contracts
+spec_path: docs/RAGE_IMPLEMENTATION_ORDER.md
+impl_paths: []
+notes: >
+  Planning/architecture record only. Does not raise confidence of format records.
+  RageForge and ragekit are citation targets; CodeWalker remains facts-only (no licence).
+limitations:
+  - "Not an implementation milestone checklist with completion claims"
+  - "GTA VI / RPF9 from RageForge is out of OpenRage compatibility scope"
+  - "Encrypted Enhanced RPFs remain a hard stop (no decryption)"
+updated: "2026-12-06"

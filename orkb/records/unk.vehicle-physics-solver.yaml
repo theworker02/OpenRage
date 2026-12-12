@@ -1,0 +1,21 @@
+id: unk.vehicle-physics-solver
+kind: unknown
+title: Vehicle physics solver details
+summary: Handling data is partially public; full solver / tire model behavior remains limited in public research.
+status: research
+confidence: low
+subsystem: physics
+compatibility: [gta5-legacy, rdr2-related]
+tags: [physics, vehicles, unknown]
+sources: [src.fivem]
+depends_on: []
+implements: []
+related: [beh.aabb-vehicle-controller]
+spec_path: research/compatibility/KNOWLEDGE_MAP.md
+impl_paths: []
+notes: >
+  Still unresolved for retail parity. OpenRage ships an independent arcade AABB
+  mover (`beh.aabb-vehicle-controller`) that must not be read as a solver claim.
+limitations:
+  - "Full tire / suspension / handling solver unknown in public corpus"
+updated: "2026-12-06"

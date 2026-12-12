@@ -1,0 +1,41 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local game data / keys (never commit)
+/data/
+/game/
+*.rpf
+# Synthetic OPEN packs (e.g. tests/fixtures/world/openrage_block.rpf) are also
+# covered by *.rpf — regenerate with `cargo run -p gen-fixtures`.
+*.key
+/keys/
+.env
+.env.*
+
+# Derived ORKB index (rebuild with rage-research index)
+orkb/.index.sqlite
+orkb/.index.sqlite-*
+
+# mdBook output
+book/book/
+
+# Viewer smoke outputs (keep fixtures intentionally generated)
+/openrage-viewer-out.png
+
+# Build artifacts
+*.pdb
+*.exe
+*.dll
+
+# Local glTF exports
+*.glb
+

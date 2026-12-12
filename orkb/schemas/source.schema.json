@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrage.dev/orkb/schemas/source.schema.json",
+  "title": "OpenRAGE Research Source",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "url",
+    "retrieved",
+    "license",
+    "topics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^src\\.[a-z0-9_.-]+$" },
+    "title": { "type": "string" },
+    "url": { "type": "string" },
+    "kind": {
+      "type": "string",
+      "enum": ["repository", "documentation", "article", "talk", "standard", "other"]
+    },
+    "commit": { "type": ["string", "null"] },
+    "version": { "type": ["string", "null"] },
+    "retrieved": { "type": "string" },
+    "http_status": { "type": ["integer", "null"] },
+    "license": { "type": "string" },
+    "redistribution": { "type": "string" },
+    "paths": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "line_ranges": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "topics": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "derived_from": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Other source IDs this work derives from (not independent corroboration)"
+    },
+    "related": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "notes": { "type": "string" }
+  }
+}

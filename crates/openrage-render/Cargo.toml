@@ -1,0 +1,24 @@
+[package]
+name = "openrage-render"
+description = "wgpu rendering host for OpenRage normalized assets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-core = { workspace = true }
+openrage-assets = { workspace = true }
+openrage-math = { workspace = true }
+bytemuck = { workspace = true }
+glam = { workspace = true }
+wgpu = { workspace = true }
+pollster = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+image = { workspace = true }
+
+[dev-dependencies]
+openrage-animation = { workspace = true }

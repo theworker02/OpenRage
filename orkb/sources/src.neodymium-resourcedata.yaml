@@ -1,0 +1,24 @@
+id: src.neodymium-resourcedata
+title: Neodymium ResourceData (via CodeWalker)
+url: https://github.com/dexyfex/CodeWalker/blob/master/CodeWalker.Core/GameFiles/Resources/ResourceData.cs
+kind: repository
+commit: "9b21a84f5684ea7336984a1b4441cc509a5624d8"
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "MIT (file header Copyright 2015 Neodymium)"
+redistribution: "License allows use with attribution; OpenRage reimplements — does not copy C# into crates"
+paths:
+  - CodeWalker.Core/GameFiles/Resources/ResourceData.cs
+line_ranges:
+  - "SYSTEM_BASE / GRAPHICS_BASE constants"
+  - "ResourceDataReader virtual address mapping"
+topics:
+  - rsc
+  - pointers
+limitations:
+  - "Embedded inside CodeWalker tree; lineage must be cited when used as evidence"
+derived_from: []
+related:
+  - src.codewalker
+notes: "CodeWalker ResourceData is derived from this MIT-licensed work — not independent corroboration of CodeWalker."

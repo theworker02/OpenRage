@@ -1,0 +1,33 @@
+{
+  "name": "openrage_block_bounds",
+  "orkb_ids": ["fmt.ybn.foundation"],
+  "bounds": [
+    {
+      "name": "floor_col",
+      "aabb": {
+        "min": { "x": -4.0, "y": -4.0, "z": -0.2 },
+        "max": { "x": 4.0, "y": 4.0, "z": 0.0 }
+      },
+      "sphere_center": { "x": 0.0, "y": 0.0, "z": -0.1 },
+      "sphere_radius": 0.0
+    },
+    {
+      "name": "crate_col",
+      "aabb": {
+        "min": { "x": 0.5, "y": 1.5, "z": 0.0 },
+        "max": { "x": 1.5, "y": 2.5, "z": 1.0 }
+      },
+      "sphere_center": { "x": 1.0, "y": 2.0, "z": 0.5 },
+      "sphere_radius": 0.9
+    },
+    {
+      "name": "room_proxy",
+      "aabb": {
+        "min": { "x": -2.0, "y": -2.0, "z": 0.0 },
+        "max": { "x": 2.0, "y": 2.0, "z": 3.0 }
+      },
+      "sphere_center": { "x": 0.0, "y": 0.0, "z": 1.5 },
+      "sphere_radius": 3.5
+    }
+  ]
+}

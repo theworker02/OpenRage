@@ -1,0 +1,30 @@
+id: unk.gen9-texture-header-fields
+kind: unknown
+title: Gen9 grcTexture header fields with unestablished meaning
+summary: >
+  Meaning of G9_Flags (0x10), G9_UsageData (0x40), G9_TileMode (0x20), the
+  unnamed bytes at 0x04, 0x14, 0x21, 0x23, 0x24, 0x25, 0x44 and 0x48, and the
+  G9_SRVPointer (0x30). The Gen9 texture parser preserves or reads these fields
+  and does not interpret them.
+status: research
+confidence: unverified
+subsystem: assets
+compatibility: [gta5-enhanced]
+tags: [ytd, texture, gen9, unknown]
+sources: [src.codewalker]
+depends_on: [fmt.texture.gen9]
+implements: []
+related: [fmt.texture.gen9]
+spec_path: research/specifications/texture-gen9.md
+impl_paths:
+  - crates/openrage-assets/src/texture_gen9.rs
+notes: >
+  CodeWalker's names for these fields are placeholders (Unknown_*, G9_Unknown_*),
+  and CodeWalker's own comment on Unknown_44h says "2 (or 0 for shader param)".
+  Resolving this needs a cited public source with a different lineage, or
+  observations from a user-owned installation through the observer harness. Do
+  not fill from memory or from a single source.
+limitations:
+  - "Only one source (CodeWalker, unlicensed, same lineage); no independent corroboration"
+  - "No retail Gen9 texture has been decoded to test any hypothesis"
+updated: "2026-11-26"

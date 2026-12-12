@@ -1,0 +1,18 @@
+[package]
+name = "openrage-animation"
+description = "Clip dictionaries, skeletons, and playback"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-assets = { workspace = true }
+openrage-core = { workspace = true }
+glam = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+openrage-rsc = { workspace = true }

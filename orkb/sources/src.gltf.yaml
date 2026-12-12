@@ -1,0 +1,19 @@
+id: src.gltf
+title: Khronos glTF Registry
+url: https://registry.khronos.org/glTF/
+kind: standard
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Khronos specifications"
+redistribution: "Standard terms"
+paths: []
+topics:
+  - interchange
+  - meshes
+  - materials
+limitations: []
+derived_from: []
+related: []
+notes: "Interchange target for OpenRage normalized meshes — not a Rage format."

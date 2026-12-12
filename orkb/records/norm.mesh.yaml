@@ -1,0 +1,22 @@
+id: norm.mesh
+kind: structure
+title: OpenRage normalized mesh
+summary: Engine-native indexed mesh with positions, normals, uvs, colors, tangents — independent of Rage binary layout.
+status: implemented
+confidence: medium
+subsystem: assets
+format: openrage-mesh
+compatibility: [openrage]
+tags: [mesh, normalized]
+sources: [src.gltf]
+depends_on: []
+implements: []
+related: [fmt.ydr.legacy.gta5, sys.render]
+spec_path: research/specifications/normalized-assets.md
+impl_paths: [crates/openrage-assets/src/mesh.rs]
+notes: "Interchange-inspired; not a Rockstar format."
+limitations:
+  - "Internal design record; glTF is a conceptual interchange reference, not a format claim"
+  - "Skin influences are not part of Mesh; they live in fmt.skin-streams.gta5 output"
+  - "Simple-geometry gate is a fixture rule, not a format property"
+updated: "2026-11-24"

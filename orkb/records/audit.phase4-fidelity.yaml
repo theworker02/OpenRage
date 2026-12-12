@@ -1,0 +1,22 @@
+id: audit.phase4-fidelity
+kind: evidence
+title: Phase 4 fidelity audit
+summary: >
+  Repository-wide classification of subsystems by evidence vs implementation.
+  Character/animation vertical slice begins from this baseline.
+status: research
+confidence: medium
+subsystem: research
+format: openrage
+compatibility: [openrage]
+tags: [audit, fidelity, phase4]
+sources: [src.codewalker, src.sollumz-docs, src.alloc8or-gta5-natives]
+depends_on: []
+implements: []
+related: [arch.engine-relationships, compat.profiles]
+spec_path: docs/PHASE4_FIDELITY_AUDIT.md
+impl_paths: []
+notes: "Keep evidence status separate from crate completeness metrics."
+limitations:
+  - "No Compatibility verified rows yet"
+updated: "2026-11-25"

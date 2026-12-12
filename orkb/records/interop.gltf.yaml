@@ -1,0 +1,35 @@
+id: interop.gltf
+kind: subsystem
+title: glTF 2.0 / GLB interchange for Blender, Unreal, and Unity
+summary: >
+  Exports OpenRage normalized meshes, materials, embedded PNG textures, optional
+  skeleton/skin streams, and IndependentClip animations to glTF 2.0 binary (.glb).
+  Default Y-up root matches glTF / Blender / Unreal / Unity conventions. This is
+  the supported engine bridge; not a native Unreal or Unity plugin.
+status: tested
+confidence: medium
+subsystem: interop
+format: gltf
+compatibility: [openrage, blender, unreal, unity]
+tags: [gltf, glb, blender, unreal, unity, export]
+sources: [src.gltf]
+depends_on: [norm.mesh, norm.material, norm.texture, fmt.skeleton.gta5, fmt.skin-streams.gta5]
+implements: []
+related: [beh.animation-sampling, beh.skinning-cpu-reference]
+spec_path: docs/INTEROP.md
+impl_paths:
+  - crates/openrage-interop/src/gltf.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/blender/import_openrage_glb.py
+notes: >
+  independent_design for the writer; glTF schema from Khronos. Skin JOINTS_0/WEIGHTS_0
+  carry the same UByte4 streams documented for GTA V drawables. Clips are OpenRage
+  IndependentClip curves, not decoded retail YCD. Confidence medium: round-trip is
+  tested as GLB structure, not against every DCC importer version.
+limitations:
+  - "Not a native Unreal Engine or Unity plugin"
+  - "Blender helper only wraps the built-in glTF importer; no Sollumz-level GTA toolchain"
+  - "Retail YCD sequence compression still unsupported; only OpenRage clips export as animations"
+  - "No RPF decryption; user must supply extracted .ydr / fixtures"
+  - "Morph targets, multiple UV sets, and full shader-FX graphs are not exported"
+updated: "2026-12-06"

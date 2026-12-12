@@ -1,0 +1,30 @@
+id: beh.skeleton-evaluation
+kind: behavior
+title: Local-to-model skeleton evaluation
+summary: >
+  Independent hierarchy evaluation: local TRS → model matrices via parent
+  chain. Numerically tested; not a claim of Rockstar pose solver identity.
+status: tested
+confidence: medium
+subsystem: animation
+format: openrage
+compatibility: [openrage, gta5-legacy]
+tags: [skeleton, math]
+sources: [src.ozz-animation, src.gltf, src.codewalker]
+depends_on: [fmt.skeleton.gta5]
+implements: []
+related: [beh.animation-sampling]
+spec_path: research/specifications/skeleton.md
+impl_paths:
+  - crates/openrage-animation/src/skeleton_eval.rs
+notes: >
+  independent_design for evaluation math; bone layout from public sources.
+  Parents resolve before children regardless of array order (tested). Cycles,
+  out-of-range parents and locals-length mismatches return errors (tested), not identity.
+  Bind pose composes from bone TRS like CodeWalker Bone.UpdateAnimTransform
+  (local * parent in row-vector form = parent * local here). Stored local matrices
+  are compared, not used (stored_local_deviation; zero on the fixture).
+limitations:
+  - "Does not implement Rage-specific scale inheritance quirks without evidence"
+  - "CodeWalker applies bone scale to the matrix diagonal only; OpenRAGE uses T*R*S (differs for non-unit scale with rotation)"
+updated: "2026-11-25"

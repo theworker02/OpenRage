@@ -1,0 +1,91 @@
+{
+  "ytyp": {
+    "name": "openrage_block_types",
+    "orkb_ids": ["fmt.ytyp.foundation"],
+    "archetypes": [
+      {
+        "name": "or_prop_crate_lod",
+        "asset_name": "or_prop_crate",
+        "asset_type": "drawable",
+        "texture_dictionary": "or_prop_crate",
+        "drawable_dictionary": "",
+        "clip_dictionary": "",
+        "physics_dictionary": "",
+        "lod_dist": 120.0,
+        "flags": 0
+      },
+      {
+        "name": "or_prop_crate",
+        "asset_name": "or_prop_crate",
+        "asset_type": "drawable",
+        "texture_dictionary": "or_prop_crate",
+        "drawable_dictionary": "",
+        "clip_dictionary": "",
+        "physics_dictionary": "",
+        "lod_dist": 60.0,
+        "flags": 0
+      },
+      {
+        "name": "or_head_slot",
+        "asset_name": "or_head_001",
+        "asset_type": "drawable_dictionary",
+        "texture_dictionary": "or_ped_heads",
+        "drawable_dictionary": "or_ped_heads",
+        "clip_dictionary": "",
+        "physics_dictionary": "",
+        "lod_dist": 40.0,
+        "flags": 0
+      },
+      {
+        "name": "or_mlo_room",
+        "asset_name": "or_mlo_room",
+        "asset_type": "assetless",
+        "texture_dictionary": "",
+        "drawable_dictionary": "",
+        "clip_dictionary": "",
+        "physics_dictionary": "",
+        "lod_dist": 100.0,
+        "flags": 0
+      }
+    ]
+  },
+  "ymap": {
+    "name": "openrage_block",
+    "orkb_ids": ["fmt.ymap.foundation"],
+    "dependencies": ["openrage_block_types"],
+    "entities": [
+      {
+        "archetype_name": "or_prop_crate_lod",
+        "position": { "x": 1.4, "y": 0.2, "z": 0.4 },
+        "rotation_xyzw": [0.0, 0.0, 0.3827, 0.9239],
+        "scale_xy": [1.0, 1.0],
+        "flags": 0,
+        "parent_index": -1
+      },
+      {
+        "archetype_name": "or_prop_crate",
+        "position": { "x": 1.4, "y": 0.2, "z": 0.4 },
+        "rotation_xyzw": [0.0, 0.0, 0.3827, 0.9239],
+        "scale_xy": [1.0, 1.0],
+        "flags": 0,
+        "parent_index": 0
+      },
+      {
+        "archetype_name": "or_head_slot",
+        "position": { "x": -1.2, "y": 0.6, "z": 0.9 },
+        "rotation_xyzw": [0.0, 0.2588, 0.0, 0.9659],
+        "scale_xy": [1.0, 1.0],
+        "flags": 0,
+        "parent_index": -1
+      },
+      {
+        "archetype_name": "or_mlo_room",
+        "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+        "rotation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "scale_xy": [1.0, 1.0],
+        "flags": 0,
+        "parent_index": -1
+      }
+    ]
+  }
+}

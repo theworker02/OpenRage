@@ -1,0 +1,21 @@
+[package]
+name = "openrage-interop"
+description = "Engine interchange: glTF 2.0 / GLB export for Unreal, Unity, and Blender"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-assets = { workspace = true }
+openrage-animation = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+image = { workspace = true }
+glam = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

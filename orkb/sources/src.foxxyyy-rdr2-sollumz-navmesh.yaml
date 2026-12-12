@@ -1,0 +1,22 @@
+id: src.foxxyyy-rdr2-sollumz-navmesh
+title: RDR2SollumzNavmesh (Foxxyyy) — Sollumz fork with YNV support for RDR2
+url: https://github.com/Foxxyyy/RDR2SollumzNavmesh
+kind: repository
+commit: "a8d655fffb3399afe03a4a9f016ce3e9eaea124d"
+version: null
+retrieved: "2026-11-26"
+http_status: 200
+license: "MIT (LICENSE file present)"
+redistribution: "MIT — may be cited with notice"
+paths:
+  - ynv/
+limitations:
+  - "Targets Red Dead Redemption 2, not GTA V. Do not treat its YNV findings as GTA V evidence."
+  - "Surveyed only: directory and licence checked; no code read"
+derived_from:
+  - src.sollumz
+related:
+  - src.sollumz
+notes: >
+  Fork of Sollumz (GPL-3.0). Its MIT licence covers only its own additions; the inherited Sollumz
+  code remains GPL-3.0, so any reuse must respect the upstream licence.

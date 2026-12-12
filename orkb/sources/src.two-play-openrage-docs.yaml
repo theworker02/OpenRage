@@ -1,0 +1,18 @@
+id: src.two-play-openrage-docs
+title: Two-Play OpenRAGE docs
+url: https://two-play.github.io/openrage/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Site terms"
+redistribution: "Citation only"
+paths: []
+topics:
+  - formats
+limitations: []
+derived_from:
+  - src.two-play-openrage
+related: []
+notes: ""

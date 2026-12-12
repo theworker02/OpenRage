@@ -1,0 +1,21 @@
+id: src.sollumz-docs
+title: Sollumz Documentation
+url: https://docs.sollumz.org/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Documentation site"
+redistribution: "Citation / paraphrase"
+paths: []
+topics:
+  - models
+  - materials
+  - skeletons
+limitations: []
+derived_from:
+  - src.sollumz
+related:
+  - src.sollumz-wiki
+notes: ""

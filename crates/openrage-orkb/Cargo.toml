@@ -1,0 +1,24 @@
+[package]
+name = "openrage-orkb"
+description = "OpenRAGE Knowledge Base — load, validate, index, query"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+thiserror = { workspace = true }
+rusqlite = { workspace = true, features = ["bundled"] }
+walkdir = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

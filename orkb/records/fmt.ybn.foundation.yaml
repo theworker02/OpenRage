@@ -1,0 +1,34 @@
+id: fmt.ybn.foundation
+kind: format
+title: YBN collision (foundation)
+summary: >
+  Semantic collision Bound extents (BoxMin/BoxMax + optional sphere) with
+  AABB wireframe debug draw via physics host and viewer --collision overlay.
+  Not a YBN binary parser.
+status: implemented
+confidence: medium
+subsystem: physics
+format: ybn
+compatibility: [gta5-legacy, openrage]
+tags: [ybn, collision, aabb, debug]
+sources: [src.codewalker, src.sollumz-docs]
+depends_on: [fmt.rsc7.header]
+implements: []
+related: [sys.streaming-budgets, sys.render, beh.aabb-character-controller]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-world/src/ybn.rs
+  - crates/openrage-physics/src/lib.rs
+  - tools/openrage-viewer/src/main.rs
+  - tests/fixtures/world/openrage_block_bounds.json
+notes: >
+  Fields follow public CodeWalker Bounds BoxMin/BoxMax/SphereCenter/SphereRadius.
+  Fixture JSON + physics debug_aabb_edges + viewer cyan overlay.
+  Character solids via beh.aabb-character-controller (skips `*_proxy` names).
+  Viewer: `openrage-viewer --demo prop --collision --headless-png docs/images/viewer-collision-aabb.png`
+limitations:
+  - "No RSC7/meta binary YBN parser"
+  - "No full dynamics / contact manifold solver"
+  - "No primitives beyond AABB + sphere extents"
+  - "Retail YBN comparison pending (encrypted archives / no extracted fixtures)"
+updated: "2026-12-06"

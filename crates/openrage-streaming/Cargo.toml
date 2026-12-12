@@ -1,0 +1,16 @@
+[package]
+name = "openrage-streaming"
+description = "Asset streaming, residency, and LOD budgets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-core = { workspace = true }
+openrage-math = { workspace = true }
+openrage-vfs = { workspace = true }
+serde = { workspace = true }
+tracing = { workspace = true }

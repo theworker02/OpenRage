@@ -1,0 +1,30 @@
+id: src.blancodagoat-formats
+title: RAGE File Format Reference (blancodagoat)
+url: https://blancodagoat.dev/gtav-rage-formats/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Site terms"
+redistribution: "Citation / paraphrase into ORKB specs"
+paths:
+  - /
+  - /resources/
+topics:
+  - formats
+  - rsc
+  - ydr
+  - ytd
+  - vertex-declaration
+  - rpf7
+limitations:
+  - "Community research; corroborate with CodeWalker/Sollumz before high confidence"
+  - "Some TYPE_SIZE folklore differs from CodeWalker nibble sizes for unused codes"
+derived_from: []
+related:
+  - src.codewalker
+  - src.rage-formats-viruxe
+notes: >
+  §18 drawable walk + vertex declaration used for OpenRage ORAF kind=2 and
+  fmt.vertex-declaration.gta5. Prefer CodeWalker when the two disagree.

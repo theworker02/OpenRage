@@ -1,0 +1,24 @@
+id: src.imgeself-rdr2-gfx
+title: "Graphics Study — Red Dead Redemption 2 (imgeself)"
+url: https://imgeself.github.io/posts/2020-06-19-graphics-study-rdr2/
+kind: article
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Author blog — cite; verify reuse"
+redistribution: "Do not copy frame captures into fixtures"
+paths: []
+topics:
+  - graphics
+  - rendering
+  - rdr2
+limitations:
+  - "Unofficial RenderDoc analysis"
+  - "Not Rockstar documentation"
+  - "Profile=rdr2; do not conflate with GTA V Legacy GBuffer layout"
+derived_from: []
+related:
+  - src.courreges-gtav-gfx
+  - src.siggraph2019-advances
+notes: "Independent frame study; useful for rendering research hypotheses."

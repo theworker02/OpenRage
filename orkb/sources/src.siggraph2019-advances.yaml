@@ -1,0 +1,23 @@
+id: src.siggraph2019-advances
+title: "Advances in Real-Time Rendering 2019 (incl. RAGE/RDR2 materials)"
+url: https://advances.realtimerendering.com/s2019/
+kind: talk
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Conference page / presenter terms"
+redistribution: "Link slides from official page; do not vendor PDFs unless license permits"
+paths: []
+topics:
+  - graphics
+  - rendering
+  - rdr2
+limitations:
+  - "Graphics techniques; not asset binary layouts"
+  - "RDR2/Enhanced-leaning; separate from Legacy PC formats"
+derived_from: []
+related:
+  - src.courreges-gtav-gfx
+  - src.imgeself-rdr2-gfx
+notes: "Rendering research corpus; Fabian Bauer RDR2 talk referenced by community studies."

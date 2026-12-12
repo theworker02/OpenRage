@@ -1,0 +1,26 @@
+name: orkb-and-tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Workspace tests
+        run: cargo test --workspace
+
+  evidence:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: ORKB structural validation
+        run: cargo run -q -p openrage-research -- validate
+      - name: ORKB evidence gate (fails on any error)
+        run: cargo run -q -p openrage-research -- evidence-check

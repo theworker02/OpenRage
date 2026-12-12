@@ -1,0 +1,26 @@
+id: fmt.rsc.pointer-list64
+kind: structure
+title: ResourcePointerList64 (16-byte header)
+summary: >
+  Standard RAGE 64-bit pointer list header used throughout drawables and other
+  resources: EntriesPointer (u64 @0x00), EntriesCount (u16 @0x08),
+  EntriesCapacity (u16 @0x0A), then 4 bytes padding. EntriesPointer addresses an
+  array of u64 virtual pointers (capacity slots; use count for valid items).
+status: implemented
+confidence: high
+subsystem: rsc
+format: rsc
+compatibility: [gta5-legacy]
+tags: [pointer-list, drawable, rsc]
+sources: [src.codewalker, src.rage-formats-viruxe, src.blancodagoat-formats]
+depends_on: [fmt.rsc7.virtual-pointers]
+implements: []
+related: [fmt.drawable.gta5, fmt.ydr.legacy.gta5]
+spec_path: research/specifications/drawable-graph.md
+impl_paths:
+  - crates/openrage-rsc/src/reader.rs
+  - crates/openrage-assets/src/drawable.rs
+notes: "When count is 0, some readers fall back to capacity."
+limitations:
+  - "Gen9 variants not covered"
+updated: "2026-11-25"

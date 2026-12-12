@@ -1,0 +1,509 @@
+# OpenRage
+
+> **Open world systems, examined in daylight.**
+
+**OpenRage** is an independent, clean-room Rust workspace for studying and building
+open-world engine technology: resource inspection, streaming, scene assembly,
+animation, scripted behaviour, runtime simulation, and presentation systems.
+
+It is deliberately a research-driven engine project—not a launcher, a mod loader,
+a game-data downloader, or a promise of commercial-game compatibility. Every
+implemented claim is backed by a documented scope, synthetic tests, and an explicit
+account of what remains unknown.
+
+<p align="center">
+  <strong>OPENRAGE</strong><br />
+  <sub>Independent Engine Research · Original Rust Systems · Evidence-Gated Compatibility</sub>
+</p>
+
+| Project signal | Meaning |
+| --- | --- |
+| **OR** | Original runtime and tooling systems authored in this repository |
+| **KB** | OpenRage Knowledge Base (ORKB): sources, confidence, limitations, and implementation links |
+| **Synthetic-first** | Tests use project-owned fixtures; no commercial assets belong in this tree |
+| **Evidence-gated** | Unknown binary layouts stay unknown until public evidence supports them |
+
+## Table of contents
+
+- [What OpenRage is](#what-openrage-is)
+- [What it is not](#what-it-is-not)
+- [Project identity](#project-identity)
+- [Current capability map](#current-capability-map)
+- [Architecture](#architecture)
+- [Workspace map](#workspace-map)
+- [Quick start](#quick-start)
+- [Common workflows](#common-workflows)
+- [OpenScript: internal authored scripting](#openscript-internal-authored-scripting)
+- [Animation, locomotion, and vehicles](#animation-locomotion-and-vehicles)
+- [Audio-control foundation](#audio-control-foundation)
+- [Research and clean-room practice](#research-and-clean-room-practice)
+- [Compatibility language](#compatibility-language)
+- [Testing and quality gates](#testing-and-quality-gates)
+- [Documentation guide](#documentation-guide)
+- [Contributing](#contributing)
+- [Security and responsible use](#security-and-responsible-use)
+- [Roadmap](#roadmap)
+- [License](#license)
+
+## What OpenRage is
+
+OpenRage is a local-first engineering project that turns public, legitimate
+technical knowledge into an original, inspectable implementation. Its goal is to
+develop the kinds of systems an open-world runtime needs while preserving an honest
+boundary between:
+
+1. **Verified format facts** — publicly documented fields, resource structures, or
+   signatures that are recorded in ORKB with source lineage.
+2. **Original OpenRage design** — APIs, simulation rules, scheduling policies,
+   authored sample assets, tooling UX, and runtime architecture built here.
+3. **Unresolved research** — formats and behaviours that are deliberately left
+   unsupported rather than guessed.
+
+The result is a foundation for original worlds and tooling, with useful
+interoperability research where it can be responsibly supported. It is designed for
+people who want to understand how large worlds are composed without treating a
+commercial game executable as a library or a source of assets.
+
+## What it is not
+
+OpenRage does not:
+
+- contain, download, decrypt, redistribute, or bundle commercial game assets;
+- attempt to circumvent encryption, authentication, anti-cheat, or access controls;
+- target online services or live-process modification;
+- claim to be a drop-in engine replacement for Rockstar Games products;
+- decode unsupported `.ysc`, AWC, REL, or compressed YCD sequence data;
+- treat a green synthetic test as proof of retail compatibility;
+- copy code from external research tools whose license does not allow it.
+
+Rockstar Games, RAGE, Grand Theft Auto, and Red Dead Redemption are trademarks of
+their respective owners. OpenRage is independent and unaffiliated.
+
+## Project identity
+
+The OpenRage identity is intentionally technical, calm, and inspectable. We favor
+clear evidence over theatrical reverse-engineering language, dense developer tools
+over generic dashboards, and original systems over imitation.
+
+### Brand principles
+
+- **Daylight over mystique.** Show limits, provenance, and failure states.
+- **Systems over screenshots.** The central artifact is a reproducible toolchain.
+- **Original by construction.** Names, code, fixtures, and interfaces are authored
+  for OpenRage.
+- **Precision over hype.** “Tested” means tests exist; it does not mean parity.
+- **Local ownership.** Workspaces, fixtures, and inspection output remain under the
+  developer’s control.
+
+The wordmark uses plain `OpenRage` in documentation and a compact `OPENRAGE` signal
+in technical surfaces. No third-party logos, franchise marks, or copied visual
+assets are part of the brand. See [the brand guide](docs/BRAND.md) for the full
+voice, typography, color, and UI direction.
+
+## Current capability map
+
+The workspace is at **v0.2 / Phase 4 in progress**. This table reports actual scope,
+not an aspiration checklist.
+
+| Area | Current capability | Boundary |
+| --- | --- | --- |
+| Research | ORKB records, source catalog, SQLite FTS search, evidence checker, read-only MCP | Source records are not code licenses |
+| Archives | RPF7 inspection for unencrypted/OPEN archives | No decryption or Enhanced archive support |
+| Resources | RSC7 headers, page mapping, virtual pointer work | Only documented/implemented paths |
+| Assets | Fixture-led YDR/YDD/YFT/YTD normalization; Gen9 texture probe | Incomplete retail graph coverage |
+| World | Semantic YMAP/YTYP resolution and fixture AABB debug | No general binary metadata parser |
+| Streaming | Sector grid, LOD/budget decisions, sync and async fixture loading | No retail streaming parity |
+| Rendering | wgpu headless rendering, skins, skeleton overlay, GPU/CPU reference comparison | Not a deferred RAGE renderer |
+| Animation | Original clip sampling, skeleton evaluation, skinning, locomotion clip selection | YCD compressed sequences unsupported |
+| Simulation | Capsule/AABB character, arcade vehicle, weather, clock, task/locomotion hosts | Not a production physics or AI suite |
+| Scripting | Synthetic IR VM, cooperative mission programs, typed native boundary, OpenScript compiler | Not a `.ysc` runtime or validator |
+| Audio | Adaptive stem control, engine-loop parameters, optional one-source virtual voice plan | No playback, AWC/REL decoder, or spatial mixer |
+
+The canonical source of implementation confidence is the relevant record under
+[`orkb/records/`](orkb/records/), not this summary table.
+
+## Architecture
+
+```text
+                         ┌───────────────────────────┐
+                         │        Tools & CLIs        │
+                         │ inspect · viewer · research│
+                         └─────────────┬─────────────┘
+                                       │
+┌──────────────────────────────────────▼─────────────────────────────────────┐
+│                            openrage-runtime                                 │
+│  explicit frame scheduling: script-owned work  →  game-owned simulation     │
+└─────┬─────────────┬────────────┬──────────────┬──────────────┬─────────────┘
+      │             │            │              │              │
+┌─────▼────┐ ┌──────▼─────┐ ┌────▼─────┐ ┌──────▼─────┐ ┌──────▼─────┐
+│ scripting│ │ animation  │ │ physics  │ │ streaming  │ │ audio ctrl  │
+│ IR / DSL │ │ skin / gait│ │ sim host │ │ residency  │ │ mix values  │
+└─────┬────┘ └──────┬─────┘ └────┬─────┘ └──────┬─────┘ └──────┬─────┘
+      │             │            │              │              │
+      └─────────────┴────────────┴───────┬──────┴──────────────┘
+                                          │
+                  ┌──────────────────────▼──────────────────────┐
+                  │ core · VFS · RPF · RSC · assets · world · KB │
+                  └─────────────────────────────────────────────┘
+```
+
+The runtime explicitly exposes `tick_scripts()` and `tick_gameplay()`. Scripts
+operate through a typed host surface; they do not own renderer, audio, archive, or
+simulation state directly. This makes scheduling and permission boundaries clear
+for future editor, server, and test harness frontends.
+
+## Workspace map
+
+```text
+OpenRage/
+├── crates/
+│   ├── openrage-assets/       Resource and normalized asset work
+│   ├── openrage-animation/    Skeletons, clips, skinning, locomotion presentation
+│   ├── openrage-audio/        Backend-neutral adaptive and engine audio controls
+│   ├── openrage-ai/           Task and move-blend-ratio hosts
+│   ├── openrage-render/       wgpu-oriented rendering support
+│   ├── openrage-runtime/      Explicit system composition and frame scheduling
+│   ├── openrage-script/       IR VM, typed native host, internal OpenScript compiler
+│   ├── openrage-streaming/    LOD, sectors, budgets, loading lifecycle
+│   └── ...                    Core formats, VFS, physics, world, interop, ORKB
+├── docs/                      Product, research, design, audit, and safety docs
+├── orkb/                      Evidence records and source provenance
+├── research/                  Specifications, compatibility notes, synthetic fixtures
+├── tests/fixtures/            Project-authored test inputs only
+└── tools/                     `openrage-*` command-line applications
+```
+
+## Quick start
+
+### Prerequisites
+
+- Rust **1.85** or later (the workspace uses the Rust 2024 edition)
+- A supported graphics environment for interactive viewer use; headless tests are
+  still useful on systems without a discrete GPU
+- No commercial game installation is required for the synthetic workflows below
+
+### Clone and verify
+
+```bash
+git clone https://github.com/theworker02/OpenRage.git
+cd OpenRage
+cargo test --workspace
+cargo run -p openrage-research -- validate
+cargo run -p openrage-research -- evidence-check
+```
+
+### Explore the research catalog
+
+```bash
+cargo run -p openrage-research -- index
+cargo run -p openrage-research -- search rsc7
+cargo run -p openrage-research -- show sys.script-vm
+cargo run -p openrage-research -- show sys.audio-control
+```
+
+### Generate or inspect synthetic assets
+
+```bash
+cargo run -p gen-fixtures
+cargo run -p openrage-viewer -- --headless-png out.png
+cargo run -p openrage-viewer -- --demo skin --skin-gpu --headless-png docs/images/viewer-gpu-skin.png
+cargo run -p openrage-viewer -- --demo skin --skin-gpu --animation-time 0.5 --headless-png docs/images/viewer-animation-sample.png
+cargo run -p openrage-inspect -- export-gltf --demo skin -o skin.glb
+cargo run -p openrage-inspect -- resolve-world tests/fixtures/world/openrage_block.json
+```
+
+Import `skin.glb` in Blender, Unreal, or Unity through the documented
+[glTF interoperability path](docs/INTEROP.md). The generated content is synthetic.
+
+### Start the read-only knowledge MCP server
+
+```bash
+cargo run -p openrage-mcp -- --orkb orkb
+```
+
+It exposes research and specification data only. It does not grant arbitrary file,
+process, or game access.
+
+## Common workflows
+
+### Check a change before committing
+
+```bash
+cargo fmt --check
+cargo test --workspace
+cargo run -p openrage-research -- validate
+cargo run -p openrage-research -- evidence-check
+```
+
+Run targeted tests while iterating:
+
+```bash
+cargo test -p openrage-animation
+cargo test -p openrage-audio
+cargo test -p openrage-script
+cargo test -p openrage-runtime
+```
+
+### Investigate an evidence record
+
+```bash
+cargo run -p openrage-research -- show beh.locomotion
+cargo run -p openrage-research -- show fmt.ycd.legacy.gta5
+```
+
+Before changing an existing subsystem, read its record, its `depends_on` chain, its
+sources, and its linked specification. The AGENTS guide makes this a repository
+rule, not a suggestion.
+
+### Run a synthetic script fixture
+
+```bash
+cargo run -p openrage-inspect -- run-script tests/fixtures/scripts/mbr_demo.json --seconds 1
+```
+
+Script fixtures use OpenRage’s synthetic IR. They do not represent a decoded retail
+script format.
+
+## OpenScript: internal authored scripting
+
+**OpenScript** is a compact, deliberately non-stable language for programs authored
+inside OpenRage. It compiles into `ScriptProgram`, the existing synthetic VM IR.
+It gives contributors a readable authoring surface while preserving an explicit
+boundary between authored behaviour and the engine’s typed host APIs.
+
+```text
+program pace
+
+push ped 1
+push float 1.0
+call SET_PED_DESIRED_MOVE_BLEND_RATIO
+wait 50
+halt
+```
+
+OpenScript currently supports:
+
+- `program <name>` declarations;
+- typed literal pushes: `int`, `float`, `bool`, `ped`, `entity`, `hash`, `string`;
+- `call <NATIVE_NAME>` with static arity and type checks against the pinned registry;
+- `wait <milliseconds>` cooperative yielding;
+- `halt` program completion; and
+- `#` comments.
+
+It rejects unknown instructions, unknown native names, stack underflow, and typed
+call mismatches before a program reaches the VM. That is validation of
+**OpenRage-authored source code against OpenRage’s documented native contracts**.
+It is not a validator, decompiler, compiler, or compatibility layer for Rockstar
+script bytecode.
+
+The detailed grammar and boundary are documented in
+[`research/specifications/openscript.md`](research/specifications/openscript.md).
+
+## Animation, locomotion, and vehicles
+
+OpenRage separates simulation intent from presentation:
+
+1. The AI host tracks a per-ped desired/current move-blend ratio (MBR).
+2. The runtime can map an MBR band into a semantic locomotion state.
+3. The animation layer advances a normalized gait phase and selects an
+   OpenRage-authored idle, walk, run, or sprint clip.
+4. A renderer or viewer may sample the selected clip against a compatible skeleton.
+
+The selector is **rig-agnostic**. A biped, horse, or other animal can bind its own
+authored clips to those semantic slots. This shares an original state-machine
+abstraction; it does not claim that any retail character, horse, or animation graph
+uses the same data structures or thresholds.
+
+The current presentation slice supports one selected actor at a time. Multi-actor
+blend graphs, foot planting, slope adaptation, turn-in-place, root motion, animal
+gait semantics, and authored transition graphs remain future work.
+
+Vehicle simulation currently remains an arcade/AABB-oriented foundation. It is not
+a recreation of commercial handling, tire, suspension, drivetrain, or collision
+systems.
+
+## Audio-control foundation
+
+`openrage-audio` is intentionally backend-neutral. It emits deterministic control
+values; it does not decode, mix, spatialize, or output sound yet.
+
+### Adaptive score controls
+
+An `AdaptiveScore` owns named stems with current and target gains. The enabled audio
+host moves those gains using configurable attack and release ramps. A future mixer
+can consume that state without allowing audio-thread timing to alter gameplay.
+
+### Engine loop controls
+
+`EngineLoopProfile` turns a finite RPM/throttle input into normalized idle, cruise,
+and redline gains plus a pitch multiplier. `EngineVoicePlan` can optionally derive
+three virtual playback voices from **one OpenRage-authored source identifier**.
+That design is useful when an application wants layered rev behaviour without
+requiring three source files.
+
+This is an original implementation option. It makes no claim about the number of
+sources, buffers, slices, DSP stages, or mixing strategy used by any commercial
+engine. There is no AWC/REL parsing, output backend, ambient-zone system,
+occlusion model, beat grid, or spatial mixer in scope yet.
+
+## Research and clean-room practice
+
+OpenRage is not a “reimplement whatever looks plausible” project. It uses a small
+evidence protocol to keep research useful and legally/technically honest.
+
+### ORKB
+
+Each relevant capability has an ORKB YAML record with fields such as:
+
+| Field | Purpose |
+| --- | --- |
+| `status` | Draft, implemented, tested, research, or another scoped state |
+| `confidence` | Evidence quality—not a measure of code completeness |
+| `sources` | Public sources and their lineage |
+| `depends_on` | Prerequisite records to inspect before extending behaviour |
+| `impl_paths` | Exact local implementation files |
+| `limitations` | Explicit unsupported or unverified boundaries |
+
+The checker fails when claims, implementation paths, tests, specs, or confidence
+rules drift apart. Run it with:
+
+```bash
+cargo run -p openrage-research -- evidence-check
+```
+
+### Contribution rules
+
+Before implementing a meaningful change:
+
+1. Read the applicable ORKB record and source records.
+2. Follow the dependency chain and verify whether prerequisites are actually ready.
+3. Avoid filling format gaps with invented offsets, flags, or behavioural constants.
+4. Build the smallest testable vertical slice with original/synthetic fixtures.
+5. Update records, specifications, limitations, and relevant tests together.
+
+The complete rules are in [`AGENTS.md`](AGENTS.md) and the project-wide policy in
+[`docs/CLEANROOM.md`](docs/CLEANROOM.md).
+
+### Asset policy
+
+Keep this repository free from:
+
+- proprietary models, textures, animations, audio, scripts, keys, and archives;
+- decrypted or otherwise access-controlled data;
+- executable patches, hooks, process-memory readers, or multiplayer targeting;
+- copied source code from tools whose license does not permit reuse.
+
+When testing user-owned local data becomes appropriate, it must be an explicit,
+opt-in, read-only workflow documented outside the repository’s committed fixtures.
+
+## Compatibility language
+
+OpenRage documentation uses careful terms.
+
+| Phrase | Meaning |
+| --- | --- |
+| **Independent design** | An original OpenRage choice; it may solve a similar class of problem but is not a parity claim |
+| **Implemented** | Code exists for the narrow, documented scope |
+| **Tested** | Automated tests cover the documented implementation, usually with synthetic fixtures |
+| **Publicly documented** | Public material describes an interface or concept; it may still be unimplemented here |
+| **Unknown** | No adequate evidence or supported implementation exists |
+| **Compatibility verified** | Authorized differential validation against an original target—currently no blanket claims |
+
+If a document seems stronger than its ORKB record, the ORKB record wins. Please file
+an issue with the record ID and the conflicting text.
+
+## Testing and quality gates
+
+The project’s test strategy aims to catch real integration drift without pretending
+that fixtures are a commercial-engine oracle.
+
+| Layer | Examples |
+| --- | --- |
+| Unit tests | animation sampling, skinning, audio control ramps, VM/DSL validation |
+| Integration tests | synthetic script fixtures, VFS/RPF/RSC paths, asset normalization |
+| Reference tests | CPU/GPU skinning comparison and deterministic fixture expectations |
+| Knowledge checks | ORKB validation and evidence consistency rules |
+| Manual smoke checks | viewer output and explicit, lawful local workflows when enabled |
+
+The current focused command set is:
+
+```bash
+cargo test -p openrage-animation
+cargo test -p openrage-audio
+cargo test -p openrage-script
+cargo test -p openrage-runtime
+cargo run -p openrage-research -- evidence-check
+```
+
+Global formatting may surface pre-existing drift in a developing worktree. Format
+only the files you intentionally change unless undertaking a separately reviewed
+formatting sweep.
+
+## Documentation guide
+
+| Need | Read |
+| --- | --- |
+| Project rules and clean-room constraints | [`AGENTS.md`](AGENTS.md), [`docs/CLEANROOM.md`](docs/CLEANROOM.md) |
+| Current implementation order | [`docs/RAGE_IMPLEMENTATION_ORDER.md`](docs/RAGE_IMPLEMENTATION_ORDER.md) |
+| Milestones | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| Current evidence gaps | [`docs/PHASE4_FIDELITY_AUDIT.md`](docs/PHASE4_FIDELITY_AUDIT.md), [`docs/PHASE4_BLOCKERS.md`](docs/PHASE4_BLOCKERS.md) |
+| Public compatibility boundary | [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) |
+| Interchange with DCC/game tools | [`docs/INTEROP.md`](docs/INTEROP.md) |
+| Script source language | [`research/specifications/openscript.md`](research/specifications/openscript.md) |
+| Audio-control scope | [`research/specifications/audio-control.md`](research/specifications/audio-control.md) |
+| Brand and writing direction | [`docs/BRAND.md`](docs/BRAND.md) |
+
+## Contributing
+
+Contributions are welcome when they preserve the project’s evidence standard.
+
+1. Fork and create a focused branch.
+2. Read the record(s) affected by your change.
+3. Keep format research, original implementation, fixtures, tests, and docs in sync.
+4. Add or update an ORKB limitation for material uncertainty.
+5. Run the applicable test and evidence commands.
+6. Describe what was implemented, what was tested, and what remains unsupported.
+
+Avoid large unrelated refactors, unsupported format guesses, commercial assets, and
+claims that a subsystem “works like” a particular commercial game. Good issues and
+pull requests name the subsystem and ORKB ID they affect.
+
+## Security and responsible use
+
+OpenRage is intended for original projects, lawful research, and user-controlled
+local tooling. Security-sensitive boundaries are designed conservatively:
+
+- parsers should validate untrusted input before allocating or indexing;
+- archive and asset workflows should not decrypt or bypass access controls;
+- scripting is typed and capability-limited by the host surface;
+- future connectors or editors should ask for approval before destructive actions;
+- logs and fixtures must not contain secrets, keys, tokens, or private assets.
+
+Please report a suspected vulnerability privately to the repository owner rather
+than opening a public exploit issue. See the future `SECURITY.md` process once it is
+established; until then, use GitHub’s private vulnerability reporting if enabled.
+
+## Roadmap
+
+The project roadmap is a sequence of evidence-gated capabilities, not a release
+promise. Current themes include:
+
+1. strengthen resource and normalized-asset tooling;
+2. deepen world streaming and scene reconstruction with synthetic fixtures;
+3. bind authored animation clips to multiple presentation actors;
+4. grow the OpenScript compiler and VM without becoming a retail bytecode tool;
+5. add a pluggable, original audio output backend after control semantics are stable;
+6. explore AWC/REL only when independently supported by public format evidence;
+7. improve original-world authoring and glTF interchange.
+
+See [`docs/ROADMAP.md`](docs/ROADMAP.md) for milestone detail and
+[`docs/RAGE_IMPLEMENTATION_ORDER.md`](docs/RAGE_IMPLEMENTATION_ORDER.md) for the
+research constraints behind the sequence.
+
+## License
+
+OpenRage is dual-licensed under **MIT OR Apache-2.0**. See
+[`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE).
+
+External research sources retain their own licenses and terms. Citation in ORKB does
+not grant permission to copy, redistribute, or embed their implementation.

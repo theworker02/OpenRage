@@ -1,0 +1,39 @@
+id: unk.skin-palette-bone-id
+kind: unknown
+title: Which skeleton identifier a geometry bone palette entry refers to
+summary: >
+  Resolved for the public-reader model: DrawableGeometry.BoneIds entries are
+  positions in the skeleton bone array, not Bone.Tag. CodeWalker Renderable builds
+  geometry bone transforms as bonetransforms[boneids[b]], where bonetransforms is
+  Skeleton.BoneTransforms, filled by looping over Bones.Items in array order.
+  primase-gta independently describes palette ids as bone indices with identity
+  palettes observed. Engine-side confirmation is still pending.
+status: deprecated
+confidence: medium
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [unknown, skin, palette, skeleton, bone, resolved]
+sources: [src.codewalker, src.primase-gta, src.sollumz-vertex-buffer]
+depends_on: [fmt.skin-streams.gta5, fmt.skeleton.gta5]
+implements: []
+related: [beh.skinning-cpu-reference]
+spec_path: research/specifications/skin-streams.md
+impl_paths: []
+notes: >
+  Evidence: CodeWalker Renderable.cs (skin branch of the bone-transform update)
+  indexes Skeleton.BoneTransforms by the palette value; Drawable.cs
+  Skeleton.UpdateBoneTransforms fills BoneTransforms[i] for bone i in array order;
+  DrawableGeometry WriteXml/ReadXml round-trips BoneIds unchanged, so no tag
+  translation happens on that path. Bone.Index normally equals the array position
+  (CodeWalker BuildBonesMap sorts by Index), so Index and array position coincide on
+  typical files; Tag is never used for palettes. CodeWalker only remaps through the
+  palette when its length differs from the bone count, treating equal-length
+  palettes as identity; OpenRAGE always applies the palette, which agrees whenever
+  that identity assumption holds. Marked deprecated (resolved); kept so the history
+  of the question stays reviewable. Confidence medium, not high: CodeWalker and
+  primase-gta are distinct projects but neither is engine observation.
+limitations:
+  - "No retail skinned asset decoded in-repo"
+  - "Engine-side confirmation pending (observer experiment exp.observer-skin-bind-pose)"
+updated: "2026-11-25"

@@ -1,0 +1,28 @@
+id: fmt.vertex-buffer.gta5
+kind: structure
+title: GTA V VertexBuffer / IndexBuffer (legacy)
+summary: >
+  Legacy VertexBuffer stores stride @0x08, DataPointer1 @0x10, count @0x18,
+  DataPointer2 @0x20, declaration pointer @0x30. IndexBuffer stores count @0x08
+  and u16 index pointer @0x10. Geometry block (152 bytes) points to both.
+status: draft
+confidence: high
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [vertex, index, buffer, drawable]
+sources: [src.codewalker, src.blancodagoat-formats, src.rage-formats-viruxe]
+depends_on: [fmt.vertex-declaration.gta5, fmt.rsc7.virtual-pointers]
+implements: []
+related: [fmt.ydr.legacy.gta5, fmt.ydd.legacy.gta5]
+spec_path: research/specifications/vertex-declaration.md
+impl_paths:
+  - crates/openrage-assets/src/vertex.rs
+  - crates/openrage-assets/src/ydr.rs
+notes: >
+  OpenRage ships ORAF kind=2 packed geometry using Mesh::complex_prop_assembly
+  (torus+sphere+ribbon). Fixtures assert !is_simple_geometry — quads/cubes are rejected.
+limitations:
+  - "Full Drawable→Model→Geometry pointer walk not complete"
+  - "Gen9 layouts differ (count/stride swap; no declaration)"
+updated: "2026-11-25"

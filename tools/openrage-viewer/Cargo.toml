@@ -1,0 +1,31 @@
+[package]
+name = "openrage-viewer"
+description = "OpenRage asset viewer (wgpu)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "openrage-viewer"
+path = "src/main.rs"
+
+[dependencies]
+openrage-assets = { workspace = true }
+openrage-render = { workspace = true }
+openrage-animation = { workspace = true }
+openrage-physics = { workspace = true }
+openrage-world = { workspace = true }
+openrage-math = { workspace = true }
+openrage-rsc = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+glam = { workspace = true }
+image = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+winit = { workspace = true }
+wgpu = { workspace = true }
+pollster = { workspace = true }

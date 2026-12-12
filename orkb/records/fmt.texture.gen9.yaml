@@ -1,0 +1,41 @@
+id: fmt.texture.gen9
+kind: structure
+title: Gen9 grcTexture / sga BufferFormat
+summary: >
+  Alternate 0x50-byte TextureBase header used when legacy Format@0x58 is not a
+  known FourCC/D3DFMT. Read-only parser: width/height/depth, dimension,
+  BufferFormat code, tile mode, levels, usage count, name/SRV/data pointers.
+  Field offsets follow CodeWalker's IsGen9 branch at a pinned commit. Mapped
+  BufferFormats are a subset; B8G8R8A8_UNORM is channel-swapped on load.
+status: implemented
+confidence: medium
+subsystem: assets
+format: ytd
+compatibility: [gta5-enhanced]
+tags: [ytd, texture, gen9]
+sources: [src.codewalker]
+depends_on: [fmt.ytd.legacy.gta5, fmt.rsc7.header]
+implements: []
+related: [norm.texture]
+spec_path: research/specifications/texture-gen9.md
+impl_paths:
+  - crates/openrage-assets/src/texture_gen9.rs
+  - crates/openrage-assets/src/ytd.rs
+  - crates/openrage-assets/src/texture.rs
+notes: >
+  Probe path only after legacy format decode fails. Header fields are decoded
+  from documented offsets; every field CodeWalker does not name is preserved in
+  Gen9TextureHeader::raw and reported when non-zero. Unmapped BufferFormats
+  return explicit errors and the texture is skipped. Fixtures are synthetic
+  (written by OpenRAGE, not from game data). Channel order was fixed in this
+  pass: B8G8R8A8 was previously decoded as RGBA, which swapped red and blue.
+limitations:
+  - "Full sga::BufferFormat enum coverage incomplete; only the listed codes are mapped"
+  - "sRGB BufferFormats (0x4E, 0x63) are rejected explicitly; sRGB is not modelled"
+  - "G9_Flags, G9_UsageData, G9_TileMode and unnamed bytes are preserved, not interpreted"
+  - "Tiling / swizzle not decoded"
+  - "No claim of Enhanced/Gen9 retail texture parity; no retail texture has been validated"
+  - "Offsets derive from CodeWalker (unlicensed, facts-only use); not a clean-room derivation"
+unknowns:
+  - unk.gen9-texture-header-fields
+updated: "2026-11-26"

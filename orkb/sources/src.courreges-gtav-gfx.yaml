@@ -1,0 +1,31 @@
+id: src.courreges-gtav-gfx
+title: GTA V Graphics Study (Adrian Courrèges)
+url: https://www.adriancourreges.com/blog/2015/11/02/gta-v-graphics-study/
+kind: article
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Article copyright — fair citation"
+redistribution: "Do not republish full article; cite URL"
+paths: []
+topics:
+  - rendering
+  - lighting
+  - gbuffers
+  - deferred
+  - shadows
+  - reflections
+  - streaming
+limitations:
+  - "Observational frame analysis; not a binary format spec"
+  - "Does not document on-disk YDR/YTD layouts"
+derived_from: []
+related:
+  - src.imgeself-rdr2-gfx
+  - src.siggraph2019-advances
+notes: >
+  Pass-by-pass GTA V frame: deferred G-buffer channels, cascaded shadows,
+  reflection cubemaps/paraboloids, water, HDR tonemap. Use for sys.render
+  planning only. Parts 2–3 linked from the same series.
+

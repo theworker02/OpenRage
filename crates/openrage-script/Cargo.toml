@@ -1,0 +1,19 @@
+[package]
+name = "openrage-script"
+description = "Independent script IR VM host (synthetic fixtures; YSC research separate)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-core = { workspace = true }
+openrage-natives = { workspace = true }
+openrage-ai = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]

@@ -1,0 +1,23 @@
+id: src.gdc-rdr2-wildlife
+title: "GDC — RDR2 wildlife (Rockstar talk coverage)"
+url: https://gdconf.com/article/learn-how-rockstar-breathed-life-into-the-wildlife-of-red-dead-redemption-2-at-gdc/
+kind: talk
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Conference / publisher terms — cite only"
+redistribution: "Cite observations; do not vendor media"
+paths: []
+topics:
+  - ai
+  - animation
+  - character
+  - rdr2
+limitations:
+  - "High-level design talk; not a binary or native contract"
+  - "RDR2 research profile only"
+derived_from: []
+related:
+  - src.gdc-rdr2-locomotion
+notes: "Useful for AI/animation interaction hypotheses; mark profile=rdr2."

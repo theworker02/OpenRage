@@ -1,0 +1,34 @@
+id: beh.locomotion
+kind: behavior
+title: Ped locomotion — OpenRage move-blend-ratio host
+summary: >
+  Per-ped desired/current MBR, min/max clamps, one-frame rate override, and four
+  IS_MOVE_BLEND_RATIO_* classifiers. Native names/types from the pinned snapshot;
+  thresholds and approach rate are OpenRage choices (not engine constants).
+status: tested
+confidence: low
+subsystem: animation
+compatibility: [openrage, gta5]
+tags: [locomotion, animation, move-blend-ratio]
+sources: [src.alloc8or-gta5-natives, src.citizenfx-natives]
+depends_on: [native.ped-anim-task-contracts, sys.script-vm]
+implements: []
+related: [unk.locomotion-move-network, beh.task-scheduler, beh.skeleton-evaluation]
+spec_path: research/specifications/locomotion.md
+impl_paths:
+  - crates/openrage-ai/src/locomotion.rs
+  - crates/openrage-script/src/host.rs
+  - crates/openrage-animation/src/locomotion.rs
+  - crates/openrage-runtime/src/engine.rs
+  - crates/openrage-script/tests/mbr_demo.rs
+  - tests/fixtures/scripts/mbr_demo.json
+notes: >
+  independent_design for thresholds (0.1 / 1.5 / 2.5), approach 4.0/s, and rate-override
+  expiry. Confidence low: signatures cited; behaviour not compared to the engine.
+  GET_PED_CURRENT_MOVE_BLEND_RATIO (float*) not hosted yet.
+limitations:
+  - "MBR band thresholds are OpenRage choices (unk.locomotion-move-network)"
+  - "Locomotion presentation selects OpenRage-authored clips for one actor only; no retail move-network parity"
+  - "No GET_PED_CURRENT_MOVE_BLEND_RATIO (pointer locals)"
+  - "No TASK_GO_STRAIGHT_TO_COORD steering"
+updated: "2026-12-11"

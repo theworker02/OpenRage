@@ -1,0 +1,46 @@
+id: fmt.skeleton.gta5
+kind: structure
+title: Drawable Skeleton / Bone (legacy)
+summary: >
+  Skeleton (112 bytes) at DrawableBase.SkeletonPointer @0x18: BonesPointer @0x20
+  (16-byte header, then Bone[80] inline), TransformationsInverted @0x28 (per-bone
+  inverse global bind matrix, stored with a zero fourth column), Transformations
+  @0x30 (per-bone local bind matrix whose fourth column holds an unknown vector,
+  CodeWalker "TransformUnk"), ParentIndices @0x38, BonesCount @0x5E. Each Bone is
+  80 bytes: rotation @0x00, translation @0x10, scale @0x20, NextSiblingIndex @0x30,
+  ParentIndex @0x32, NamePointer @0x38, Flags @0x40, Index @0x42, Tag @0x44,
+  Index2 @0x46.
+status: implemented
+confidence: medium
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [skeleton, bone, character]
+sources: [src.codewalker, src.rage-formats-viruxe, src.sollumz-docs, src.primase-gta]
+depends_on: [fmt.drawable.gta5, fmt.rsc7.virtual-pointers]
+implements: []
+related: [fmt.ycd.legacy.gta5, beh.skeleton-evaluation, beh.skinning-cpu-reference, fmt.skin-streams.gta5, norm.character]
+spec_path: research/specifications/skeleton.md
+impl_paths:
+  - crates/openrage-assets/src/skeleton.rs
+  - crates/openrage-animation/src/skeleton_eval.rs
+notes: >
+  Line-level evidence, CodeWalker Drawable.cs @9b21a84f: Bone field declarations
+  (Flags 0x40, Index 0x42, Tag 0x44, Index2 0x46 "always same as Index"); BuildBonesMap
+  keys the tag map by Tag; BuildTransformations writes Transformations as the local
+  affine transform with Column4 replaced by TransformUnk and TransformationsInverted
+  with Column4 = 0; on load CodeWalker forces BindTransformInv.M44 = 1. OpenRAGE keeps
+  the raw Column4 of each local matrix in ParsedSkeleton.transform_unk and restores
+  both arrays to affine (0,0,0,1) before use; non-zero M14/M24/M34 in an inverse bind
+  is reported as a diagnostic. Bind pose evaluation uses bone TRS, as CodeWalker's
+  UpdateAnimTransform does; the stored locals are compared against TRS by
+  stored_local_deviation. Index2 != Index is reported as a diagnostic. All of this
+  is from one reader lineage plus rage-formats layout; confidence stays medium.
+limitations:
+  - "Joints block not parsed"
+  - "Unknown_10h / Unknown_40h arrays preserved unread"
+  - "TransformUnk (local matrix Column4) meaning unknown; preserved, not interpreted"
+  - "Non-unit bind scale: CodeWalker multiplies the matrix diagonal, OpenRAGE uses T*R*S; engine behaviour unknown"
+  - "No retail ped skeleton parity claim"
+  - "Synthetic two-bone fixture only (written in the CodeWalker-documented layout); no retail skeleton compared locally"
+updated: "2026-11-25"

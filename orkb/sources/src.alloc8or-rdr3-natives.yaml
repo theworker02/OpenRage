@@ -1,0 +1,19 @@
+id: src.alloc8or-rdr3-natives
+title: alloc8or RDR2/RDR3 native DB data
+url: https://github.com/alloc8or/rdr3-nativedb-data
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Check repo"
+redistribution: "JSON data citation"
+paths: []
+topics:
+  - natives
+  - rdr2
+limitations: []
+derived_from: []
+related:
+  - src.alloc8or-gta5-natives
+notes: "Primary native surface target for RDR2-oriented OpenRage."

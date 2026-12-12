@@ -1,0 +1,25 @@
+id: src.gdc-rdr2-locomotion
+title: "GDC — RDR2 player locomotion (Rockstar talk coverage)"
+url: https://gdconf.com/article/learn-the-secrets-of-red-dead-redemption-2-s-player-locomotion-at-gdc/
+kind: talk
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Conference / publisher terms — cite only; no slide redistribution assumed"
+redistribution: "Do not vendor slides/video; record behavioral observations only"
+paths: []
+topics:
+  - locomotion
+  - animation
+  - character
+  - rdr2
+limitations:
+  - "Article is coverage of a talk, not a format specification"
+  - "Does not disclose proprietary algorithms or binary layouts"
+  - "RDR2-specific; do not treat as GTA V Legacy truth"
+derived_from: []
+related:
+  - src.gdc-rdr2-wildlife
+  - src.gdc-rdr2-ai-believable
+notes: "Behavioral research for locomotion contracts; algorithm choice remains OpenRage-independent."

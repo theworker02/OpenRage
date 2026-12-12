@@ -1,0 +1,33 @@
+id: fmt.ycd.legacy.gta5
+kind: format
+title: GTA V Legacy YCD clip dictionary
+summary: >
+  ClipDictionary (64 bytes): AnimationsPointer @0x18, ClipsPointer @0x28,
+  ClipsMapCapacity/Entries @0x30/0x32. AnimationMap (48 bytes) holds a hash
+  bucket array of AnimationMapEntry (32 bytes) → Animation (96 bytes) with
+  Frames, SequenceFrameLimit, Duration. Sequence/quantize channel payloads
+  are publicly documented in CodeWalker Clip.cs but remain unsupported here.
+status: draft
+confidence: medium
+subsystem: animation
+format: ycd
+compatibility: [gta5-legacy]
+tags: [ycd, animation, clips]
+sources: [src.codewalker, src.ragekit-ycd, src.sollumz-docs]
+depends_on: [fmt.rsc7.header, fmt.rsc7.virtual-pointers]
+implements: []
+related: [fmt.skeleton.gta5, beh.animation-sampling, unk.ycd-sequence-compression]
+spec_path: research/specifications/ycd.md
+impl_paths:
+  - crates/openrage-assets/src/ycd.rs
+  - crates/openrage-animation/src/lib.rs
+notes: >
+  Header + animation/clip map enumeration implemented on synthetic fixtures.
+  Do not fabricate keyframes for unknown sequence encodings.
+limitations:
+  - "Confidence medium: header and map offsets come from one public reader plus synthetic fixtures; no retail YCD compared locally"
+  - "Clip entry hash read at ClipBase+0x08 is an unverified guess in ycd.rs and must not be cited as evidence"
+  - "Animation sequence / channel compression not decoded"
+  - "Clip tags / properties deferred"
+  - "No retail YCD compatibility claim"
+updated: "2026-11-25"

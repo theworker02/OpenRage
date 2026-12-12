@@ -1,0 +1,37 @@
+id: beh.aabb-character-controller
+kind: behavior
+title: AABB capsule character controller (OpenRage)
+summary: >
+  OpenRage-designed Z-up capsule character against semantic YBN AABB solids:
+  planar wish acceleration, gravity, jump, axis-separated collide-and-slide
+  with sphere–AABB depenetration. Uses fixture bounds (skips `*_proxy` volumes).
+  Not Rockstar, Bullet, or Euphoria.
+status: tested
+confidence: low
+subsystem: physics
+compatibility: [openrage]
+tags: [physics, character, collision, aabb, controller]
+sources: [src.codewalker]
+depends_on: [fmt.ybn.foundation]
+implements: []
+related: [sys.render, beh.locomotion, unk.vehicle-physics-solver]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-physics/src/character.rs
+  - crates/openrage-physics/src/lib.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/openrage-viewer/src/character_play.rs
+  - tools/openrage-viewer/src/main.rs
+  - tests/fixtures/world/openrage_block_bounds.json
+notes: >
+  independent_design. Bounds fields follow CodeWalker BoxMin/BoxMax; the mover
+  itself is OpenRage. CLI: `openrage sim-character`. Viewer:
+  `openrage-viewer --character` (windowed WASD/RMB/Space) or
+  `--character --headless-png` (follow-cam capture).
+  Confidence low: no engine comparison; capsule samples and ground probe are choices.
+limitations:
+  - "No binary YBN / phBound primitives beyond AABB solids"
+  - "No continuous collision / CCD"
+  - "No vehicle / ragdoll / Euphoria"
+  - "Proxy volumes (`*_proxy`) skipped — framing only"
+updated: "2026-12-06"

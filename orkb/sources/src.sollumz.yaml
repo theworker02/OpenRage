@@ -1,0 +1,27 @@
+id: src.sollumz
+title: Sollumz
+url: https://github.com/Sollumz/Sollumz
+kind: repository
+commit: "2a42da6531d47ea828d895873987df074c055482"
+version: null
+retrieved: "2026-11-26"
+http_status: 200
+license: "GPL-3.0 (GitHub API spdx_id GPL-3.0)"
+redistribution: "GPL — no code linking; documentation via docs.sollumz.org. Read for format facts only; nothing copied."
+paths:
+  - ynv/ynvimport.py
+topics:
+  - ydr
+  - ytd
+  - materials
+  - animation
+  - navmesh
+limitations:
+  - "Blender addon; GPL"
+  - "YNV import works from szio cwxml (XML), not the binary YNV layout; the binary reader is not in this repo"
+derived_from: []
+related:
+  - src.sollumz-docs
+  - src.sollumz-wiki
+  - src.codewalker
+notes: "Strong model/material/skeleton documentation ecosystem."

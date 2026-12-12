@@ -1,0 +1,22 @@
+id: src.ozz-animation
+title: ozz-animation
+url: https://github.com/guillaumeblanc/ozz-animation
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "MIT (verify LICENSE)"
+redistribution: "May study techniques; OpenRage must keep independent authorship"
+paths: []
+topics:
+  - animation
+  - skeleton
+  - skinning
+limitations:
+  - "Independent math/runtime reference — NOT evidence of Rockstar internals"
+  - "Do not treat ozz file formats as YCD"
+derived_from: []
+related:
+  - src.gltf
+notes: "Use for quaternion/skinning numerical tests only; label as independent_design."

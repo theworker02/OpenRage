@@ -1,0 +1,18 @@
+id: src.wgpu-docs
+title: wgpu Rust documentation
+url: https://docs.rs/wgpu/latest/wgpu/
+kind: documentation
+commit: null
+version: "docs.rs/latest at retrieval"
+retrieved: "2026-11-24"
+http_status: 200
+license: "MIT OR Apache-2.0 (wgpu crate)"
+redistribution: "API docs citation"
+paths: []
+topics:
+  - rendering
+  - gpu
+limitations: []
+derived_from: []
+related: []
+notes: ""

@@ -1,0 +1,24 @@
+id: src.ragekit-ycd
+title: RageKit YCD format overview
+url: https://ragekit.dev/formats/ycd
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Site terms — cite"
+redistribution: "Overview only; binary detail from CodeWalker Clip.cs"
+paths: []
+topics:
+  - ycd
+  - animation
+  - clips
+limitations:
+  - "High-level player/docs page; not a byte-level layout"
+  - "Corroborate structures via src.codewalker Clip.cs"
+derived_from: []
+related:
+  - src.ragekit
+  - src.ragekit-docs
+  - src.codewalker
+notes: "Semantic overview of clips/animations/tags; pair with Clip.cs for layouts."

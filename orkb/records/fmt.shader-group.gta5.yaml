@@ -1,0 +1,35 @@
+id: fmt.shader-group.gta5
+kind: structure
+title: ShaderGroup (legacy drawable)
+summary: >
+  64-byte block: TextureDictionaryPointer @0x08, ShadersPointer @0x10,
+  ShadersCount @0x18. ShadersPointer addresses a contiguous array of ShaderFX
+  pointers. Each ShaderFX (48 bytes legacy / 64 bytes Gen9 header) has a
+  ShaderParametersBlock: 16-byte records, inline vector payloads, then u32 name
+  hashes. Texture params (DataType 0) point at TextureBase (NamePointer @0x28).
+  SPS vector hashes use MetaName camelCase Jenkins (not lowercase).
+status: implemented
+confidence: high
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [shader, material, drawable]
+sources: [src.codewalker, src.rage-formats-viruxe, src.blancodagoat-formats]
+depends_on: [fmt.drawable.gta5, fmt.ytd.legacy.gta5]
+implements: []
+related: [norm.material, fmt.ydr.legacy.gta5]
+spec_path: research/specifications/shader-fx.md
+impl_paths:
+  - crates/openrage-assets/src/shader.rs
+  - crates/openrage-assets/src/drawable.rs
+notes: >
+  Sampler hashes (diffusesampler/bumpsampler/specsampler/texturesampler) and
+  SPS vectors (HardAlphaBlend, specularIntensityMult/FalloffMult/Fresnel,
+  bumpiness, wetnessMultiplier, matMaterialColorScale, useTessellation,
+  emissiveMultiplier) map to norm.material approximations. Gen9 ShaderFX
+  header (name/preset/bucket) is probed; ParamInfos/CBuffer decode deferred.
+  No Rockstar visual-parity claim.
+limitations:
+  - "Gen9 ShaderFX ParamInfos / constant-buffer payloads not decoded"
+  - "Material mapping is approximation-only"
+updated: "2026-11-25"

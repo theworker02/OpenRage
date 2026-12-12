@@ -1,0 +1,24 @@
+id: compat.profiles
+kind: compatibility
+title: OpenRage compatibility profiles
+summary: >
+  Named profiles gta4, gta5-legacy (primary), gta5-enhanced, rdr2. Findings
+  must tag a profile; do not universalize cross-generation layouts.
+status: draft
+confidence: medium
+subsystem: research
+format: openrage
+compatibility: [gta4, gta5-legacy, gta5-enhanced, rdr2]
+tags: [compatibility, profiles]
+sources: [src.codewalker, src.alloc8or-gta5-natives, src.alloc8or-rdr3-natives]
+depends_on: []
+implements: []
+related: []
+spec_path: docs/COMPATIBILITY.md
+impl_paths: []
+notes: "Primary implementation target remains gta5-legacy."
+limitations:
+  - "Enhanced/Gen9 and RDR2 are research unless evidence supports code"
+  - "Profile document only; no implementation path. Not a compatibility claim: no Compatibility verified rows exist"
+  - "Evidence for profile membership is the cited sources; no retail differential run"
+updated: "2026-11-25"

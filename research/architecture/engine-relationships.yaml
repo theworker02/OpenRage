@@ -1,0 +1,125 @@
+# Machine-readable engine subsystem relationship graph (Phase 4).
+# Documented external relationships vs proposed OpenRage wiring are tagged.
+# Do not invent Rockstar class hierarchies.
+
+version: 1
+updated: "2026-11-25"
+profile_default: gta5-legacy
+
+relationships:
+  - id: rel.script-to-natives
+    source: script
+    destination: natives
+    type: invokes
+    inputs: [native_hash, args]
+    outputs: [return_value, side_effects]
+    observable_effects: [entity_mutation, resource_request, task_enqueue]
+    evidence: [src.alloc8or-gta5-natives, src.fivem-natives-docs]
+    profile: gta5-legacy
+    confidence: high
+    kind: documented_external
+    unresolved: [exact_dispatch_ordering, SCR thread preemption]
+
+  - id: rel.natives-to-entities
+    source: natives
+    destination: entities
+    type: mutates
+    inputs: [ped_handle, model_hash, component_ids]
+    outputs: [entity_state]
+    observable_effects: [model_swap, component_variation]
+    evidence: [src.fivem-natives-docs, src.alloc8or-gta5-natives]
+    profile: gta5-legacy
+    confidence: high
+    kind: documented_external
+    unresolved: [handle_invalidation_timing]
+
+  - id: rel.natives-to-anim
+    source: natives
+    destination: animation
+    type: requests
+    inputs: [anim_dict, clip_name, flags, blend]
+    outputs: [playback_state]
+    observable_effects: [clip_start, clip_stop, normalized_time]
+    evidence: [src.alloc8or-gta5-natives, src.ragekit-docs]
+    profile: gta5-legacy
+    confidence: high
+    kind: documented_external
+    unresolved: [flag_bitfield_semantics, blend_curves]
+
+  - id: rel.anim-to-skeleton
+    source: animation
+    destination: skeleton
+    type: samples
+    inputs: [clip_tracks, time]
+    outputs: [local_bone_transforms]
+    observable_effects: [pose_update]
+    evidence: [src.codewalker, src.ragekit-docs]
+    profile: gta5-legacy
+    confidence: medium
+    kind: documented_external
+    unresolved: [sequence_compression, track_id_enums]
+
+  - id: rel.skeleton-to-render
+    source: skeleton
+    destination: render
+    type: deforms
+    inputs: [model_matrices, inverse_bind, weights]
+    outputs: [skinned_vertices]
+    observable_effects: [mesh_pose]
+    evidence: [src.codewalker, src.gltf]
+    profile: gta5-legacy
+    confidence: medium
+    kind: proposed_openrage
+    unresolved: [GPU_vs_CPU_parity_tolerances, rage_weight_packing]
+
+  - id: rel.ydd-ytd-assembly
+    source: character_resources
+    destination: character_assembly
+    type: composes
+    inputs: [ydd_drawables, ytd_textures, yft_skeleton]
+    outputs: [assembled_character]
+    observable_effects: [component_lod, texture_variation]
+    evidence: [src.sollumz-docs, src.codewalker, src.fivem-game-references]
+    profile: gta5-legacy
+    confidence: medium
+    kind: documented_external
+    unresolved: [ymt_component_map, cloth]
+
+  - id: rel.streaming-to-resources
+    source: streaming
+    destination: resources
+    type: residences
+    inputs: [camera_pos, budgets]
+    outputs: [loaded_assets]
+    observable_effects: [load, unload]
+    evidence: [src.codewalker]
+    profile: gta5-legacy
+    confidence: low
+    kind: proposed_openrage
+    unresolved: [exact_budget_heuristics]
+
+  - id: rel.tasks-to-anim
+    source: character_tasks
+    destination: animation
+    type: drives
+    inputs: [task_type, params]
+    outputs: [active_clips]
+    observable_effects: [task_status, interruption]
+    evidence: [src.alloc8or-gta5-natives, src.gdc-rdr2-locomotion]
+    profile: gta5-legacy
+    confidence: low
+    kind: documented_external
+    unresolved: [internal_scheduler, concurrent_task_rules]
+
+  - id: rel.input-to-player
+    source: input
+    destination: player
+    type: controls
+    inputs: [axes, buttons]
+    outputs: [desired_move]
+    observable_effects: [camera_relative_motion]
+    evidence: [src.fivem-game-references, src.gdc-rdr2-locomotion]
+    profile: gta5-legacy
+    confidence: low
+    kind: documented_external
+    unresolved: [clipset_selection_algorithm]

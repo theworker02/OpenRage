@@ -1,0 +1,22 @@
+id: src.rage-engine-formats
+title: Kalmarv/rage-engine-formats
+url: https://github.com/Kalmarv/rage-engine-formats
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "GPL-3.0"
+redistribution: "GPL — do not link into MIT/Apache OpenRage binaries; research citation only"
+paths: []
+topics:
+  - rust
+  - gta5
+  - formats
+limitations:
+  - "GPL prevents direct code reuse in OpenRage"
+  - "Likely shares community format knowledge with CodeWalker-era research"
+derived_from: []
+related:
+  - src.codewalker
+notes: "Rust readers useful for differential testing ideas only."

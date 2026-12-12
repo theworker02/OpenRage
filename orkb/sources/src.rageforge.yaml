@@ -1,0 +1,42 @@
+id: src.rageforge
+title: RageForge
+url: https://github.com/nullbrik/RageForge
+kind: repository
+commit: "97e8484b9974cf9ef75a3ad08529d7063955301f"
+version: null
+retrieved: "2026-12-06"
+http_status: 200
+license: "LGPL-3.0"
+redistribution: >
+  Cite commits and package paths only. Do not vendor GUI/render code into OpenRage.
+  LGPL applies to their library surfaces; OpenRage remains MIT OR Apache-2.0 and must
+  not copy their sources. GTA VI / RPF9 observations are out of OpenRage's current
+  compatibility claims unless separately evidenced and scoped.
+paths:
+  - RageForge.Gta5
+  - RageForge.Rdr2
+  - RageForge.Rage
+  - RageForge.Render
+  - LEGAL.md
+topics:
+  - rpf7
+  - rpf8
+  - streaming
+  - lod
+  - timecycle
+  - interiors
+  - audio
+  - visualization
+limitations:
+  - "Multi-game toolkit; GTA VI paths are not OpenRage evidence for GTA V layouts"
+  - "Live streaming behaviour is observational; not a binary format oracle"
+  - "Do not treat derivative visualization as independent corroboration of CodeWalker facts"
+derived_from: []
+related:
+  - src.codewalker
+  - src.ragekit
+  - src.courreges-gtav-gfx
+notes: >
+  Useful for seeing how LOD (HD/LOD/SLOD), timecycle, interiors/portals and AWC banks
+  interact during world streaming. Prefer CodeWalker + ragekit docs for pinned binary
+  layouts; use RageForge for systems-level streaming behaviour notes.

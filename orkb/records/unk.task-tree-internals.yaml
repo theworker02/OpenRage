@@ -1,0 +1,24 @@
+id: unk.task-tree-internals
+kind: unknown
+title: Engine ped task tree internals
+summary: >
+  How the engine stores and arbitrates ped tasks (priority slots, primary/secondary trees,
+  event-response pre-emption), what produces DORMANT_TASK and status codes 4-6, the sequence
+  pool size, GET_SEQUENCE_PROGRESS when idle, and CLEAR_PED_TASKS vs _IMMEDIATELY semantics.
+status: research
+confidence: unverified
+subsystem: ai
+compatibility: [gta5]
+tags: [ai, tasks, unknown]
+sources: [src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [beh.task-scheduler]
+spec_path: research/specifications/task-system.md
+impl_paths: []
+notes: >
+  Resolving any of these needs either a cited public source or an engine observation through
+  the observer harness on a user-owned single-player installation. Do not fill from memory.
+limitations:
+  - "No public source found for task tree structure"
+updated: "2026-11-25"

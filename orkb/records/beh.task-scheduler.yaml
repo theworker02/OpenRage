@@ -1,0 +1,33 @@
+id: beh.task-scheduler
+kind: behavior
+title: Script task scheduler honouring documented task-status and sequence contracts
+summary: >
+  OpenRAGE-designed per-ped script task scheduler. It reproduces the community-documented
+  GET_SCRIPT_TASK_STATUS codes (0/1/3/7, including SCRIPT_TASK_ANY and SCRIPT_TASK_INVALID),
+  the open/add/close/perform/clear sequence protocol (perform refused while open, id 0 means
+  failure) and sequence progress. Built-in TimedTask covers TASK_PAUSE / TASK_STAND_STILL.
+status: tested
+confidence: low
+subsystem: ai
+format: openrage
+compatibility: [openrage]
+tags: [ai, tasks, sequences, scheduler]
+sources: [src.citizenfx-natives]
+depends_on: [native.ped-anim-task-contracts]
+implements: []
+related: [unk.task-tree-internals, beh.locomotion, sys.script-vm]
+spec_path: research/specifications/task-system.md
+impl_paths:
+  - crates/openrage-ai/src/task.rs
+  - crates/openrage-ai/src/lib.rs
+notes: >
+  independent_design. Only the script-visible contracts are sourced; slot model, pool size,
+  single open sequence, start latency and tick order are OpenRAGE choices listed in the spec.
+  Confidence low: one community documentation source, unpinned, never compared with the engine.
+limitations:
+  - "Engine task tree, priorities and event pre-emption not modelled (unk.task-tree-internals)"
+  - "DORMANT_TASK (2) never reported; codes 4-6 undocumented"
+  - "Sequence pool size (64) and one-tick start latency are OpenRAGE choices"
+  - "No movement, animation or combat tasks; TimedTask only"
+  - "Driven by sys.script-vm host for TASK_PAUSE / TASK_STAND_STILL / GET_SCRIPT_TASK_STATUS; still no engine task tree"
+updated: "2026-12-06"

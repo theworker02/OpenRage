@@ -1,0 +1,40 @@
+id: sys.render
+kind: subsystem
+title: OpenRage wgpu renderer
+summary: >
+  Indexed mesh rendering with textures, depth, cameras, lighting, diagnostics; a line-list
+  overlay pass (skeleton bind-pose overlay); GPU skinning compute (beh.skinning-gpu) sharing
+  the renderer device for the viewer draw path.
+status: implemented
+confidence: medium
+subsystem: render
+compatibility: [openrage]
+tags: [wgpu, graphics, overlay, skinning]
+sources: [src.wgpu-docs, src.courreges-gtav-gfx]
+depends_on: [norm.mesh, norm.texture, norm.material]
+implements: []
+related: [beh.skinning-gpu, beh.skeleton-evaluation, fmt.ybn.foundation, beh.static-placements, beh.aabb-character-controller]
+spec_path: docs/architecture.md
+impl_paths: [crates/openrage-render/src, tools/openrage-viewer/src/main.rs, tools/openrage-viewer/src/character_play.rs]
+notes: >
+  The overlay pass draws without depth testing so bones stay visible inside the mesh.
+  Viewer: `openrage-viewer --skeleton` draws parent→child bone lines and joint crosses
+  from the bind pose evaluated from bone TRS (legacy RSC .ydr or --demo legacy).
+  Viewer: `openrage-viewer --demo skin --skin-gpu` skins the complex prop via the shared
+  device path and writes docs/images/viewer-gpu-skin.png (synthetic influences, not retail).
+  Overlay rendering is tested headless (pixel check); docs/images/viewer-skeleton-overlay.png
+  is a capture of the synthetic two-bone fixture.
+  Viewer: `openrage-viewer --collision` draws cyan AABB wireframes from a YBN foundation
+  fixture (docs/images/viewer-collision-aabb.png).
+  Viewer: `openrage-viewer --demo block` renders static world-block placements from
+  fixture YDR/YDD under tests/fixtures/world/drawables/
+  (docs/images/viewer-world-block.png; beh.static-placements).
+  Viewer: `openrage-viewer --character` windowed follow-cam + WASD/Space (or
+  `--character --headless-png docs/images/viewer-character.png`).
+limitations:
+  - "Not Rockstar pipeline parity"
+  - "Skeleton overlay shows bind pose only; no animated pose playback in the viewer yet"
+  - "Overlay lines are 1 px (wgpu LineList); no thickness control"
+  - "Viewer skeleton overlay reads .ydr only; .yft/.ydd skeletons not wired"
+  - "GPU skinning in the viewer uses compute→readback→upload, not an in-pass pipeline"
+updated: "2026-12-06"

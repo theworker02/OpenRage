@@ -1,0 +1,35 @@
+id: fmt.ydr.legacy.gta5
+kind: format
+title: GTA V Legacy YDR drawable
+summary: >
+  Drawable resource (RSC-wrapped) with shader group, model LODs, geometries,
+  vertex/index buffers, and material references. Full layout is large;
+  OpenRage implements a documented subset plus normalized mesh export.
+status: draft
+confidence: medium
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [ydr, drawable, mesh]
+sources: [src.codewalker, src.sollumz-docs, src.blancodagoat-formats]
+depends_on:
+  - fmt.rsc7.header
+  - fmt.rsc7.virtual-pointers
+  - fmt.ytd.legacy.gta5
+  - fmt.vertex-declaration.gta5
+  - fmt.drawable.gta5
+implements: []
+related: [fmt.ydd.legacy.gta5, fmt.vertex-buffer.gta5, fmt.shader-group.gta5, norm.mesh]
+spec_path: research/specifications/ydr.md
+impl_paths:
+  - crates/openrage-assets/src/ydr.rs
+  - crates/openrage-assets/src/drawable.rs
+  - crates/openrage-assets/src/mesh.rs
+  - crates/openrage-assets/src/vertex.rs
+notes: >
+  ORAF fixtures plus synthetic legacy RSC with complex PNCT mesh.
+  Do not claim retail/CodeWalker parity.
+limitations:
+  - "Gen9 drawable / ShaderFX variants not decoded"
+  - "Gen9 drawables out of scope"
+updated: "2026-11-25"

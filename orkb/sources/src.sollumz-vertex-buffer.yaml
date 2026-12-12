@@ -1,0 +1,31 @@
+id: src.sollumz-vertex-buffer
+title: Sollumz ydr/vertex_buffer_builder.py (commit d73a1c8e)
+url: https://github.com/Sollumz/Sollumz/blob/d73a1c8e/ydr/vertex_buffer_builder.py
+kind: repository
+commit: d73a1c8e
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "GPL-3.0"
+redistribution: "GPL — no code vendored; behaviour paraphrased into ORKB specs only"
+paths:
+  - ydr/vertex_buffer_builder.py
+topics:
+  - skin
+  - blend-weights
+  - blend-indices
+  - vertex-buffer
+limitations:
+  - "Export-side (writer) behaviour: shows the byte contract a builder targets, not what the engine requires for every asset"
+  - "Renormalisation to exactly 255 is a writer choice; the reader contract is the sum rule"
+derived_from:
+  - src.sollumz
+related:
+  - src.sollumz
+  - src.codewalker
+  - src.primase-gta
+notes: >
+  Writer shows: weights normalised to sum 1, rounded to 0..255, residual added to
+  the largest influence so the sum is exactly 255. Derived from the Sollumz repo, so
+  it is NOT independent corroboration of Sollumz-based claims; corroboration here
+  comes from CodeWalker VertexType.cs and primase-gta.

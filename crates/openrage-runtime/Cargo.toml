@@ -1,0 +1,23 @@
+[package]
+name = "openrage-runtime"
+description = "OpenRage runtime — composes world, streaming, sim, graphics host, audio, script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrage-core = { workspace = true }
+openrage-vfs = { workspace = true }
+openrage-rpf = { workspace = true }
+openrage-streaming = { workspace = true }
+openrage-world = { workspace = true }
+openrage-physics = { workspace = true }
+openrage-animation = { workspace = true }
+openrage-audio = { workspace = true }
+openrage-script = { workspace = true }
+openrage-ai = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

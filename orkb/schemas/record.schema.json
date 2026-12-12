@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrage.dev/orkb/schemas/record.schema.json",
+  "title": "OpenRAGE Knowledge Base Record",
+  "type": "object",
+  "required": ["id", "kind", "title", "status", "confidence", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]+$",
+      "description": "Stable identifier, e.g. fmt.rsc7.header"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "subsystem",
+        "format",
+        "structure",
+        "field",
+        "enum",
+        "pointer",
+        "behavior",
+        "native",
+        "compatibility",
+        "evidence",
+        "dependency",
+        "experiment",
+        "unknown",
+        "test_result",
+        "impl"
+      ]
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "status": {
+      "type": "string",
+      "enum": [
+        "research",
+        "draft",
+        "implemented",
+        "tested",
+        "blocked",
+        "deprecated"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["unverified", "low", "medium", "high", "corroborated"],
+      "description": "Evidence confidence — independent of implementation status"
+    },
+    "subsystem": { "type": "string" },
+    "format": { "type": "string" },
+    "compatibility": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^src\\." }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "implements": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "related": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "spec_path": { "type": "string" },
+    "impl_paths": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "notes": { "type": "string" },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "updated": { "type": "string" }
+  }
+}

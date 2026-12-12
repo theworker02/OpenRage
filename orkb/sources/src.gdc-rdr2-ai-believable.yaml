@@ -1,0 +1,22 @@
+id: src.gdc-rdr2-ai-believable
+title: "GDC Vault — Making the Believable (AI Summit)"
+url: https://gdcvault.com/play/1027113/AI-Summit-Making-the-Believable
+kind: talk
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "GDC Vault access terms"
+redistribution: "No media in-repo; behavioral notes only"
+paths: []
+topics:
+  - ai
+  - character
+  - rdr2
+limitations:
+  - "May require GDC Vault access"
+  - "Not a format specification"
+derived_from: []
+related:
+  - src.gdc-rdr2-wildlife
+notes: "AI believability research; keep separate from GTA V Legacy locomotion."

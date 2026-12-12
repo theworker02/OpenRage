@@ -1,0 +1,22 @@
+id: fmt.rsc7.virtual-pointers
+kind: pointer
+title: RSC virtual address bases
+summary: >
+  System segment addresses use base 0x50000000; graphics use 0x60000000.
+  Physical offset = virtual & ~base. Null pointer is 0.
+status: implemented
+confidence: medium
+subsystem: resources
+format: rsc7
+compatibility: [gta5-legacy]
+tags: [pointers, rsc7]
+sources: [src.neodymium-resourcedata, src.codewalker]
+depends_on: [fmt.rsc7.header, fmt.rsc7.page-flags]
+implements: []
+related: [beh.rsc.block-pool]
+spec_path: research/specifications/rsc7.md
+impl_paths: [crates/openrage-rsc/src/reader.rs]
+notes: "Derived from Neodymium ResourceData lineage inside CodeWalker — cite both."
+limitations:
+  - "Does not model Gen9 pointer changes"
+updated: "2026-11-24"

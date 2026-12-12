@@ -1,0 +1,40 @@
+id: fmt.skin-streams.gta5
+kind: format
+title: GTA V skin streams (BlendWeights / BlendIndices) and geometry bone palette
+summary: >
+  Under the GTAV1 vertex declaration, BlendWeights and BlendIndices are two
+  UByte4 components per vertex (four influences). Weights are unsigned bytes
+  that must sum to 255 per vertex. BlendIndices select slots of the geometry bone
+  palette (DrawableGeometry.BoneIds, pointer @0x68, count Count1 @0x72). OpenRAGE
+  decodes these streams into SkinStreams and rejects any vertex whose weights
+  do not sum to 255 or whose non-zero influence selects a missing slot.
+status: implemented
+confidence: medium
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [skin, skinning, blend, palette, drawable]
+sources: [src.codewalker, src.primase-gta, src.sollumz-vertex-buffer, src.blancodagoat-formats]
+depends_on: [fmt.vertex-declaration.gta5, fmt.drawable.gta5, fmt.vertex-buffer.gta5]
+implements: []
+related: [beh.skinning-cpu-reference, fmt.skeleton.gta5, unk.skin-palette-bone-id, norm.character]
+spec_path: research/specifications/skin-streams.md
+impl_paths:
+  - crates/openrage-assets/src/skin.rs
+  - crates/openrage-assets/src/drawable.rs
+  - crates/openrage-assets/src/vertex.rs
+notes: >
+  Confidence is medium, not high: the layout is corroborated by CodeWalker source
+  (type sizes, palette offsets) and by two independent readers' documentation for
+  the sum-to-255 rule and palette indirection. No retail skinned asset has been
+  decoded and compared locally. Decode is intentionally a separate step: the
+  Mesh type does not carry skin data, so existing mesh consumers are unaffected.
+  Palette slot to skeleton bone mapping is tested as array index; see unk.skin-palette-bone-id.
+limitations:
+  - "Only UByte4 skin components accepted; other component types are rejected, not guessed"
+  - "Three ped dictionaries reportedly use a weight layout that does not sum to 255 (per primase-gta docs); not decoded here, surfaced as a decode error"
+  - "Palette lookup assumes the skeleton bone array index; Bone.tag / Bone.index interpretation is unresolved"
+  - "Padding influences (zero weight) are ignored for palette validation, not otherwise validated"
+  - "Skinned meshes are not yet merged into the normalized Mesh type; skin lives beside it"
+  - "No retail compatibility claim; no differential evidence"
+updated: "2026-11-25"

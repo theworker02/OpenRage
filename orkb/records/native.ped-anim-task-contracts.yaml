@@ -1,0 +1,33 @@
+id: native.ped-anim-task-contracts
+kind: native
+title: Ped / animation / task native signatures (37-entry pinned subset)
+summary: >
+  Call contracts (namespace, name, 64-bit hash, jhash, parameter types and names, return
+  type, first build) for 37 natives covering anim dictionary streaming, scripted anim tasks,
+  task status and sequences, entity anim time, ped bones, ped component variation, move
+  rate and move blend ratio. Loaded into a typed registry that checks call arity and argument types.
+status: tested
+confidence: medium
+subsystem: script
+format: openrage
+compatibility: [gta5]
+tags: [natives, ped, animation, task, contracts]
+sources: [src.alloc8or-gta5-natives, src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [beh.task-scheduler, beh.locomotion, sys.script-vm]
+spec_path: research/specifications/natives-ped-anim-task.md
+impl_paths:
+  - crates/openrage-natives/src/lib.rs
+  - research/natives/gta5-ped-anim-task.json
+notes: >
+  Signatures only. Confidence medium: one pinned community DB, with one spot check
+  (TASK_PLAY_ANIM) against citizenfx/natives, which is not an independent lineage.
+  The type mapping (Ped accepted where Entity is expected) is an OpenRAGE typing rule
+  following the handle types the DB uses, not an engine fact.
+limitations:
+  - "Signatures only; no native behaviour is implemented or claimed"
+  - "Scripted anim flag bits, task status codes and component ids are not imported (community prose, unverified)"
+  - "Hashes are for the build range the DB lists; per-build hash translation is not modelled"
+  - "Most natives still have no host body; only the sys.script-vm subset is dispatched"
+updated: "2026-12-06"

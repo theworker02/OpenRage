@@ -1,0 +1,39 @@
+id: beh.skinning-gpu
+kind: behavior
+title: GPU linear blend skinning (wgpu compute), checked against the CPU reference
+summary: >
+  wgpu compute kernel implementing the same skinning formula as beh.skinning-cpu-reference:
+  weights w/255, zero weights skipped, positions through the skin matrix, normals through
+  the inverse-transpose then normalised. Inputs are validated on the CPU before dispatch.
+  A cross-check test compares both paths on a posed three-bone rig. The viewer draw path
+  shares the renderer's device, applies the result to the mesh, then uploads.
+status: tested
+confidence: medium
+subsystem: render
+format: openrage
+compatibility: [openrage]
+tags: [skinning, gpu, wgpu, compute]
+sources: [src.wgpu-docs, src.codewalker]
+depends_on: [beh.skinning-cpu-reference]
+implements: []
+related: [sys.render, fmt.skin-streams.gta5]
+spec_path: research/specifications/skin-streams.md
+impl_paths:
+  - crates/openrage-render/src/skin.rs
+  - crates/openrage-render/tests/gpu_skin_crosscheck.rs
+  - tools/openrage-viewer/src/main.rs
+notes: >
+  independent_design. The kernel is OpenRAGE's own WGSL; agreement is with OpenRAGE's CPU
+  reference, not with the engine's skinning shader. Recorded cross-check: AMD Radeon RX 7800
+  XT via Vulkan, 1008 vertices, max position error 4.8e-7, max normal error 1.8e-7 against
+  tolerance 1e-4. Viewer: Renderer::gpu_skinner + apply_skinned_vertices; `--demo skin
+  --skin-gpu` uses OpenRAGE synthetic influences + a posed three-bone rig (not retail).
+  Confidence medium because the formula it reproduces is medium.
+limitations:
+  - "Agreement is with the CPU reference only; engine shader behaviour unverified"
+  - "Cross-check test skips when no wgpu adapter is present; an adapter-less CI pass is not a GPU result"
+  - "Recorded on one adapter (AMD Radeon RX 7800 XT, Vulkan); other backends not recorded"
+  - "Viewer path still uses compute→readback→upload; not an in-pass skinning pipeline"
+  - "--demo skin influences are OpenRAGE-synthetic; retail .ydr skin streams are used only when already decoded"
+  - "Maximum 256 palette slots (u8 indices), as in the stream format"
+updated: "2026-12-01"

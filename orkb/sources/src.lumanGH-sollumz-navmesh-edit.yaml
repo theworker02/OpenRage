@@ -1,0 +1,18 @@
+id: src.lumangh-sollumz-navmesh-edit
+title: Sollumz_Navmesh_Edit (LumanGH)
+url: https://github.com/LumanGH/Sollumz_Navmesh_Edit
+kind: repository
+commit: "b8a84baa612518d77db9502fdeb2b8d20829dd5a"
+version: null
+retrieved: "2026-11-26"
+http_status: 200
+license: "None declared (GitHub API licence null; no LICENSE file checked)"
+redistribution: "Not studied. Without a licence, no code may be read for reuse or copied."
+paths: []
+limitations:
+  - "Not studied: no licence, so it is excluded from format research"
+  - "Listed so the exclusion is recorded, not forgotten"
+derived_from: []
+related:
+  - src.sollumz
+notes: "Excluded from evidence under the licensing rule. Revisit only if the author publishes a licence."

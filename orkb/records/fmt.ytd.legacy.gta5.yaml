@@ -1,0 +1,32 @@
+id: fmt.ytd.legacy.gta5
+kind: format
+title: GTA V Legacy YTD texture dictionary
+summary: >
+  TextureDictionary / pgDictionary listing hashes (@0x20) and Texture objects
+  (@0x30). grcTexture: NamePointer @0x28, Width/Height @0x50/0x52, Format @0x58,
+  Levels @0x5D, DataPointer @0x70 (graphics segment). Contiguous mip chain is
+  split into per-level buffers via split_mip_chain.
+status: implemented
+confidence: high
+subsystem: assets
+format: ytd
+compatibility: [gta5-legacy]
+tags: [ytd, texture]
+sources: [src.codewalker, src.blancodagoat-formats, src.sollumz-docs]
+depends_on: [fmt.rsc7.header, fmt.rsc7.virtual-pointers, fmt.rsc.pointer-list64]
+implements: []
+related: [norm.texture, fmt.ydr.legacy.gta5, fmt.shader-group.gta5, fmt.texture.gen9]
+spec_path: research/specifications/ytd.md
+impl_paths:
+  - crates/openrage-assets/src/ytd.rs
+  - crates/openrage-assets/src/texture.rs
+notes: >
+  ORAF kind=2 fixtures remain for CI; legacy walk covers RGBA + DXT1/3/5/ATI1/2
+  with multi-mip split past mip0. Gen9 textures fall through to fmt.texture.gen9.
+  D3DFMT_A8R8G8B8 is stored B,G,R,A and is swapped to RGBA on load (fixed in
+  this pass; the previous mapping swapped red and blue and the fixture hid it).
+limitations:
+  - "BC7 recognized but GPU upload path optional"
+  - "Swizzle / tiled Gen9 layouts not expanded"
+  - "A8R8G8B8 channel order follows the D3DFMT little-endian convention; not yet checked against a retail texture"
+updated: "2026-11-26"

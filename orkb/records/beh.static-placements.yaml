@@ -1,0 +1,45 @@
+id: beh.static-placements
+kind: behavior
+title: Static world-block placements in the viewer
+summary: >
+  Resolve a YMAP+YTYP world-block fixture and instance drawable meshes at each
+  entity transform. Prefers decoded fixtures from an asset root (.ydr / .ydd /
+  .yft via DrawableLibrary); AssetType placeholders remain as optional fallback.
+  Assetless archetypes are skipped.
+status: implemented
+confidence: medium
+subsystem: world
+compatibility: [openrage]
+tags: [ymap, viewer, placements, fixtures, ydr, ydd]
+sources: [src.codewalker, src.ragekit-docs]
+depends_on:
+  - fmt.ymap.foundation
+  - fmt.ytyp.foundation
+  - fmt.ydr.legacy.gta5
+  - fmt.ydd.legacy.gta5
+  - norm.mesh
+  - sys.render
+implements: []
+related: [sys.streaming-budgets, fmt.ybn.foundation]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-world/src/place.rs
+  - crates/openrage-world/src/drawable_lib.rs
+  - crates/openrage-assets/src/mesh.rs
+  - tools/openrage-viewer/src/main.rs
+  - tests/fixtures/world/openrage_block.json
+  - tests/fixtures/world/drawables/
+notes: >
+  Viewer: `openrage-viewer --demo block` or `--world path/to/block.json`.
+  Default asset root is `<world.json>/drawables/` (or_prop_crate.ydr,
+  or_ped_heads.ydd). Capture: docs/images/viewer-world-block.png.
+  Fixtures are independently generated (gen-fixtures); not retail GTA archives.
+  LOD parents referenced by a child `parent_index` are skipped when both are
+  in the placement set (HD preferred).
+limitations:
+  - "OpenRage fixture / synthetic drawables — not retail RPF extracts"
+  - "Single merged mesh / first texture bind — no per-entity materials yet"
+  - "Assetless / MLO proxies draw nothing"
+  - "Streaming filter optional via --stream-camera (sys.streaming-load)"
+  - "YDD fixture shares one drawable payload across named hash slots"
+updated: "2026-12-06"

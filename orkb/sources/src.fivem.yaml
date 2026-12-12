@@ -1,0 +1,30 @@
+id: src.fivem
+title: FiveM (citizenfx/fivem)
+url: https://github.com/citizenfx/fivem
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "NOASSERTION (multi-license tree)"
+redistribution: "Cite components README; do not copy proprietary game hooks"
+paths:
+  - code/components/README.md
+topics:
+  - runtime
+  - scripting
+  - natives
+  - scrThread
+  - streaming
+limitations:
+  - "Runtime hooks target live GTA processes — out of scope for clean-room engine"
+  - "Multi-license tree; do not copy proprietary game hooks or anti-cheat-adjacent code"
+derived_from: []
+related:
+  - src.fivem-natives-docs
+  - src.citizenfx-natives
+  - src.fivem-game-references
+notes: >
+  Useful for how scrThread scheduling, scrProgram-style VM surfaces, and native
+  hash→handler registration are described in public FiveM components. OpenRage may
+  reimplement interfaces from documentation; must not attach to a live GTA process.

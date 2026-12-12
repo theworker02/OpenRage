@@ -1,0 +1,32 @@
+id: beh.aabb-vehicle-controller
+kind: behavior
+title: Arcade AABB vehicle controller (OpenRage)
+summary: >
+  OpenRage-designed Z-up arcade vehicle: yaw-facing throttle/steer, AABB corner
+  probes against semantic YBN solids, enter/exit with on-foot character.
+  Not a Rockstar handling/tire solver (`unk.vehicle-physics-solver`).
+status: tested
+confidence: low
+subsystem: physics
+compatibility: [openrage]
+tags: [physics, vehicle, collision, aabb, arcade]
+sources: [src.codewalker]
+depends_on: [fmt.ybn.foundation, beh.aabb-character-controller]
+implements: []
+related: [unk.vehicle-physics-solver, sys.render]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-physics/src/vehicle.rs
+  - crates/openrage-physics/src/lib.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/openrage-viewer/src/character_play.rs
+notes: >
+  independent_design. Collision is axis-aligned (yaw affects drive direction only).
+  CLI: `openrage sim-vehicle`. Viewer: `openrage-viewer --character` then F to enter/exit.
+  Confidence low: no engine comparison; arcade parameters are OpenRage choices.
+limitations:
+  - "Not Rockstar / FiveM handling or tire model (unk.vehicle-physics-solver)"
+  - "No YFT fragment / wheel bones"
+  - "AABB collision ignores yaw orientation"
+  - "No multiplayer / traffic AI"
+updated: "2026-12-06"

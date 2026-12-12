@@ -1,0 +1,35 @@
+id: sys.streaming-load
+kind: subsystem
+title: Residency-gated drawable load and unload
+summary: >
+  Applies sys.streaming-budgets decisions to a directory or VFS asset source:
+  async parallel prefetch of resident .ydr/.ydd/.yft, spawn_blocking decode into
+  DrawableLibrary, eviction of non-resident cache entries, and a filtered
+  placement scene built from the warmed library.
+status: implemented
+confidence: medium
+subsystem: streaming
+compatibility: [openrage]
+tags: [streaming, load, unload, residency, ydr, ydd, async, vfs]
+sources: [src.rageforge, src.courreges-gtav-gfx]
+depends_on: [sys.streaming-budgets, beh.static-placements, fmt.ydr.legacy.gta5, fmt.rpf7]
+implements: []
+related: [fmt.ydd.legacy.gta5, arch.rage-implementation-order]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-world/src/residency.rs
+  - crates/openrage-world/src/drawable_lib.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/openrage-viewer/src/main.rs
+notes: >
+  CLI: `openrage stream-world … --load` (directory) or `--load --vfs-loose DIR`
+  and optional `--vfs-rpf archive.rpf` (OPEN/unencrypted only).
+  Prefetch: tokio::fs (dir) or spawn_blocking VFS reads; decode always on
+  spawn_blocking. Encrypted Enhanced RPFs remain unsupported (by design).
+  Synthetic OPEN pack: `cargo run -p gen-fixtures` →
+  `tests/fixtures/world/openrage_block.rpf` (gitignored `*.rpf`).
+limitations:
+  - "Encrypted RPF residency unsupported — OPEN/pre-decrypted only"
+  - "No per-drawable HD texture swap (LOD is entity parent_index only)"
+  - "No city-scale claims"
+updated: "2026-12-06"

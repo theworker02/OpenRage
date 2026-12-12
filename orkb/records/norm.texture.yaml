@@ -1,0 +1,21 @@
+id: norm.texture
+kind: structure
+title: OpenRage normalized texture
+summary: Width/height/mip/format/pixels with linear vs sRGB flag for GPU upload.
+status: implemented
+confidence: medium
+subsystem: assets
+format: openrage-texture
+compatibility: [openrage]
+tags: [texture, normalized]
+sources: [src.wgpu-docs]
+depends_on: []
+implements: []
+related: [fmt.ytd.legacy.gta5, sys.render]
+spec_path: research/specifications/normalized-assets.md
+impl_paths: [crates/openrage-assets/src/texture.rs]
+notes: ""
+limitations:
+  - "Internal design record; wgpu docs cover upload formats only, not RAGE texel semantics"
+  - "Mip-chain and sRGB policy are not validated against a retail texture dictionary"
+updated: "2026-11-24"

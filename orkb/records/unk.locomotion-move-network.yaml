@@ -1,0 +1,26 @@
+id: unk.locomotion-move-network
+kind: unknown
+title: Locomotion move network and move-blend-ratio thresholds
+summary: >
+  The runtime graph that blends locomotion clips, MBR band thresholds behind
+  IS_MOVE_BLEND_RATIO_*, acceleration between bands, interaction of desired MBR with min/max
+  clamps and SET_PED_MOVE_RATE_OVERRIDE, and TASK_GO_STRAIGHT_TO_COORD steering/slide.
+status: research
+confidence: unverified
+subsystem: animation
+compatibility: [gta5]
+tags: [locomotion, unknown]
+sources: [src.alloc8or-gta5-natives, src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [beh.locomotion]
+spec_path: research/specifications/locomotion.md
+impl_paths: []
+notes: >
+  Needs a cited public source or observer-harness measurement on a user-owned single-player
+  installation. Do not fill from memory or from RDR2 material. OpenRage ships explicit
+  stand-in thresholds in beh.locomotion — those must not be copied into this record as facts.
+limitations:
+  - "No public source found"
+  - "OpenRage fixture thresholds are not evidence for this record"
+updated: "2026-12-06"

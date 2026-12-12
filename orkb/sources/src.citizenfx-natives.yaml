@@ -1,0 +1,27 @@
+id: src.citizenfx-natives
+title: citizenfx/natives
+url: https://github.com/citizenfx/natives
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "Check repo"
+redistribution: "Data citation for native definitions"
+paths:
+  - TASK/TaskPlayAnim.md
+  - TASK/GetScriptTaskStatus.md
+  - TASK/OpenSequenceTask.md
+topics:
+  - natives
+  - scripting
+limitations:
+  - "Shares community native research with alloc8or's DB; do not count as an independent lineage for signature facts"
+  - "Flag enums and parameter prose are community documentation, not verified engine behaviour"
+derived_from: []
+related:
+  - src.fivem-natives-docs
+  - src.alloc8or-gta5-natives
+notes: >
+  Used as a consistency spot check for TASK_PLAY_ANIM (hash 0xEA47FE3719165B94, jhash
+  0x5AB552C6, 11 parameters) against src.alloc8or-gta5-natives @424fb51b. Unpinned (master).

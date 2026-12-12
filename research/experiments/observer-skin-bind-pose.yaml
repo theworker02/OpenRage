@@ -1,0 +1,45 @@
+# Observer experiment definition — exp.observer-skin-bind-pose
+#
+# Status: PENDING. No observer capture exists in this repository, and none may be
+# produced in this phase (no GTA V download; no GTA Online or multiplayer targets;
+# no DRM or anti-cheat interaction; no process-memory collection).
+#
+# Purpose: check that OpenRAGE's CPU skinning reference (beh.skinning-cpu-reference)
+# maps every bind-pose vertex to itself on a real skinned drawable from a user-owned
+# reference install, and that non-bind poses agree with the observed output.
+
+id: exp.observer-skin-bind-pose
+status: pending
+evidence_class: none_recorded
+requires:
+  - reference_install: user-owned, legally obtained copy (not provided by this repo)
+  - observer_capture: read-only capture of drawable-level skinned output for one asset
+  - hardware_record: recorded alongside any result (see docs/BENCHMARKS.md format)
+inputs:
+  asset_kind: legacy ydr/ydd drawable with a geometry bone palette (fmt.skin-streams.gta5)
+  skeleton: fmt.skeleton.gta5 bind pose (local matrices + inverse binds)
+  poses:
+    - bind          # all bones at bind; expect identity skin matrices
+    - single_bone_rotation_30deg
+preflight:
+  # Run locally by the owner of the install on their own file. Needs no observer and
+  # sends nothing anywhere; it only checks the file is consistent under OpenRAGE's reading.
+  command: openrage validate-skin <file.ydr|file.yft|file.ydd>
+  required_before_capture:
+    - skeleton.bind-times-inverse-is-identity == PASS
+    - geometry.bind-skin-is-identity == PASS
+  note: a passing preflight is file self-consistency, not an engine comparison
+backends:
+  reference: observer-reference-install   # ObserverBackend in openrage-animation/verify.rs
+  candidate: openrage-cpu-reference       # CpuReferenceBackend
+comparison:
+  metric: max absolute position error (model space)
+  tolerance: to_be_set_from_observer_noise_floor   # deliberately unset: no invented target
+  pass_requires: observer output present and candidate within tolerance
+outcome_policy:
+  without_observer: report pending; never report match
+  with_mismatch: keep confidence medium or lower; open unk record for the mismatching field
+open_questions:
+  - engine-side confirmation of unk.skin-palette-bone-id (resolved from public readers as array position)
+  - meaning of TransformUnk (stored local matrix Column4)
+results: none

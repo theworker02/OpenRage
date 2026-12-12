@@ -1,0 +1,34 @@
+id: src.primase-gta
+title: primase-gta (Rust GTA RAGE reader, skin pass docs)
+url: https://docs.rs/primase-gta/latest/primase_gta/passes/skin/index.html
+kind: repository
+commit: "029222b064059f33ae93ae72b76e19e85b8a6cf8"
+version: "0.2.0"
+retrieved: "2026-11-25"
+http_status: 200
+license: "GPL-3.0-or-later (crates.io metadata for 0.1.0 and 0.2.0; repository github.com/kalmarv/primase)"
+redistribution: >
+  Copyleft and incompatible with OpenRAGE's MIT/Apache-2.0 licensing for code reuse. Do not
+  vendor, translate or closely paraphrase its source. Only documented facts (field roles,
+  stream rules) are cited, and every one must also be checked against another source or a
+  local fixture.
+paths:
+  - passes/skin
+topics:
+  - skin
+  - blend-streams
+  - skeleton
+  - inverse-bind
+limitations:
+  - "Documentation of an independent reader; behaviour claims (identity palettes on ped geometry, three dictionaries with unknown layout) are not reproduced here"
+  - "Reader is a third-party implementation; treat its measurements as unverified until a local install is checked"
+  - "Lineage relative to CodeWalker is not stated by the project; independence is assumed only at the project level"
+derived_from: []
+related:
+  - src.codewalker
+  - src.sollumz-vertex-buffer
+notes: >
+  Used for the skin stream contract: four unsigned byte weights summing to 255,
+  palette slot → joint mapping, and inverse-bind usage. Licence checked via the
+  crates.io API (crate metadata, not the repository LICENSE file). commit is the
+  trusted-publishing source SHA reported for 0.2.0. Its source code was not read.

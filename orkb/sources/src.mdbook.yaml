@@ -1,0 +1,17 @@
+id: src.mdbook
+title: mdBook documentation
+url: https://rust-lang.github.io/mdBook/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "MPL-2.0 (mdBook)"
+redistribution: "Tooling"
+paths: []
+topics:
+  - documentation
+limitations: []
+derived_from: []
+related: []
+notes: "Used for OpenRage research documentation portal."

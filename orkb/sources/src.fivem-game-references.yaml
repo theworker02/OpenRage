@@ -1,0 +1,28 @@
+id: src.fivem-game-references
+title: FiveM game references (peds, controls, events, data files)
+url: https://docs.fivem.net/docs/game-references/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "FiveM docs terms"
+redistribution: "Cite URLs; do not vendor large dumps"
+paths:
+  - ped-models/
+  - controls/
+  - game-events/
+  - data-files/
+topics:
+  - natives
+  - character
+  - ped
+  - gta5-legacy
+limitations:
+  - "FiveM extensions are not Rockstar natives — filter carefully"
+  - "Ped model lists are game-reference, not binary layouts"
+derived_from: []
+related:
+  - src.fivem-natives-docs
+  - src.alloc8or-gta5-natives
+notes: "Public interface observations for character natives and archetypes."

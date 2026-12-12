@@ -1,0 +1,37 @@
+id: sys.script-vm
+kind: subsystem
+title: Independent OpenRage script IR VM (synthetic fixtures)
+summary: >
+  Stack IR interpreter for JSON script fixtures. Dispatches a small host subset through
+  typed native signature checks and the OpenRage task scheduler. Not a retail YSC decoder.
+status: tested
+confidence: low
+subsystem: script
+format: openrage
+compatibility: [openrage]
+tags: [script, vm, ir, natives]
+sources: [src.alloc8or-gta5-natives, src.citizenfx-natives]
+depends_on: [native.ped-anim-task-contracts, beh.task-scheduler]
+implements: []
+related: [unk.task-tree-internals]
+spec_path: research/specifications/script-vm.md
+impl_paths:
+  - crates/openrage-script/src/lib.rs
+  - crates/openrage-script/src/vm.rs
+  - crates/openrage-script/src/host.rs
+  - crates/openrage-script/src/ir.rs
+  - crates/openrage-script/src/language.rs
+  - crates/openrage-script/tests/pause_demo.rs
+  - tests/fixtures/scripts/pause_demo.json
+  - tools/openrage-inspect/src/main.rs
+notes: >
+  independent_design. IR opcodes, wait semantics, and host stubs are OpenRage choices.
+  Native names/types come from the pinned ped/anim/task snapshot only.
+  Confidence low: no engine bytecode comparison; fixture-only.
+limitations:
+  - "Not YSC / Scrx bytecode; no opcode table from retail scripts"
+  - "Host implements anim-dict stubs, timed tasks, MBR locomotion; others fault after check_call"
+  - "Multiple synthetic mission programs share one cooperative host clock; no retail thread-pool or scheduler parity claim"
+  - "Anim-dict load is synchronous stub (insert on REQUEST)"
+  - "OpenScript is an internal, non-stable source language for OpenRage-authored programs only"
+updated: "2026-12-11"

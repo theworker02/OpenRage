@@ -1,0 +1,39 @@
+id: src.ragekit
+title: RageKit
+url: https://github.com/RatPrez/ragekit
+kind: repository
+commit: "9d4110ef0fce900787aaeccb52b67fa5402ff41b"
+version: null
+retrieved: "2026-12-06"
+http_status: 200
+license: "NOASSERTION (verify LICENSE before any incorporation)"
+redistribution: "Verify LICENSE before any incorporation; prefer citation of docs/ and paths"
+paths:
+  - docs/resources.md
+  - docs/codewalker-comparison.md
+  - docs/archives.md
+  - docs/models-and-textures.md
+  - docs/maps.md
+  - docs/pso-and-audio.md
+  - docs/render.md
+  - docs/unknowns.md
+topics:
+  - parsers
+  - rsc7
+  - rpf7
+  - pso
+  - collision
+  - maps
+  - audio
+limitations:
+  - "License unclear (NOASSERTION) at retrieval — facts-only until clarified"
+  - "docs/ may share lineage with CodeWalker-era research; check codewalker-comparison.md"
+derived_from: []
+related:
+  - src.ragekit-docs
+  - src.ragekit-ycd
+  - src.codewalker
+notes: >
+  C++20 library for reading/writing GTA V RAGE files. Prefer the written specs under
+  docs/ (resources.md, codewalker-comparison.md) over inventing layouts. Site mirror:
+  https://ragekit.dev/

@@ -1,0 +1,33 @@
+id: src.ragekit-docs
+title: RageKit documentation site
+url: https://ragekit.dev/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-12-06"
+http_status: 200
+license: "Site terms — documentation citation"
+redistribution: "Do not scrape wholesale into ORKB; summarize with URL and mirror path under the repo docs/"
+paths:
+  - resources.md
+  - codewalker-comparison.md
+  - archives.md
+  - models-and-textures.md
+  - maps.md
+  - pso-and-audio.md
+  - render.md
+  - unknowns.md
+topics:
+  - formats
+  - docs
+  - rsc7
+  - pso
+limitations:
+  - "Web docs may change without version pins; prefer repo commit 9d4110ef when citing"
+derived_from: []
+related:
+  - src.ragekit
+  - src.ragekit-ycd
+notes: >
+  Clean written specifications of RAGE binary layouts. Use alongside CodeWalker for
+  corroboration, noting shared community lineage where codewalker-comparison.md says so.

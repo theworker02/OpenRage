@@ -1,0 +1,77 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/openrage-math",
+    "crates/openrage-core",
+    "crates/openrage-vfs",
+    "crates/openrage-rpf",
+    "crates/openrage-rsc",
+    "crates/openrage-assets",
+    "crates/openrage-interop",
+    "crates/openrage-orkb",
+    "crates/openrage-streaming",
+    "crates/openrage-world",
+    "crates/openrage-physics",
+    "crates/openrage-animation",
+    "crates/openrage-render",
+    "crates/openrage-audio",
+    "crates/openrage-script",
+    "crates/openrage-natives",
+    "crates/openrage-ai",
+    "crates/openrage-runtime",
+    "tools/openrage-inspect",
+    "tools/openrage-viewer",
+    "tools/openrage-research",
+    "tools/openrage-mcp",
+    "tools/gen-fixtures",
+]
+default-members = ["tools/openrage-inspect", "tools/openrage-research"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/theworker02/OpenRage"
+authors = ["OpenRage contributors"]
+rust-version = "1.85"
+
+[workspace.dependencies]
+openrage-math = { path = "crates/openrage-math" }
+openrage-core = { path = "crates/openrage-core" }
+openrage-vfs = { path = "crates/openrage-vfs" }
+openrage-rpf = { path = "crates/openrage-rpf" }
+openrage-rsc = { path = "crates/openrage-rsc" }
+openrage-assets = { path = "crates/openrage-assets" }
+openrage-interop = { path = "crates/openrage-interop" }
+openrage-orkb = { path = "crates/openrage-orkb" }
+openrage-streaming = { path = "crates/openrage-streaming" }
+openrage-world = { path = "crates/openrage-world" }
+openrage-physics = { path = "crates/openrage-physics" }
+openrage-animation = { path = "crates/openrage-animation" }
+openrage-render = { path = "crates/openrage-render" }
+openrage-audio = { path = "crates/openrage-audio" }
+openrage-script = { path = "crates/openrage-script" }
+openrage-natives = { path = "crates/openrage-natives" }
+openrage-ai = { path = "crates/openrage-ai" }
+openrage-runtime = { path = "crates/openrage-runtime" }
+anyhow = "1.0.95"
+thiserror = "2.0.11"
+byteorder = "1.5.0"
+clap = { version = "4.5.28", features = ["derive"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
+serde = { version = "1.0.217", features = ["derive"] }
+serde_json = "1.0.138"
+serde_yaml = "0.9.34"
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+walkdir = "2.5.0"
+sha2 = "0.10.8"
+hex = "0.4.3"
+tempfile = "3.16.0"
+bytemuck = { version = "1.21.0", features = ["derive"] }
+glam = "0.29.2"
+image = { version = "0.25.5", default-features = false, features = ["png"] }
+wgpu = "24.0.1"
+winit = "0.30.8"
+pollster = "0.4.0"
+tokio = { version = "1.43.0", features = ["rt", "rt-multi-thread", "fs", "macros", "sync"] }

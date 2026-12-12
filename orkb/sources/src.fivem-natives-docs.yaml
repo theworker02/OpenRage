@@ -1,0 +1,20 @@
+id: src.fivem-natives-docs
+title: FiveM Native Reference
+url: https://docs.fivem.net/natives/
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Documentation site"
+redistribution: "Citation"
+paths: []
+topics:
+  - natives
+limitations:
+  - "Large surface; pin snapshots when importing into ORKB native records"
+derived_from: []
+related:
+  - src.fivem
+  - src.citizenfx-natives
+notes: ""

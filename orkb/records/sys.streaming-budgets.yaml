@@ -1,0 +1,32 @@
+id: sys.streaming-budgets
+kind: subsystem
+title: Streaming sector grid and residency budgets
+summary: >
+  OpenRage-designed XY sector grid with Chebyshev rings, archetype lod_dist
+  distance culling, YMAP parent_index LOD child→parent suppress, and caps on
+  resident entities / drawables / texture dictionaries. Independent residency
+  policy — not a claim of Rockstar streaming parity. Paired with
+  sys.streaming-load for fixture load/unload.
+status: implemented
+confidence: medium
+subsystem: streaming
+compatibility: [openrage]
+tags: [streaming, lod, budgets, sectors]
+sources: [src.rageforge, src.courreges-gtav-gfx, src.ragekit-docs]
+depends_on: [fmt.ymap.foundation, fmt.ytyp.foundation]
+implements: []
+related: [sys.streaming-load, fmt.ybn.foundation, arch.rage-implementation-order]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-streaming/src/lib.rs
+  - crates/openrage-world/src/residency.rs
+  - tools/openrage-inspect/src/main.rs
+notes: >
+  Candidates come from resolve_ymap (lod_dist + parent_index + deps). CLI:
+  `openrage stream-world tests/fixtures/world/openrage_block.json --camera 0,0,0`.
+  Add `--load` to sync DrawableLibrary residency (sys.streaming-load).
+  LOD policy: eligible child suppresses its parent (`SuppressedByLodChild`).
+limitations:
+  - "Not Rockstar streaming / LOD heuristics (no lodLevel enum / HD texture swap)"
+  - "No city-scale claims"
+updated: "2026-12-06"

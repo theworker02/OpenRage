@@ -1,0 +1,18 @@
+id: src.mcp-rust-sdk
+title: Model Context Protocol Rust SDK
+url: https://github.com/modelcontextprotocol/rust-sdk
+kind: repository
+commit: null
+version: "rmcp crate 3.x line"
+retrieved: "2026-11-24"
+http_status: 200
+license: "NOASSERTION (verify LICENSE in tree)"
+redistribution: "Pin crates.io rmcp release"
+paths: []
+topics:
+  - mcp
+  - tooling
+limitations: []
+derived_from: []
+related: []
+notes: "Official SDK for OpenRage MCP server."

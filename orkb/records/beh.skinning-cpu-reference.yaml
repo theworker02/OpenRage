@@ -1,0 +1,38 @@
+id: beh.skinning-cpu-reference
+kind: behavior
+title: CPU reference skinning (independent math, no engine parity claim)
+summary: >
+  For each palette slot k, skin matrix = model_pose[palette[k]] * inverse_bind[palette[k]].
+  Positions are blended with weights w/255 over the four influences; normals use the
+  inverse-transpose of each skin matrix's upper 3x3 and are then normalised. A bind
+  pose therefore maps every vertex to itself. Implemented as a CPU reference that
+  the GPU path can later be checked against.
+status: implemented
+confidence: medium
+subsystem: animation
+format: ydr
+compatibility: [gta5-legacy]
+tags: [skinning, cpu, reference, animation]
+sources: [src.codewalker, src.rage-formats-viruxe, src.primase-gta, src.ozz-animation]
+depends_on: [fmt.skin-streams.gta5, beh.skeleton-evaluation, fmt.skeleton.gta5]
+implements: []
+related: [beh.animation-sampling, norm.character, beh.skinning-gpu]
+spec_path: research/specifications/skin-streams.md
+impl_paths:
+  - crates/openrage-animation/src/skin.rs
+notes: >
+  Line-level evidence, CodeWalker Drawable.cs @9b21a84f Bone.UpdateSkinTransform:
+  SkinTransform = BindTransformInv * AnimTransform in SharpDX row-vector form, which
+  is model_pose * inverse_bind in glam column-vector form. BindTransformInv is the
+  stored TransformationsInverted entry with M44 forced to 1 (OpenRAGE restores the
+  matrix to affine in the parser; a test shows M44 = 0 would drop the bone's model
+  translation). Palette values index the skeleton bone array (see
+  unk.skin-palette-bone-id). rage-formats and primase-gta describe the same
+  inverse-global-per-joint convention. Confidence stays medium: these are readers,
+  not engine observations.
+limitations:
+  - "Normals: inverse-transpose used; engine shader behaviour not verified"
+  - "Singular skin matrices are errors, not silently clamped"
+  - "No retail frame comparison; observer comparisons pending (no GTA V download in this phase)"
+  - "Only tested on synthetic two-bone rigs (one parsed from a fixture in the CodeWalker-documented matrix layout)"
+updated: "2026-11-25"

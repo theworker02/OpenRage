@@ -1,0 +1,10 @@
+[book]
+title = "OpenRage Knowledge Portal"
+description = "Architecture, formats, evidence, and agent guides"
+authors = ["OpenRage contributors"]
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/theworker02/OpenRage"
+site-url = "/OpenRage/"

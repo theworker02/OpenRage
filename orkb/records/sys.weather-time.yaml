@@ -1,0 +1,28 @@
+id: sys.weather-time
+kind: subsystem
+title: OpenRage clock and weather presets
+summary: >
+  Fractional 24-hour clock with time scale / pause, plus named weather presets and a
+  linear blend between current and next. Independent design — not retail timecycle XML.
+status: tested
+confidence: low
+subsystem: world
+format: openrage
+compatibility: [openrage]
+tags: [weather, clock, time-of-day]
+sources: [src.rageforge]
+depends_on: []
+implements: []
+related: [sys.render]
+spec_path: research/specifications/weather-time.md
+impl_paths:
+  - crates/openrage-runtime/src/weather.rs
+  - tools/openrage-inspect/src/main.rs
+notes: >
+  independent_design. src.rageforge is cited only as observational context that Rage
+  viewers expose timecycle/weather; no layouts or values are imported. Confidence low.
+limitations:
+  - "Not retail weather XML / timecycle modifiers / CLOUDHAT"
+  - "No precipitation rendering or wetness"
+  - "No CLOCK_* / SET_WEATHER_TYPE natives wired yet"
+updated: "2026-12-06"

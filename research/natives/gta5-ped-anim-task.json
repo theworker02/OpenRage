@@ -1,0 +1,743 @@
+{
+    "source":  "src.alloc8or-gta5-natives",
+    "commit":  "424fb51b089049a9fbcebcc641500b1d44d255b4",
+    "retrieved":  "2026-11-25",
+    "selection":  "ped / animation / task / move-blend-ratio contract subset for OpenRAGE planning",
+    "fields_kept":  [
+                        "name",
+                        "namespace",
+                        "hash",
+                        "jhash",
+                        "params(type,name)",
+                        "return_type",
+                        "build"
+                    ],
+    "fields_dropped":  [
+                           "comment"
+                       ],
+    "note":  "Signatures only. Upstream repository has no licence; descriptive text is not copied. Behaviour is unverified.",
+    "natives":  [
+                    {
+                        "name":  "GET_ANIM_DURATION",
+                        "namespace":  "ENTITY",
+                        "hash":  "0xFEDDF04D62B8D790",
+                        "jhash":  "0x8B5E3E3D",
+                        "params":  [
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animName"
+                                       }
+                                   ],
+                        "return_type":  "float",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_ENTITY_ANIM_CURRENT_TIME",
+                        "namespace":  "ENTITY",
+                        "hash":  "0x346D81500D088F42",
+                        "jhash":  "0x83943F41",
+                        "params":  [
+                                       {
+                                           "type":  "Entity",
+                                           "name":  "entity"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animName"
+                                       }
+                                   ],
+                        "return_type":  "float",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_ENTITY_BONE_INDEX_BY_NAME",
+                        "namespace":  "ENTITY",
+                        "hash":  "0xFB71170B7E76ACBA",
+                        "jhash":  "0xE4ECAC22",
+                        "params":  [
+                                       {
+                                           "type":  "Entity",
+                                           "name":  "entity"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "boneName"
+                                       }
+                                   ],
+                        "return_type":  "int",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "IS_ENTITY_PLAYING_ANIM",
+                        "namespace":  "ENTITY",
+                        "hash":  "0x1F0B79228E461EC9",
+                        "jhash":  "0x0D130D34",
+                        "params":  [
+                                       {
+                                           "type":  "Entity",
+                                           "name":  "entity"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animName"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "taskFlag"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "SET_ENTITY_ANIM_CURRENT_TIME",
+                        "namespace":  "ENTITY",
+                        "hash":  "0x4487C259F0F70977",
+                        "jhash":  "0x99D90735",
+                        "params":  [
+                                       {
+                                           "type":  "Entity",
+                                           "name":  "entity"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDictionary"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animName"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "time"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_NUMBER_OF_PED_DRAWABLE_VARIATIONS",
+                        "namespace":  "PED",
+                        "hash":  "0x27561561732A7842",
+                        "jhash":  "0x9754C27D",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "componentId"
+                                       }
+                                   ],
+                        "return_type":  "int",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_PED_BONE_COORDS",
+                        "namespace":  "PED",
+                        "hash":  "0x17C07FC640E86B4E",
+                        "jhash":  "0x4579CAB1",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "boneId"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "offsetX"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "offsetY"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "offsetZ"
+                                       }
+                                   ],
+                        "return_type":  "Vector3",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_PED_BONE_INDEX",
+                        "namespace":  "PED",
+                        "hash":  "0x3F428D08BE5AAE31",
+                        "jhash":  "0x259C6BA2",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "boneId"
+                                       }
+                                   ],
+                        "return_type":  "int",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_PED_CURRENT_MOVE_BLEND_RATIO",
+                        "namespace":  "PED",
+                        "hash":  "0xF60165E1D2C5370B",
+                        "jhash":  "",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "float*",
+                                           "name":  "speedX"
+                                       },
+                                       {
+                                           "type":  "float*",
+                                           "name":  "speedY"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_PED_DRAWABLE_VARIATION",
+                        "namespace":  "PED",
+                        "hash":  "0x67F3780DD425D4FC",
+                        "jhash":  "0x29850FE2",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "componentId"
+                                       }
+                                   ],
+                        "return_type":  "int",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "SET_PED_COMPONENT_VARIATION",
+                        "namespace":  "PED",
+                        "hash":  "0x262B14F48D29DE80",
+                        "jhash":  "0xD4F7B05C",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "componentId"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "drawableId"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "textureId"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "paletteId"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "SET_PED_MAX_MOVE_BLEND_RATIO",
+                        "namespace":  "PED",
+                        "hash":  "0x433083750C5E064A",
+                        "jhash":  "0xEAD0269A",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "value"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "SET_PED_MIN_MOVE_BLEND_RATIO",
+                        "namespace":  "PED",
+                        "hash":  "0x01A898D26E2333DD",
+                        "jhash":  "0x383EC364",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "value"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "SET_PED_MOVE_RATE_OVERRIDE",
+                        "namespace":  "PED",
+                        "hash":  "0x085BF80FA50A39D1",
+                        "jhash":  "0x900008C6",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "value"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "DOES_ANIM_DICT_EXIST",
+                        "namespace":  "STREAMING",
+                        "hash":  "0x2DA49C3B79856961",
+                        "jhash":  "0xCD31C872",
+                        "params":  [
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "HAS_ANIM_DICT_LOADED",
+                        "namespace":  "STREAMING",
+                        "hash":  "0xD031A9162D01088C",
+                        "jhash":  "0x05E6763C",
+                        "params":  [
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "REMOVE_ANIM_DICT",
+                        "namespace":  "STREAMING",
+                        "hash":  "0xF66A602F829E2A06",
+                        "jhash":  "0x0AE050B5",
+                        "params":  [
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "REQUEST_ANIM_DICT",
+                        "namespace":  "STREAMING",
+                        "hash":  "0xD3BD40951412FEF6",
+                        "jhash":  "0xDCA96950",
+                        "params":  [
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDict"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "CLEAR_PED_TASKS",
+                        "namespace":  "TASK",
+                        "hash":  "0xE1EF3C1216AFF2CD",
+                        "jhash":  "0xDE3316AB",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "CLEAR_PED_TASKS_IMMEDIATELY",
+                        "namespace":  "TASK",
+                        "hash":  "0xAAA34F8A7CB32098",
+                        "jhash":  "0xBC045625",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "CLEAR_SEQUENCE_TASK",
+                        "namespace":  "TASK",
+                        "hash":  "0x3841422E9C488D8C",
+                        "jhash":  "0x47ED03CE",
+                        "params":  [
+                                       {
+                                           "type":  "int*",
+                                           "name":  "taskSequenceId"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "CLOSE_SEQUENCE_TASK",
+                        "namespace":  "TASK",
+                        "hash":  "0x39E72BC99E6360CB",
+                        "jhash":  "0x1A7CEBD0",
+                        "params":  [
+                                       {
+                                           "type":  "int",
+                                           "name":  "taskSequenceId"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_PED_DESIRED_MOVE_BLEND_RATIO",
+                        "namespace":  "TASK",
+                        "hash":  "0x8517D4A6CA8513ED",
+                        "jhash":  "0x5FEFAB72",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "float",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_SCRIPT_TASK_STATUS",
+                        "namespace":  "TASK",
+                        "hash":  "0x77F1BEB8863288D5",
+                        "jhash":  "0xB2477B23",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "Hash",
+                                           "name":  "taskHash"
+                                       }
+                                   ],
+                        "return_type":  "int",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "GET_SEQUENCE_PROGRESS",
+                        "namespace":  "TASK",
+                        "hash":  "0x00A9010CFE1E3533",
+                        "jhash":  "0xA3419909",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "int",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "IS_MOVE_BLEND_RATIO_RUNNING",
+                        "namespace":  "TASK",
+                        "hash":  "0xD4D8636C0199A939",
+                        "jhash":  "0xE76A2353",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "IS_MOVE_BLEND_RATIO_SPRINTING",
+                        "namespace":  "TASK",
+                        "hash":  "0x24A2AD74FA9814E2",
+                        "jhash":  "0xDD616893",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "IS_MOVE_BLEND_RATIO_STILL",
+                        "namespace":  "TASK",
+                        "hash":  "0x349CE7B56DAFD95C",
+                        "jhash":  "0xE9DAF877",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "IS_MOVE_BLEND_RATIO_WALKING",
+                        "namespace":  "TASK",
+                        "hash":  "0xF133BBBE91E1691F",
+                        "jhash":  "0xD21639A8",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       }
+                                   ],
+                        "return_type":  "BOOL",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "OPEN_SEQUENCE_TASK",
+                        "namespace":  "TASK",
+                        "hash":  "0xE8854A4326B9E12B",
+                        "jhash":  "0xABA6923E",
+                        "params":  [
+                                       {
+                                           "type":  "int*",
+                                           "name":  "taskSequenceId"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "SET_PED_DESIRED_MOVE_BLEND_RATIO",
+                        "namespace":  "TASK",
+                        "hash":  "0x1E982AC8716912C5",
+                        "jhash":  "0xC65FC712",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "newMoveBlendRatio"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "STOP_ANIM_TASK",
+                        "namespace":  "TASK",
+                        "hash":  "0x97FF36A1D40EA00A",
+                        "jhash":  "0x2B520A57",
+                        "params":  [
+                                       {
+                                           "type":  "Entity",
+                                           "name":  "entity"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDictionary"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animationName"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "blendDelta"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "TASK_GO_STRAIGHT_TO_COORD",
+                        "namespace":  "TASK",
+                        "hash":  "0xD76B57B44F1E6F8B",
+                        "jhash":  "0x80A9E7A7",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "x"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "y"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "z"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "speed"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "timeout"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "targetHeading"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "distanceToSlide"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "TASK_PAUSE",
+                        "namespace":  "TASK",
+                        "hash":  "0xE73A266DB0CA9042",
+                        "jhash":  "0x17A64668",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "ms"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "TASK_PERFORM_SEQUENCE",
+                        "namespace":  "TASK",
+                        "hash":  "0x5ABA3986D90D8A3B",
+                        "jhash":  "0x4D9FBD11",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "taskSequenceId"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "TASK_PLAY_ANIM",
+                        "namespace":  "TASK",
+                        "hash":  "0xEA47FE3719165B94",
+                        "jhash":  "0x5AB552C6",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animDictionary"
+                                       },
+                                       {
+                                           "type":  "const char*",
+                                           "name":  "animationName"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "blendInSpeed"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "blendOutSpeed"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "duration"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "flag"
+                                       },
+                                       {
+                                           "type":  "float",
+                                           "name":  "playbackRate"
+                                       },
+                                       {
+                                           "type":  "BOOL",
+                                           "name":  "lockX"
+                                       },
+                                       {
+                                           "type":  "BOOL",
+                                           "name":  "lockY"
+                                       },
+                                       {
+                                           "type":  "BOOL",
+                                           "name":  "lockZ"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    },
+                    {
+                        "name":  "TASK_STAND_STILL",
+                        "namespace":  "TASK",
+                        "hash":  "0x919BE13EED931959",
+                        "jhash":  "0x6F80965D",
+                        "params":  [
+                                       {
+                                           "type":  "Ped",
+                                           "name":  "ped"
+                                       },
+                                       {
+                                           "type":  "int",
+                                           "name":  "time"
+                                       }
+                                   ],
+                        "return_type":  "void",
+                        "build":  "323"
+                    }
+                ]
+}

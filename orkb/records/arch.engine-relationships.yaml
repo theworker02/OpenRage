@@ -1,0 +1,27 @@
+id: arch.engine-relationships
+kind: structure
+title: Engine subsystem relationship graph
+summary: >
+  Machine-readable graph of script↔natives↔entities↔animation↔skeleton↔render
+  and character resource assembly. Distinguishes documented_external vs
+  proposed_openrage edges; each edge carries evidence and unresolved questions.
+status: research
+confidence: medium
+subsystem: architecture
+format: openrage
+compatibility: [gta5-legacy, rdr2]
+tags: [architecture, graph]
+sources:
+  - src.alloc8or-gta5-natives
+  - src.fivem-natives-docs
+  - src.codewalker
+  - src.gdc-rdr2-locomotion
+depends_on: []
+implements: []
+related: [fmt.ycd.legacy.gta5, norm.character]
+spec_path: research/architecture/engine-relationships.yaml
+impl_paths: []
+notes: "Not a Rockstar class hierarchy. Update when Observer evidence arrives."
+limitations:
+  - "Internal scheduler / Euphoria edges absent by design"
+updated: "2026-11-25"

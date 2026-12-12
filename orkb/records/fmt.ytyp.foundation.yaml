@@ -1,0 +1,31 @@
+id: fmt.ytyp.foundation
+kind: format
+title: YTYP archetypes (foundation)
+summary: >
+  Normalized CBaseArchetypeDef fields used for streaming: name, asset_name,
+  assetType (0–4), texture/drawable/clip/physics dictionary names, lodDist.
+  Feeds YMAP entity resolution.
+status: implemented
+confidence: medium
+subsystem: world
+format: ytyp
+compatibility: [gta5-legacy, openrage]
+tags: [ytyp, world, archetype, metadata]
+sources: [src.codewalker, src.ragekit-docs]
+depends_on: []
+implements: []
+related: [fmt.ymap.foundation]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-world/src/ytyp.rs
+  - crates/openrage-world/src/resolve.rs
+  - tests/fixtures/world/openrage_block.json
+notes: >
+  assetType enum values match CodeWalker rage__fwArchetypeDef__eAssetType
+  (MetaTypes.cs @9b21a84f). Dictionary hash fields are strings in fixtures.
+  MLO-specific rooms/portals are not modelled yet.
+limitations:
+  - "No RSC7/meta binary YTYP parser"
+  - "Time archetypes and full MLO graphs not implemented"
+  - "CodeWalker unlicensed — facts-only offsets/enums; ragekit docs for typed model"
+updated: "2026-12-06"

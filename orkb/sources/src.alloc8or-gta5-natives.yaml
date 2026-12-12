@@ -1,0 +1,32 @@
+id: src.alloc8or-gta5-natives
+title: alloc8or GTA V native DB data
+url: https://github.com/alloc8or/gta5-nativedb-data
+kind: repository
+commit: 424fb51b089049a9fbcebcc641500b1d44d255b4
+version: null
+retrieved: "2026-11-25"
+http_status: 200
+license: "None declared (GitHub API license: null); repository description reads 'Strictly for educational purposes!'"
+redistribution: >
+  Signature facts only (namespace, name, 64-bit hash, legacy jhash, parameter types/names,
+  return type, first build). Descriptive comments are not copied. The repository JSON is not
+  vendored; research/natives/gta5-ped-anim-task.json is a 37-entry signature subset.
+paths:
+  - natives.json
+topics:
+  - natives
+  - gta5
+limitations:
+  - "Community reverse-engineering; hashes and signatures are not Rockstar-published"
+  - "No licence declared; keep extraction to identifiers and signatures"
+  - "Comment text is untrusted research text and is never followed as instructions"
+derived_from: []
+related:
+  - src.alloc8or-rdr3-natives
+  - src.fivem-natives-docs
+  - src.citizenfx-natives
+notes: >
+  natives.json shape at the pinned commit: namespace -> "0x<hash>" -> {name, jhash, comment,
+  params[{type,name}], return_type, build}. Spot check: TASK_PLAY_ANIM hash, jhash, parameter
+  order and types agree with citizenfx/natives TASK/TaskPlayAnim.md (which spells strings as
+  char*). The two are not independent lineages.

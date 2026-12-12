@@ -1,0 +1,33 @@
+[package]
+name = "openrage-inspect"
+description = "OpenRage CLI — inspect/extract archives and probe assets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "openrage"
+path = "src/main.rs"
+
+[dependencies]
+openrage-core = { workspace = true }
+openrage-rpf = { workspace = true }
+openrage-rsc = { workspace = true }
+openrage-assets = { workspace = true }
+openrage-animation = { workspace = true }
+openrage-interop = { workspace = true }
+openrage-world = { workspace = true }
+openrage-physics = { workspace = true }
+openrage-script = { workspace = true }
+openrage-runtime = { workspace = true }
+openrage-streaming = { workspace = true }
+openrage-math = { workspace = true }
+openrage-vfs = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+glam = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

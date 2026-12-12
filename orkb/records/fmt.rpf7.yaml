@@ -1,0 +1,23 @@
+id: fmt.rpf7
+kind: format
+title: RPF7 archive
+summary: Rage package format with 16-byte header, 16-byte entries, names table, page-aligned file payloads.
+status: tested
+confidence: high
+subsystem: vfs
+format: rpf7
+compatibility: [gta5-legacy, rdr2-related]
+tags: [rpf, archive]
+sources: [src.codewalker, src.rage-formats-viruxe]
+depends_on: []
+implements: []
+related: []
+spec_path: research/specifications/rpf7.md
+impl_paths: [crates/openrage-rpf/src/rpf7.rs]
+notes: >
+  Encrypted retail archives intentionally unsupported without user key provider.
+  Synthetic NONE/OPEN archives via `build_flat_archive` (fixtures / --vfs-rpf).
+limitations:
+  - "v0.1 reads NONE/OPEN encryption only"
+  - "Writer is flat root-only; no nested directory trees"
+updated: "2026-12-06"

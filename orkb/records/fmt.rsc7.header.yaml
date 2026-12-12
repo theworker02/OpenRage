@@ -1,0 +1,23 @@
+id: fmt.rsc7.header
+kind: structure
+title: RSC7 resource header
+summary: >
+  16-byte little-endian header: magic RSC7 (0x52534337), version/type u32,
+  system page flags u32, graphics page flags u32. Payload follows as
+  system segment then graphics segment.
+status: implemented
+confidence: high
+subsystem: resources
+format: rsc7
+compatibility: [gta5-legacy, rdr2-related]
+tags: [rsc7, header]
+sources: [src.codewalker, src.neodymium-resourcedata, src.blancodagoat-formats]
+depends_on: []
+implements: []
+related: [fmt.rsc7.page-flags, fmt.rsc7.virtual-pointers]
+spec_path: research/specifications/rsc7.md
+impl_paths: [crates/openrage-rsc/src/header.rs]
+notes: ""
+limitations:
+  - "Gen9 / console variants may differ"
+updated: "2026-11-24"

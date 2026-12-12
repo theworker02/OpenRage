@@ -1,0 +1,25 @@
+id: norm.character
+kind: structure
+title: OpenRage normalized character assembly
+summary: >
+  Independent character aggregate: skeleton, drawable components, texture
+  variations, attachments. Assembled from supported YDD/YDR/YFT/YTD parses.
+status: draft
+confidence: medium
+subsystem: assets
+format: openrage-character
+compatibility: [openrage, gta5-legacy]
+tags: [character, assembly]
+sources: [src.sollumz-docs, src.fivem-game-references, src.codewalker]
+depends_on: [fmt.skeleton.gta5, fmt.ydd.legacy.gta5, fmt.ytd.legacy.gta5, fmt.yft.legacy.gta5]
+implements: []
+related: [fmt.ycd.legacy.gta5]
+spec_path: research/specifications/character-assembly.md
+impl_paths:
+  - crates/openrage-assets/src/character.rs
+notes: "Assembly pipeline scaffold; cloth/YMT/facial morph unknown."
+limitations:
+  - "YMT / component metadata not parsed"
+  - "No skinning pipeline yet"
+  - "No retail freemode parity claim"
+updated: "2026-11-25"

@@ -1,0 +1,24 @@
+id: unk.ycd-sequence-compression
+kind: unknown
+title: YCD animation sequence / channel compression
+summary: >
+  CodeWalker Clip.cs documents quantized channels, sequence blocks, and
+  root-motion refs. OpenRage has not independently verified decode against
+  authorized fixtures; fabricating keyframes is prohibited.
+status: research
+confidence: unverified
+subsystem: animation
+format: ycd
+compatibility: [gta5-legacy]
+tags: [ycd, compression, unknown]
+sources: [src.codewalker, src.ragekit-ycd]
+depends_on: [fmt.ycd.legacy.gta5]
+implements: []
+related: []
+spec_path: research/specifications/ycd.md
+impl_paths: []
+notes: "Blocker for RAGE-compatible clip playback. Prepare Observer experiments."
+limitations:
+  - "No OpenRage decoder"
+  - "Channel type enum incomplete in ORKB"
+updated: "2026-11-25"

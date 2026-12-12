@@ -1,0 +1,24 @@
+id: beh.animation-sampling
+kind: behavior
+title: Independent animation clip sampling
+summary: >
+  Playback clock, looping, and linear TRS / slerp quaternion sampling for
+  OpenRage-authored clip curves. Distinct from YCD sequence decode.
+status: tested
+confidence: medium
+subsystem: animation
+format: openrage
+compatibility: [openrage]
+tags: [animation, sampling]
+sources: [src.ozz-animation, src.gltf]
+depends_on: [beh.skeleton-evaluation]
+implements: []
+related: [fmt.ycd.legacy.gta5]
+spec_path: research/specifications/animation-runtime.md
+impl_paths:
+  - crates/openrage-animation/src/sampling.rs
+notes: "independent_design — mathematical correctness only until YCD tracks bind in."
+limitations:
+  - "Not RAGE clip-flag compatible"
+  - "No root-motion extraction from YCD yet"
+updated: "2026-11-25"

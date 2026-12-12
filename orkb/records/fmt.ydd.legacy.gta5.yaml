@@ -1,0 +1,24 @@
+id: fmt.ydd.legacy.gta5
+kind: format
+title: GTA V Legacy YDD drawable dictionary
+summary: >
+  pgDictionary of Drawable entries (same resource version family as YDR, 165).
+  Dictionary list shape mirrors YTD (pointer list @0x30, count @0x38). Used for
+  ped components and prop sets. Shared drawable pointers are cached per VA.
+status: implemented
+confidence: high
+subsystem: assets
+format: ydd
+compatibility: [gta5-legacy]
+tags: [ydd, dictionary, drawable]
+sources: [src.codewalker, src.blancodagoat-formats, src.sollumz-docs]
+depends_on: [fmt.ydr.legacy.gta5, fmt.drawable.gta5, fmt.rsc7.header]
+implements: []
+related: [fmt.ydr.legacy.gta5, fmt.ytd.legacy.gta5, fmt.yft.legacy.gta5]
+spec_path: research/specifications/ydd.md
+impl_paths:
+  - crates/openrage-assets/src/ydd.rs
+notes: "Synthetic multi-entry fixture shares one relocated drawable blob."
+limitations:
+  - "No skeleton / cloth dictionary extras"
+updated: "2026-11-25"

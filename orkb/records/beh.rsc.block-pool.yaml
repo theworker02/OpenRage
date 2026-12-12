@@ -1,0 +1,22 @@
+id: beh.rsc.block-pool
+kind: behavior
+title: Resource block pool / graph traversal
+summary: >
+  Readers cache blocks by virtual position to share identical pointed-to
+  objects and detect revisits; graphs may be cyclic and must be bounded.
+status: implemented
+confidence: medium
+subsystem: resources
+format: rsc7
+compatibility: [gta5-legacy]
+tags: [rsc7, graph]
+sources: [src.codewalker, src.neodymium-resourcedata]
+depends_on: [fmt.rsc7.virtual-pointers]
+implements: []
+related: []
+spec_path: research/specifications/rsc7.md
+impl_paths: [crates/openrage-rsc/src/reader.rs]
+notes: ""
+limitations:
+  - "OpenRage enforces allocation/visit limits rather than mirroring C# pools exactly"
+updated: "2026-11-24"

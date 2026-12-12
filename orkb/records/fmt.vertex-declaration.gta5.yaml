@@ -1,0 +1,27 @@
+id: fmt.vertex-declaration.gta5
+kind: format
+title: GTA V VertexDeclaration (16 bytes)
+summary: >
+  Fixed 16-byte block describing interleaved vertex semantics. channelFlags is a
+  presence mask over 16 semantics (Position..Binormal); types packs one 4-bit
+  component type per semantic; stride must equal the sum of present channel sizes.
+status: implemented
+confidence: high
+subsystem: assets
+format: ydr
+compatibility: [gta5-legacy]
+tags: [vertex, declaration, drawable, ydr]
+sources: [src.codewalker, src.blancodagoat-formats, src.rage-formats-viruxe]
+depends_on: [fmt.rsc7.virtual-pointers]
+implements: []
+related: [fmt.ydr.legacy.gta5, fmt.vertex-buffer.gta5, norm.mesh]
+spec_path: research/specifications/vertex-declaration.md
+impl_paths:
+  - crates/openrage-assets/src/vertex.rs
+notes: >
+  Common presets: PNCT flags=89 stride=36; PNCTX flags=16473 stride=52;
+  types often GTAV1=0x7755555555996996. Half2 UV paths exist on clothing meshes.
+limitations:
+  - "Gen9 buffers may omit the declaration"
+  - "Not all 16 semantics decoded into normalized Mesh yet"
+updated: "2026-11-25"

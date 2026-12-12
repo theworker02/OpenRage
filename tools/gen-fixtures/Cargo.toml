@@ -1,0 +1,14 @@
+[package]
+name = "gen-fixtures"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "gen-fixtures"
+path = "src/main.rs"
+
+[dependencies]
+openrage-assets = { workspace = true }
+openrage-rpf = { workspace = true }

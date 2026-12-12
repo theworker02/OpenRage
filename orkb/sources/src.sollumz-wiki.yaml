@@ -1,0 +1,19 @@
+id: src.sollumz-wiki
+title: Sollumz wiki repository
+url: https://github.com/Sollumz/wiki
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Check repo LICENSE"
+redistribution: "Citation"
+paths: []
+topics:
+  - docs
+limitations: []
+derived_from:
+  - src.sollumz
+related:
+  - src.sollumz-docs
+notes: ""

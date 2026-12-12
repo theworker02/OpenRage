@@ -1,0 +1,34 @@
+id: fmt.ymap.foundation
+kind: format
+title: YMAP world placements (foundation)
+summary: >
+  Normalized map-data entities with transforms and archetype name references,
+  plus optional YTYP dependency names. Resolved through ArchetypeIndex to a
+  drawable/texture dependency graph (Phase 3 metadata slice).
+status: implemented
+confidence: medium
+subsystem: world
+format: ymap
+compatibility: [gta5-legacy, openrage]
+tags: [ymap, world, metadata]
+sources: [src.codewalker, src.ragekit-docs]
+depends_on: [fmt.ytyp.foundation]
+implements: []
+related: [fmt.ytyp.foundation, arch.rage-implementation-order, beh.static-placements]
+spec_path: research/specifications/world.md
+impl_paths:
+  - crates/openrage-world/src/ymap.rs
+  - crates/openrage-world/src/resolve.rs
+  - crates/openrage-world/src/place.rs
+  - tests/fixtures/world/openrage_block.json
+notes: >
+  Semantic model from ragekit docs/maps.md Entity fields and CodeWalker CEntityDef
+  usage. Binary meta/PSO decode is not implemented; fixtures are authored JSON.
+  Static viewer placements via beh.static-placements (OpenRage placeholder meshes).
+  No city-scale streaming.
+limitations:
+  - "No RSC7/meta binary YMAP parser"
+  - "No lodLevel enum — parent_index walk only (OpenRage suppress policy)"
+  - "Retail YMAP comparison pending (encrypted archives / no extracted map fixtures)"
+  - "Viewer placements use independently authored fixture YDR/YDD, not retail RPF extracts"
+updated: "2026-12-06"

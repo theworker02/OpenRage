@@ -1,0 +1,22 @@
+id: src.two-play-openrage
+title: Two-Play/openrage
+url: https://github.com/Two-Play/openrage
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "NOASSERTION"
+redistribution: "Separate project — study formats; do not merge trees"
+paths: []
+topics:
+  - formats
+  - archives
+limitations:
+  - "Name collision with this OpenRage workspace; keep distinct"
+  - "May derive from same public format research as CodeWalker"
+derived_from: []
+related:
+  - src.two-play-openrage-docs
+  - src.codewalker
+notes: "Docs site https://two-play.github.io/openrage/ HTTP 200."

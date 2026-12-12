@@ -1,0 +1,22 @@
+{
+  "name": "pause_demo",
+  "orkb_ids": ["sys.script-vm", "beh.task-scheduler", "native.ped-anim-task-contracts"],
+  "locals": 0,
+  "code": [
+    { "op": "push", "value": { "t": "string", "v": "openrage@demo" } },
+    { "op": "native", "name": "REQUEST_ANIM_DICT" },
+    { "op": "push", "value": { "t": "string", "v": "openrage@demo" } },
+    { "op": "native", "name": "HAS_ANIM_DICT_LOADED" },
+    { "op": "jump_if_false", "to": 14 },
+    { "op": "push", "value": { "t": "ped", "v": 1 } },
+    { "op": "push", "value": { "t": "int", "v": 100 } },
+    { "op": "native", "name": "TASK_PAUSE" },
+    { "op": "wait", "ms": 50 },
+    { "op": "push", "value": { "t": "ped", "v": 1 } },
+    { "op": "push", "value": { "t": "hash", "v": 63541484 } },
+    { "op": "native", "name": "GET_SCRIPT_TASK_STATUS" },
+    { "op": "pop" },
+    { "op": "halt" },
+    { "op": "halt" }
+  ]
+}

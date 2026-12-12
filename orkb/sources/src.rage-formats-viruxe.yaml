@@ -1,0 +1,21 @@
+id: src.rage-formats-viruxe
+title: VIRUXE/rage-formats
+url: https://github.com/VIRUXE/rage-formats
+kind: repository
+commit: null
+version: null
+retrieved: "2026-11-24"
+http_status: 200
+license: "Unlicense"
+redistribution: "Public domain dedication — still keep outside OpenRage source tree; cite"
+paths: []
+topics:
+  - formats
+  - rpf
+  - rsc
+limitations:
+  - "May overlap community knowledge also present in CodeWalker lineage"
+derived_from: []
+related:
+  - src.codewalker
+notes: "Accessible 2026-11-24. Resolve tip commit on next index refresh."

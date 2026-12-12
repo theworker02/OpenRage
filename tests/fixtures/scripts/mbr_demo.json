@@ -1,0 +1,18 @@
+{
+  "name": "mbr_demo",
+  "orkb_ids": ["beh.locomotion", "sys.script-vm", "native.ped-anim-task-contracts"],
+  "locals": 0,
+  "code": [
+    { "op": "push", "value": { "t": "ped", "v": 1 } },
+    { "op": "push", "value": { "t": "float", "v": 2.0 } },
+    { "op": "native", "name": "SET_PED_DESIRED_MOVE_BLEND_RATIO" },
+    { "op": "wait", "ms": 600 },
+    { "op": "push", "value": { "t": "ped", "v": 1 } },
+    { "op": "native", "name": "IS_MOVE_BLEND_RATIO_RUNNING" },
+    { "op": "jump_if_false", "to": 10 },
+    { "op": "push", "value": { "t": "ped", "v": 1 } },
+    { "op": "native", "name": "GET_PED_DESIRED_MOVE_BLEND_RATIO" },
+    { "op": "halt" },
+    { "op": "halt" }
+  ]
+}
