@@ -53,6 +53,25 @@ The default developer-tool surface is dark, restrained, and information-first.
 Use color as a status cue, never as the only indication of state. Favor monospace
 for paths, IDs, hashes, and record names; use a readable sans-serif for body copy.
 
+## Official mark and wordmark
+
+The official OpenRage identity is the **Open Frame**: a deliberately incomplete
+blue frame around two horizon signals. The missing corners communicate that the
+project makes unknowns visible instead of filling gaps with invented certainty.
+The amber bar is evidence under investigation; the blue bar is tested, original
+implementation work. It is an original geometric system, not a reference to any
+commercial game, studio, engine, or hardware mark.
+
+- Primary mark: [`openrage-mark.svg`](brand/openrage-mark.svg)
+- Horizontal wordmark: [`openrage-wordmark.svg`](brand/openrage-wordmark.svg)
+- PNG is not canonical. Generate raster exports from the SVG only when a platform
+  cannot display SVG.
+
+Keep clear space equal to one amber-bar height around the mark. Do not add glow,
+gradients, bevels, outlines, shadows, characters, vehicles, or franchise imagery.
+On a dark canvas, retain the dark square field. On a light canvas, use the supplied
+wordmark or place the mark on its dark field; do not recolor the amber signal.
+
 ## UI direction
 
 - A primary workspace with compact navigation and low visual chrome.

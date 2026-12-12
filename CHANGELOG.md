@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes are documented here. OpenRage follows semantic versioning while
+it remains pre-1.0: minor versions may add capabilities and refine interfaces;
+breaking changes are called out explicitly.
+
+## 0.3.0 — 2026-12-12
+
+### Added
+
+- Official original Open Frame branding assets and usage guidance.
+- Read-only `openrage-api` HTTP service for ORKB search, records, sources, health,
+  and OpenAPI discovery.
+- Container build for `ghcr.io/theworker02/openrage-api` and a tag-triggered GitHub
+  Actions publishing workflow.
+- Detailed README setup, workflow, MCP, API, deployment, and release guidance.
+- Engine-bound cinematic runtime control and inspector simulation workflow.
+
+### Security and boundaries
+
+- The API binds to loopback by default and only exposes bounded read-only ORKB
+  queries.
+- No API endpoint exposes arbitrary files, engine control, assets, process access,
+  or scripting execution.
+
+### Compatibility
+
+This release remains an independent clean-room research project. It does not claim
+commercial-engine parity, broad retail-asset compatibility, or game integration.
+
+## 0.2.0 — 2026-12-11
+
+Initial evidence-gated workspace release with original runtime, research, tooling,
+and synthetic-fixture foundations.

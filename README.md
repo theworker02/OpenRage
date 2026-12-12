@@ -12,6 +12,9 @@ implemented claim is backed by a documented scope, synthetic tests, and an expli
 account of what remains unknown.
 
 <p align="center">
+  <img src="docs/brand/openrage-mark.svg" width="108" alt="OpenRage Open Frame mark" />
+</p>
+<p align="center">
   <strong>OPENRAGE</strong><br />
   <sub>Independent Engine Research · Original Rust Systems · Evidence-Gated Compatibility</sub>
 </p>
@@ -32,6 +35,8 @@ account of what remains unknown.
 - [Architecture](#architecture)
 - [Workspace map](#workspace-map)
 - [Quick start](#quick-start)
+- [Installation and everyday use](#installation-and-everyday-use)
+- [Public knowledge API](#public-knowledge-api)
 - [Common workflows](#common-workflows)
 - [OpenScript: internal authored scripting](#openscript-internal-authored-scripting)
 - [Animation, locomotion, and vehicles](#animation-locomotion-and-vehicles)
@@ -42,6 +47,7 @@ account of what remains unknown.
 - [Documentation guide](#documentation-guide)
 - [Contributing](#contributing)
 - [Security and responsible use](#security-and-responsible-use)
+- [Releases](#releases)
 - [Roadmap](#roadmap)
 - [License](#license)
 
@@ -238,6 +244,96 @@ cargo run -p openrage-mcp -- --orkb orkb
 
 It exposes research and specification data only. It does not grant arbitrary file,
 process, or game access.
+
+## Installation and everyday use
+
+### Choose an entry point
+
+OpenRage has three practical entry points. Choose the one that matches your job;
+they operate over the same versioned source tree and ORKB records.
+
+| If you need to… | Start with | Why |
+| --- | --- | --- |
+| inspect a fixture, resource header, world manifest, or authored script | `openrage-inspect` | stable CLI output for local investigation |
+| query research evidence from an AI client or editor | `openrage-mcp` | local stdio MCP server with narrowly scoped tools |
+| query records from a browser, service, or automation | `openrage-api` | read-only HTTP/JSON surface |
+| experiment with runtime policy | `openrage-runtime` and `openrage-inspect` | original engine systems with synthetic tests |
+
+### Build the tools
+
+```bash
+# Build the normal developer surface.
+cargo build -p openrage-inspect -p openrage-research -p openrage-mcp -p openrage-api
+
+# See a tool’s available commands and options.
+cargo run -p openrage-inspect -- --help
+cargo run -p openrage-research -- --help
+cargo run -p openrage-api -- --help
+```
+
+Rust 1.85 or later is required because the workspace uses the 2024 edition. The
+first build downloads Rust dependencies. No game installation, account, executable,
+or external game data is needed or requested.
+
+### A normal research session
+
+```bash
+# 1. Validate the evidence store before relying on it.
+cargo run -p openrage-research -- validate
+cargo run -p openrage-research -- evidence-check
+
+# 2. Search a topic and inspect the record behind a result.
+cargo run -p openrage-research -- search cinematic
+cargo run -p openrage-research -- show sys.cinematic-director
+
+# 3. Exercise a documented original system with synthetic inputs.
+cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
+```
+
+When changing code, read the linked ORKB record and specification first. If the
+record says a behavior or binary detail is unknown, leave it unsupported until
+public evidence and an original, bounded implementation exist.
+
+### Configure a local editor or AI client
+
+`openrage-mcp` uses newline-delimited JSON-RPC on standard input/output. A typical
+client command is:
+
+```text
+openrage-mcp --orkb /absolute/path/to/OpenRage/orkb
+```
+
+The MCP server is read-only. It accepts structured knowledge queries and does not
+provide shell execution, filesystem browsing, HTTP fetches, asset extraction, or
+live-game attachment. See the tool's `--help` output and the ORKB records for the
+available query vocabulary.
+
+## Public knowledge API
+
+OpenRage includes a public, read-only HTTP API for ORKB consumers. It exposes the
+project’s own research catalog—not a remote-control API for a game engine.
+
+```bash
+# Local by default: listens on http://127.0.0.1:8080
+cargo run -p openrage-api -- --orkb orkb
+
+# In a second terminal:
+curl http://127.0.0.1:8080/healthz
+curl "http://127.0.0.1:8080/v1/search?q=audio&limit=5"
+curl http://127.0.0.1:8080/v1/records/sys.cinematic-director
+```
+
+The supported endpoints are `/healthz`, `/v1/search`, `/v1/records/{id}`,
+`/v1/sources/{id}`, and `/openapi.json`. Requests are bounded: query text is
+limited to 200 characters, result limits are capped at 50, and record IDs accept a
+small ASCII character set. Every response is JSON and errors use a stable
+`error.code` / `error.message` envelope.
+
+For self-hosting, build or pull the `openrage-api` container from GitHub Container
+Registry after a release. A GitHub Package is a distributable container image, not
+a hosted public endpoint; deploy it behind your own TLS, rate-limit, monitoring,
+and update policy. Full endpoint, container, and deployment guidance is in
+[`docs/HTTP_API.md`](docs/HTTP_API.md).
 
 ## Common workflows
 
@@ -503,6 +599,10 @@ formatting sweep.
 | Script source language | [`research/specifications/openscript.md`](research/specifications/openscript.md) |
 | Audio-control scope | [`research/specifications/audio-control.md`](research/specifications/audio-control.md) |
 | Brand and writing direction | [`docs/BRAND.md`](docs/BRAND.md) |
+| HTTP knowledge-query API | [`docs/HTTP_API.md`](docs/HTTP_API.md) |
+| Maintainer release process | [`docs/RELEASING.md`](docs/RELEASING.md) |
+| Release history | [`CHANGELOG.md`](CHANGELOG.md) |
+| Vulnerability reporting | [`SECURITY.md`](SECURITY.md) |
 
 ## Contributing
 
@@ -533,6 +633,19 @@ local tooling. Security-sensitive boundaries are designed conservatively:
 Please report a suspected vulnerability privately to the repository owner rather
 than opening a public exploit issue. See the future `SECURITY.md` process once it is
 established; until then, use GitHub’s private vulnerability reporting if enabled.
+
+## Releases
+
+OpenRage releases are tagged source/tooling snapshots with explicit scope—not claims
+of compatibility parity. Release notes identify original systems, public API and CLI
+changes, the verification commands run, and known limitations. See
+[`CHANGELOG.md`](CHANGELOG.md) for release history and
+[`docs/RELEASING.md`](docs/RELEASING.md) for the maintainer checklist.
+
+The read-only knowledge API container is published on a release tag to GitHub
+Container Registry as `ghcr.io/theworker02/openrage-api:<tag>`. Package visibility
+is configured in GitHub; a container image is downloadable distribution, not a
+hosted service or a promise of public uptime.
 
 ## Roadmap
 

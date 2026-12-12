@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">OpenRage mark</title>
+  <desc id="desc">An open blue frame around a warm amber horizon signal.</desc>
+  <path fill="#11151c" d="M28 28h200v200H28z" rx="44"/>
+  <path fill="#68a7ff" d="M72 60h112v24H96v76H72zM160 172V96h24v100H72v-24z"/>
+  <path fill="#e6af58" d="M105 137h46v23h-46z"/>
+  <path fill="#68a7ff" d="M105 105h46v16h-46z" opacity=".78"/>
+</svg>

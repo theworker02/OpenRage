@@ -23,12 +23,13 @@ members = [
     "tools/openrage-viewer",
     "tools/openrage-research",
     "tools/openrage-mcp",
+    "tools/openrage-api",
     "tools/gen-fixtures",
 ]
 default-members = ["tools/openrage-inspect", "tools/openrage-research"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/theworker02/OpenRage"
@@ -75,4 +76,5 @@ image = { version = "0.25.5", default-features = false, features = ["png"] }
 wgpu = "24.0.1"
 winit = "0.30.8"
 pollster = "0.4.0"
-tokio = { version = "1.43.0", features = ["rt", "rt-multi-thread", "fs", "macros", "sync"] }
+tokio = { version = "1.43.0", features = ["rt", "rt-multi-thread", "fs", "macros", "sync", "net"] }
+axum = "0.8.1"

@@ -12,7 +12,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Workspace tests
-        run: cargo test --workspace
+        # The renderer uses a shared GPU backend; serial test execution avoids
+        # driver/device teardown races on Windows runners.
+        run: cargo test --workspace -- --test-threads=1
 
   evidence:
     runs-on: windows-latest
