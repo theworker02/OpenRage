@@ -1,3 +1,7 @@
+use crate::cinematic::{
+    CinematicCollisionProbe, CinematicContext, CinematicDirector, CinematicFrame, CinematicTarget,
+};
+use crate::host::InputSnapshot;
 use crate::live_edit::{
     LiveEditChangeSet, LiveEditHistory, LiveEditPreset, LiveEditRegistry, TuneError, TuneProperty,
     TuneRule, TuneValue,
@@ -66,6 +70,7 @@ pub struct Engine {
     pub scripts: ScriptSystem,
     pub ai: AiSystem,
     pub weather: WeatherSystem,
+    pub cinematic: CinematicDirector,
     pub audio: AudioSystem,
     pub live_edit: LiveEditRegistry,
     pub live_edit_history: LiveEditHistory,
@@ -90,6 +95,7 @@ impl Engine {
             scripts: ScriptSystem::default(),
             ai: AiSystem::default(),
             weather: WeatherSystem::default(),
+            cinematic: CinematicDirector::default(),
             audio,
             live_edit,
             live_edit_history: LiveEditHistory::default(),
@@ -112,6 +118,12 @@ impl Engine {
             ("weather.time-scale", TuneValue::Float(value)) => self.weather.time_scale = value,
             ("weather.transition-rate", TuneValue::Float(value)) => {
                 self.weather.transition_rate = value
+            }
+            ("cinematic.idle-seconds", TuneValue::Float(value)) => {
+                self.cinematic.config.idle_seconds = value
+            }
+            ("cinematic.input-deadzone", TuneValue::Float(value)) => {
+                self.cinematic.config.input_deadzone = value
             }
             ("physics.character-invulnerable", TuneValue::Bool(value)) => {
                 self.physics.set_character_invulnerable(value)
@@ -237,6 +249,21 @@ impl Engine {
         self.render.tick(dt);
     }
 
+    /// Advances the original OpenRage cinematic policy through the same engine
+    /// boundary used by standalone and embedded hosts. The caller retains
+    /// ownership of input sampling, collision queries, rendering, HUD drawing,
+    /// and any decision to consume the returned auto-cruise intent.
+    pub fn tick_cinematic<P: CinematicCollisionProbe>(
+        &mut self,
+        dt: f32,
+        input: InputSnapshot,
+        context: CinematicContext,
+        target: CinematicTarget,
+        probe: &P,
+    ) -> CinematicFrame {
+        self.cinematic.tick(dt, input, context, target, probe)
+    }
+
     /// Maps a simulated ped's MBR band into the single presentation locomotion
     /// state owned by the animation host. Multi-ped clip binding remains future work.
     pub fn sync_locomotion_animation(&mut self, ped: PedId, dt: f32) {
@@ -261,6 +288,25 @@ fn register_default_tuning(registry: &mut LiveEditRegistry) {
                 min: 0.0,
                 max: 24.0,
             },
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "cinematic.idle-seconds".into(),
+            group: "cinematic".into(),
+            label: "Idle cinematic threshold".into(),
+            value: TuneValue::Float(30.0),
+            rule: TuneRule::Float {
+                min: 1.0,
+                max: 600.0,
+            },
+            live_safe: true,
+        },
+        TuneProperty {
+            id: "cinematic.input-deadzone".into(),
+            group: "cinematic".into(),
+            label: "Input deadzone".into(),
+            value: TuneValue::Float(0.15),
+            rule: TuneRule::Float { min: 0.0, max: 1.0 },
             live_safe: true,
         },
         TuneProperty {
@@ -375,5 +421,60 @@ mod tests {
         assert_eq!(engine.weather.time_scale, 1.0 / 60.0);
         engine.redo_live_edit().unwrap();
         assert_eq!(engine.weather.time_scale, 3.0);
+    }
+
+    #[test]
+    fn live_edit_updates_cinematic_policy() {
+        let mut engine = Engine::new(EngineConfig::default());
+        engine
+            .apply_live_edit("cinematic.idle-seconds", TuneValue::Float(12.0))
+            .unwrap();
+        assert_eq!(engine.cinematic.config.idle_seconds, 12.0);
+    }
+
+    #[test]
+    fn engine_exposes_cinematic_tick_without_host_coupling() {
+        struct Clear;
+        impl CinematicCollisionProbe for Clear {
+            fn sweep_camera(
+                &self,
+                _: openrage_core::Vec3,
+                to: openrage_core::Vec3,
+                _: f32,
+            ) -> openrage_core::Vec3 {
+                to
+            }
+            fn has_line_of_sight(&self, _: openrage_core::Vec3, _: openrage_core::Vec3) -> bool {
+                true
+            }
+        }
+
+        let mut engine = Engine::new(EngineConfig::default());
+        engine
+            .apply_live_edit("cinematic.idle-seconds", TuneValue::Float(1.0))
+            .unwrap();
+        let target = CinematicTarget {
+            anchor: openrage_core::Vec3::ZERO,
+            velocity: openrage_core::Vec3::ZERO,
+            forward: openrage_core::Vec3::new(0.0, 1.0, 0.0),
+        };
+        let mut frame = engine.tick_cinematic(
+            0.25,
+            InputSnapshot::default(),
+            CinematicContext::default(),
+            target,
+            &Clear,
+        );
+        for _ in 0..3 {
+            frame = engine.tick_cinematic(
+                0.25,
+                InputSnapshot::default(),
+                CinematicContext::default(),
+                target,
+                &Clear,
+            );
+        }
+        assert_eq!(frame.state, crate::cinematic::CinematicState::IdleCinematic);
+        assert!(frame.shot.is_some());
     }
 }

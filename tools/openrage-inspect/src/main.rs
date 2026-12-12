@@ -9,7 +9,10 @@ use openrage_interop::{GltfExportOptions, GltfExportRequest, write_glb};
 use openrage_math::Vec3;
 use openrage_rpf::RpfArchive;
 use openrage_rsc::ResourceFile;
-use openrage_runtime::{Engine, EngineConfig, LiveEditRegistry, TuneValue};
+use openrage_runtime::{
+    CinematicCollisionProbe, CinematicContext, CinematicTarget, Engine, EngineConfig,
+    InputSnapshot, LiveEditRegistry, TuneValue,
+};
 use openrage_streaming::{StreamingBudget, StreamingSystem};
 use openrage_vfs::VirtualFs;
 use openrage_world::{
@@ -207,6 +210,19 @@ enum Commands {
         #[arg(long, default_value = "cli-preset")]
         preset_name: String,
     },
+    /// Simulate the original OpenRage idle/manual cinematic policy with a clear collision probe.
+    SimCinematic {
+        #[arg(long, default_value_t = 30.0)]
+        idle_seconds: f32,
+        #[arg(long, default_value_t = 31.0)]
+        seconds: f32,
+        #[arg(long, default_value_t = 10.0)]
+        hz: f32,
+        #[arg(long)]
+        manual: bool,
+        #[arg(long)]
+        on_path: bool,
+    },
     /// Step OpenRage clock + weather (`sys.weather-time`).
     SimWeather {
         #[arg(long, default_value_t = 12)]
@@ -318,6 +334,13 @@ fn main() -> Result<()> {
             save,
             preset_name,
         } => cmd_live_edit(set, load, save, preset_name),
+        Commands::SimCinematic {
+            idle_seconds,
+            seconds,
+            hz,
+            manual,
+            on_path,
+        } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path),
         Commands::SimWeather {
             hour,
             minute,
@@ -328,6 +351,78 @@ fn main() -> Result<()> {
             time_scale,
         } => cmd_sim_weather(hour, minute, weather, now, seconds, hz, time_scale),
     }
+}
+
+struct ClearCinematicProbe;
+impl CinematicCollisionProbe for ClearCinematicProbe {
+    fn sweep_camera(&self, _from: Vec3, to: Vec3, _radius: f32) -> Vec3 {
+        to
+    }
+    fn has_line_of_sight(&self, _from: Vec3, _to: Vec3) -> bool {
+        true
+    }
+}
+
+fn cmd_sim_cinematic(
+    idle_seconds: f32,
+    seconds: f32,
+    hz: f32,
+    manual: bool,
+    on_path: bool,
+) -> Result<()> {
+    let mut engine = Engine::new(EngineConfig::default());
+    engine
+        .apply_live_edit(
+            "cinematic.idle-seconds",
+            TuneValue::Float(idle_seconds.clamp(1.0, 600.0)),
+        )
+        .map_err(|error| anyhow::anyhow!(error))?;
+    let context = CinematicContext {
+        on_path,
+        ..Default::default()
+    };
+    if manual {
+        engine.cinematic.request_manual(context);
+    }
+    let hz = hz.max(1.0);
+    let dt = 1.0 / hz;
+    let steps = ((seconds.max(0.0) * hz).ceil() as usize).max(1);
+    let target = CinematicTarget {
+        anchor: Vec3::ZERO,
+        velocity: Vec3::ZERO,
+        forward: Vec3::new(0.0, 1.0, 0.0),
+    };
+    let mut frame = engine.tick_cinematic(
+        0.0,
+        InputSnapshot::default(),
+        context,
+        target,
+        &ClearCinematicProbe,
+    );
+    for _ in 0..steps {
+        frame = engine.tick_cinematic(
+            dt,
+            InputSnapshot::default(),
+            context,
+            target,
+            &ClearCinematicProbe,
+        );
+    }
+    println!(
+        "state={:?} blend={:.2} hud_opacity={:.2} letterbox={:.2}",
+        frame.state, frame.blend, frame.hud_opacity, frame.letterbox
+    );
+    if let Some(shot) = frame.shot {
+        println!(
+            "shot={:?} eye=({:.1},{:.1},{:.1})",
+            shot.kind, shot.eye.x, shot.eye.y, shot.eye.z
+        );
+    }
+    println!(
+        "auto_cruise={} ORKB: sys.cinematic-director",
+        frame.auto_cruise.is_some()
+    );
+    Ok(())
 }
 
 fn cmd_live_edit(

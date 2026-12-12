@@ -21,7 +21,9 @@ impl_paths:
 notes: >
   independent_design. Public context only informs the general separation of camera,
   input, task, and presentation domains. All state transitions, shot templates,
-  timings, and handoff rules are OpenRage-authored.
+  timings, and handoff rules are OpenRage-authored. Engine::tick_cinematic is the
+  explicit runtime boundary; hosts consume declarative output rather than granting
+  the core implicit camera, HUD, or steering ownership.
 limitations:
   - "No renderer camera application, HUD drawing, post-processing, raycast implementation, or terrain collision"
   - "No navmesh, road graph, vehicle/horse controller, POI search, camera asset, or AI task mutation"

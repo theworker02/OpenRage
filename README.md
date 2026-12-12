@@ -161,6 +161,12 @@ operate through a typed host surface; they do not own renderer, audio, archive, 
 simulation state directly. This makes scheduling and permission boundaries clear
 for future editor, server, and test harness frontends.
 
+The cinematic director follows the same boundary. A frontend supplies input,
+context, target state, and a collision-query implementation to
+`Engine::tick_cinematic()`; it receives declarative camera, HUD, letterbox, and
+optional auto-cruise output. No host scene or player controller is mutated by the
+runtime without the frontend choosing to consume that output.
+
 ## Workspace map
 
 ```text
@@ -294,6 +300,20 @@ cargo run -p openrage-inspect -- import-yft tests/fixtures/legacy_frag.yft --arc
 flag text opaque. `import-yft` reuses the legacy YFT reader only to create original
 OpenRage `bone_tag_<number>` attachment anchors. Neither command is a general
 metadata importer or a claim of commercial-game compatibility.
+
+### Exercise cinematic policy without a renderer
+
+```bash
+# Enter idle cinematic mode after one simulated second.
+cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
+
+# Request manual cinematic mode and observe the host-owned auto-cruise intent.
+cargo run -p openrage-inspect -- sim-cinematic --manual --on-path --seconds 0.1
+```
+
+The inspector uses an explicit clear collision probe and prints the resulting
+state, presentation blend, selected shot, and auto-cruise presence. It is a
+deterministic policy smoke test—not an in-game camera, road follower, or renderer.
 
 ## OpenScript: internal authored scripting
 

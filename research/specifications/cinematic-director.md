@@ -18,3 +18,11 @@ an `AutoCruiseIntent`; steering/action input cancels cinematic state immediately
 
 No road graph, navmesh, HUD, camera collision implementation, POI database, or
 automated gameplay control is hidden inside this module.
+
+## Runtime boundary
+
+Hosts call `Engine::tick_cinematic(dt, input, context, target, probe)` to advance
+the director. The returned `CinematicFrame` is declarative: a standalone renderer
+or an engine adapter decides how to place a camera, fade HUD elements, draw
+letterboxing, and handle an auto-cruise intent. This keeps the core authoritative
+over policy without granting it hidden control of a host scene or input loop.
