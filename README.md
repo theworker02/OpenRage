@@ -301,6 +301,13 @@ cargo run -p openrage-research -- show sys.cinematic-director
 cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 ```
 
+Run a [responder simulation](research/specifications/incidents.md) using only synthetic data. The first responder travels 28 units and stops two units short of its destination. The second encounters a solid box near x = 0.5. The CLI prints the live entity's final position and remaining distance.
+
+```sh
+cargo run -p openrage-inspect -- sim-incident
+cargo run -p openrage-inspect -- sim-incident --start 0,2,0.5 --target 4,2,0.5 --radius 0 --bounds tests/fixtures/world/openrage_block_bounds.json
+```
+
 Inspect a [wanted report](research/specifications/wanted-dispatch.md) with no game assets. The first run shows a roadblock request waiting. The second shows it ready for a host to consume. This simulator does not spawn responders.
 
 ```sh

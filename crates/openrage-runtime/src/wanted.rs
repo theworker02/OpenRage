@@ -2,7 +2,7 @@
 // Five stars here get you a helicopter and a very short hotel stay.
 
 /// Unambiguous police service IDs from the community dispatch reference.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(u8)]
 pub enum PoliceService {
     Patrol = 1,
@@ -154,11 +154,21 @@ impl WantedSystem {
 
     /// Disabled requests stay eligible until delivered, cleared or replaced.
     pub fn take_dispatch(&mut self) -> Option<DispatchRequest> {
+        // One report, one dispatch. Polling twice is how you accidentally fund a parade.
+        let request = self.ready_dispatch()?;
+        self.response = None;
+        Some(request)
+    }
+
+    pub fn service_enabled(&self, service: PoliceService) -> bool {
+        self.disabled & (1 << service as u8) == 0
+    }
+
+    pub(crate) fn ready_dispatch(&self) -> Option<DispatchRequest> {
         let (service, remaining) = self.response?;
-        if remaining > 1e-6 || !self.player_enabled || self.disabled & (1 << service as u8) != 0 {
+        if remaining > 1e-6 || !self.player_enabled || !self.service_enabled(service) {
             return None;
         }
-        self.response = None;
         Some(DispatchRequest {
             service,
             level: self.active,

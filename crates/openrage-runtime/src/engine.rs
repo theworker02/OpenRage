@@ -72,6 +72,7 @@ pub struct Engine {
     pub ai: AiSystem,
     pub weather: WeatherSystem,
     pub wanted: crate::WantedSystem,
+    pub(crate) incidents: crate::incident::Incidents,
     pub cinematic: CinematicDirector,
     pub audio: AudioSystem,
     pub live_edit: LiveEditRegistry,
@@ -98,6 +99,7 @@ impl Engine {
             ai: AiSystem::default(),
             weather: WeatherSystem::default(),
             wanted: crate::WantedSystem::default(),
+            incidents: Default::default(),
             cinematic: CinematicDirector::default(),
             audio,
             live_edit,
@@ -248,6 +250,7 @@ impl Engine {
         self.animation.tick(dt);
         self.weather.tick(dt);
         self.wanted.tick(dt);
+        self.tick_incidents(dt);
         self.ai.tick(dt);
         self.audio.tick(dt);
         self.render.tick(dt);

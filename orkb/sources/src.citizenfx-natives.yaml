@@ -9,6 +9,12 @@ http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - MISC/CreateIncident.md
+  - MISC/CreateIncidentWithEntity.md
+  - MISC/SetIncidentRequestedUnits.md
+  - MISC/DeleteIncident.md
+  - MISC/IsIncidentValid.md
+  - TASK/TaskVehicleChase.md
   - PLAYER/SetPlayerWantedLevel.md
   - PLAYER/SetPlayerWantedLevelNow.md
   - PLAYER/ClearPlayerWantedLevel.md

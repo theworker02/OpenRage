@@ -6,7 +6,10 @@ breaking changes are called out explicitly.
 
 ## Unreleased
 
-- Added a local wanted-level queue and police dispatch controls to gameplay and `sim-wanted`. Hosts can consume one request per applied report. Spawning and pursuit AI remain outside this model.
+- Added dispatch handoff, incident tracking, host-selected responder spawns, per-service unit limits, and target following with static obstacle stops. Replay a fixed target with `sim-incident`.
+- Added `EntityStore::despawn` to detach surviving children without removing their live instances.
+
+- Added a local wanted-level queue and police dispatch controls to gameplay and `sim-wanted`. Hosts can consume one request per applied report. Use the separate incident system to spawn responders.
 
 - Simulate signed clock offsets, a paused clock and timed forecast changes with `sim-weather`. Zero duration reports the initial state. Partial frames stop at the requested duration.
 - **Rust API change** `WeatherSystem.time_of_day` and `.transition` now use `f64` to reduce accumulated rounding errors. Convert explicitly typed `f32` assignments with `.into()`. Tick inputs and rates remain `f32`. Invalid and nonpositive frame durations no longer count as ticks.

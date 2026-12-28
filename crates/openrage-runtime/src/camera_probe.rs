@@ -71,8 +71,9 @@ fn entry(b: Aabb, from: Vec3, to: Vec3, radius: f64) -> Option<f64> {
     Some(near)
 }
 
-impl CinematicCollisionProbe for StaticCameraProbe {
-    fn sweep_camera(&self, from: Vec3, to: Vec3, radius: f32) -> Vec3 {
+impl StaticCameraProbe {
+    // A wall has no interest in whether the paperwork says "camera" or "patrol car".
+    pub(crate) fn sweep_segment(&self, from: Vec3, to: Vec3, radius: f32) -> Vec3 {
         let Some(hit) = self.first_hit(from, to, radius) else {
             return to;
         };
@@ -82,6 +83,12 @@ impl CinematicCollisionProbe for StaticCameraProbe {
         let t = (hit - 0.00001).max(0.0);
         let lerp = |a: f32, b: f32| (f64::from(a) * (1.0 - t) + f64::from(b) * t) as f32;
         Vec3::new(lerp(from.x, to.x), lerp(from.y, to.y), lerp(from.z, to.z))
+    }
+}
+
+impl CinematicCollisionProbe for StaticCameraProbe {
+    fn sweep_camera(&self, from: Vec3, to: Vec3, radius: f32) -> Vec3 {
+        self.sweep_segment(from, to, radius)
     }
 
     fn has_line_of_sight(&self, from: Vec3, to: Vec3) -> bool {

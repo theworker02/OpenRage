@@ -1,0 +1,21 @@
+id: unk.incident-semantics
+kind: unknown
+title: Incident creation parameters and responder behavior
+summary: >
+  Public incident creation references mention extra arguments of unknown type.
+  Radius meaning, unit limits, release order and routing policy remain unresolved.
+status: research
+confidence: unverified
+subsystem: world
+compatibility: [gta5]
+tags: [dispatch, unknown]
+sources: [src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [sys.incidents]
+spec_path: research/specifications/incidents.md
+impl_paths: []
+notes: Do not infer a binary signature or engine policy from the local defaults.
+limitations:
+  - Community references share a lineage and do not establish runtime equivalence.
+updated: "2026-12-27"

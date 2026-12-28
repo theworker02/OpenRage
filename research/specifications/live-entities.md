@@ -19,6 +19,13 @@ It stores parent ID, anchor name, and local offset. It intentionally does not de
 names from a skeleton or propagate transforms: skeleton binding, seat metadata, IK,
 and fragment/bone parsing are separate evidence-gated work.
 
+## Removal
+
+`EntityStore::despawn` returns the removed entity once. Surviving direct children
+lose their attachment and keep their existing world transforms. IDs are never
+recycled within the store. Host-owned physics bodies and external bindings must
+be released separately by their owners.
+
 ## Boundary
 
 This is an original runtime model inspired only by the broadly public distinction

@@ -15,6 +15,8 @@ pub use camera_probe::StaticCameraProbe;
 pub mod cinematic;
 pub mod engine;
 pub mod host;
+mod incident;
+pub use incident::{Incident, IncidentError, IncidentId, IncidentTarget};
 pub mod live_edit;
 pub mod wanted;
 pub mod weather;

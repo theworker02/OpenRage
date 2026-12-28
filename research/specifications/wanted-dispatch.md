@@ -24,7 +24,9 @@ active work. Lowering the cap clamps both levels. Zero clears and suppresses rep
 Each application supersedes any unconsumed response. The caller chooses one service.
 The normal and delayed timers use 5 and 15 seconds for reproducibility. A disabled
 service or player gate holds a due request until both gates reopen. A host polls
-`engine.wanted.take_dispatch()` to receive it once.
+`engine.wanted.take_dispatch()` to receive it once. Alternatively, call
+`engine.accept_dispatch(target, radius, units)` to create a [live incident](incidents.md).
+An invalid target or unit count leaves the request available for retry.
 
 | ID | Service |
 |---:|---|

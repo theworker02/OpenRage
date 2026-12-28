@@ -1,0 +1,30 @@
+id: sys.incidents
+kind: subsystem
+title: Incident lifecycle and live responder movement
+summary: >
+  Convert a due dispatch or open a local incident. Hosts choose responder
+  archetypes, spawn positions and speeds. Units follow fixed or moving targets
+  until reaching the requested perimeter or a static obstacle.
+status: tested
+confidence: low
+subsystem: world
+format: openrage
+compatibility: [openrage]
+tags: [dispatch, police, entities, collision]
+sources: [src.citizenfx-natives]
+depends_on: [sys.wanted-dispatch, sys.live-entities, fmt.ybn.foundation]
+implements: []
+related: [unk.incident-semantics]
+spec_path: research/specifications/incidents.md
+impl_paths:
+  - crates/openrage-runtime/src/incident.rs
+  - crates/openrage-runtime/src/engine.rs
+  - crates/openrage-runtime/src/camera_probe.rs
+  - crates/openrage-runtime/tests/incidents.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/openrage-inspect/tests/incident.rs
+notes: Independent model using documented concepts. No retail native invocations.
+limitations:
+  - Police subset only. Point movement against normalized static bounds.
+  - No route planning, steering, dynamic collision or automatic spawn placement.
+updated: "2026-12-27"

@@ -136,6 +136,18 @@ impl EntityStore {
         Ok(id)
     }
 
+    /// Remove one instance without reusing its ID. Children retain their world transforms.
+    pub fn despawn(&mut self, id: EntityId) -> Option<LiveEntity> {
+        let removed = self.entities.remove(&id)?;
+        // The tow truck gets the car. It does not get custody of the passengers.
+        for child in self.entities.values_mut() {
+            if child.attachment.as_ref().is_some_and(|a| a.parent == id) {
+                child.attachment = None;
+            }
+        }
+        Some(removed)
+    }
+
     pub fn entity(&self, id: EntityId) -> Option<&LiveEntity> {
         self.entities.get(&id)
     }

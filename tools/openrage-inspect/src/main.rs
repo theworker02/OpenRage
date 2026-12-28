@@ -236,6 +236,8 @@ enum Commands {
     },
     /// Step OpenRage clock + weather (`sys.weather-time`).
     SimWeather(WeatherArgs),
+    /// Move an authored responder towards a fixed incident with optional static obstacles.
+    SimIncident(IncidentArgs),
     /// Inspect one local wanted report and its dispatch eligibility.
     SimWanted {
         #[arg(long, default_value_t = 1)]
@@ -254,6 +256,27 @@ enum Commands {
         #[arg(long, default_value_t = 5.0)]
         seconds: f32,
     },
+}
+
+#[derive(Debug, clap::Args)]
+struct IncidentArgs {
+    /// OpenRage JSON collision fixture. Volumes ending in _proxy are ignored.
+    #[arg(long)]
+    bounds: Option<PathBuf>,
+    #[arg(long, default_value = "0,0,0", allow_hyphen_values = true)]
+    start: String,
+    #[arg(long, default_value = "30,0,0", allow_hyphen_values = true)]
+    target: String,
+    /// Police service ID from sim-wanted.
+    #[arg(long, default_value_t = 1)]
+    service: u8,
+    /// World units per second.
+    #[arg(long, default_value_t = 10.0)]
+    speed: f32,
+    #[arg(long, default_value_t = 2.0)]
+    radius: f32,
+    #[arg(long, default_value_t = 3.0)]
+    seconds: f32,
 }
 
 #[derive(Debug, clap::Args)]
@@ -386,6 +409,7 @@ fn main() -> Result<()> {
             bounds,
             anchor,
         } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path, bounds, &anchor),
+        Commands::SimIncident(args) => cmd_sim_incident(args),
         Commands::SimWeather(args) => cmd_sim_weather(args),
         Commands::SimWanted {
             level,
@@ -695,6 +719,53 @@ fn cmd_sim_character(
         "solids={} (skipped *_proxy) ORKB: {}",
         phys.solid_aabbs().len(),
         last.orkb_ids.join(", ")
+    );
+    Ok(())
+}
+
+fn cmd_sim_incident(args: IncidentArgs) -> Result<()> {
+    use openrage_runtime::{IncidentTarget, PoliceService};
+    use openrage_world::{AssetType, RuntimeArchetype};
+    let start = parse_vec3(&args.start)?;
+    let target = parse_vec3(&args.target)?;
+    let service = PoliceService::try_from(args.service).map_err(anyhow::Error::msg)?;
+    if !(0.0..=3600.0).contains(&args.seconds) {
+        bail!("elapsed seconds must be in 0..=3600");
+    }
+    let mut engine = Engine::new(Default::default());
+    if let Some(path) = args.bounds {
+        let bounds = openrage_world::YbnDocument::from_path(&path)
+            .with_context(|| format!("reading bounds {}", path.display()))?;
+        engine.physics.load_ybn_fixture(bounds);
+        StaticCameraProbe::from_physics(&engine.physics).map_err(anyhow::Error::msg)?;
+    }
+    engine
+        .world
+        .live_entities
+        .register_archetype(RuntimeArchetype::new(
+            "fixture_responder",
+            AssetType::Fragment,
+        ))
+        .context("registering synthetic responder")?;
+    let id = engine.create_incident(IncidentTarget::Point(target), args.radius, service, 1)?;
+    let unit = engine.spawn_responder(id, service, "fixture_responder", start, args.speed)?;
+    // With a stationary goal a single step covers the whole interval.
+    if args.seconds > 0.0 {
+        engine.tick_gameplay(args.seconds);
+    }
+    let p = engine
+        .world
+        .live_entities
+        .entity(unit)
+        .context("responder disappeared")?
+        .transform
+        .translation();
+    let distance = (f64::from(target.x) - f64::from(p.x))
+        .hypot(f64::from(target.y) - f64::from(p.y))
+        .hypot(f64::from(target.z) - f64::from(p.z));
+    println!(
+        "service={service:?} t={:.3} position={:.3},{:.3},{:.3} distance={distance:.3}",
+        args.seconds, p.x, p.y, p.z
     );
     Ok(())
 }

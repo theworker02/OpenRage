@@ -14,9 +14,10 @@ tags: [world, entities, archetypes, attachments, damage]
 sources: [src.codewalker, src.ragekit-docs]
 depends_on: [fmt.ytyp.foundation, fmt.ymap.foundation]
 implements: []
-related: [beh.static-placements, fmt.ybn.foundation, beh.aabb-vehicle-controller, beh.task-scheduler]
+related: [sys.incidents, beh.static-placements, fmt.ybn.foundation, beh.aabb-vehicle-controller, beh.task-scheduler]
 spec_path: research/specifications/live-entities.md
 impl_paths:
+  - crates/openrage-runtime/tests/incidents.rs
   - crates/openrage-world/src/entity.rs
   - crates/openrage-world/src/manifest.rs
   - crates/openrage-world/src/lib.rs
@@ -31,4 +32,4 @@ limitations:
   - "No skeleton transform propagation or IK"
   - "No task/scenario discovery, pathfinding, raycasts, or entity native surface"
   - "No retail fwEntity / CPhysical compatibility claim"
-updated: "2026-12-11"
+updated: "2026-12-27"
