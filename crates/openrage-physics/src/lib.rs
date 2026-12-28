@@ -1,3 +1,4 @@
+// Gravity is free. The hospital parking lot is not.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

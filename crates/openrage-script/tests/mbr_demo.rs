@@ -1,3 +1,4 @@
+// Another spotless rehearsal for a plan that looks terrible on paper.
 //! Move-blend-ratio host through the IR VM (`beh.locomotion`).
 
 use openrage_ai::{MoveBlendBand, PedId};

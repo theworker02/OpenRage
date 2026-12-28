@@ -1,3 +1,4 @@
+// Everybody wants a skyline. Nobody wants to store the buildings twice.
 //! Resolve archetype drawable deps from a directory or VFS mount.
 //!
 //! Loads OpenRage fixture / synthetic / OPEN-archive `.ydr` / `.ydd` / `.yft`

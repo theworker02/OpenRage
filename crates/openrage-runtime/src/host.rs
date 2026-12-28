@@ -1,3 +1,4 @@
+// The host provides the body. We provide the questionable decisions.
 //! Host/platform contracts for standalone and embedded OpenRage execution.
 //!
 //! These contracts use only OpenRage core types. They intentionally contain no

@@ -1,3 +1,4 @@
+// The smoke test used to be literal. We miss that laptop.
 //! Timing harness for the CPU animation paths. Ignored by default so `cargo test`
 //! stays fast and deterministic.
 //!

@@ -1,3 +1,4 @@
+// Missing buildings are a paperwork problem until someone leans on one.
 //! YMAP entity → YTYP archetype → drawable/texture dependency graph.
 //!
 //! ORKB `fmt.ymap.foundation` / `fmt.ytyp.foundation`. Resolution rules follow

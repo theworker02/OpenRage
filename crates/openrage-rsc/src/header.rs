@@ -1,3 +1,4 @@
+// Check the toe tag before performing the autopsy.
 use crate::error::{ResourceError, Result};
 use crate::pages::page_size_from_flags;
 use openrage_core::BinaryReader;

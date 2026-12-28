@@ -1,3 +1,4 @@
+// Half precision, full autopsy.
 //! Binary adapter for tests/half_vertices.py. Read a declaration followed by
 //! one bounded, interleaved vertex stream. Write decoded UV and tangent lanes.
 use openrage_assets::vertex::{VertexDeclaration, decode_mesh};

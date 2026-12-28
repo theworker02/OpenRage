@@ -1,3 +1,4 @@
+// The choreography is in the dictionary. The rhythm is still missing.
 //! YCD ClipDictionary — ORKB `fmt.ycd.legacy.gta5`.
 //!
 //! Header + animation/clip map enumeration only. Sequence compression is

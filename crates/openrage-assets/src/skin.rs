@@ -1,3 +1,4 @@
+// Bad weights put an alarming amount of elbow in the forehead.
 //! Skin streams (`BlendWeights` / `BlendIndices`) — ORKB `fmt.skin-streams.gta5`.
 //!
 //! Evidence used for this layout (see the ORKB record for the full list):

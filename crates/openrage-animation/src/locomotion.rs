@@ -1,3 +1,4 @@
+// If the feet slide, the sidewalk has joined a union.
 //! Original locomotion clip selection for OpenRage-authored animation clips.
 //!
 //! This is a small state machine for a single presentation actor. It maps semantic

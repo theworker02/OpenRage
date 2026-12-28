@@ -1,3 +1,4 @@
+// A dictionary of textures with seventeen ways to say damp.
 //! YTD texture dictionary — ORKB `fmt.ytd.legacy.gta5`.
 //!
 //! Legacy `pgDictionary<grcTexture>` offsets from public blancodagoat §18 and

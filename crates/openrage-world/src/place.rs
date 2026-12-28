@@ -1,3 +1,4 @@
+// Measure twice. Put the hospital underground once.
 //! Static world-block placements → merged render scene.
 //!
 //! ORKB `beh.static-placements`. Prefer decoded drawable fixtures from an

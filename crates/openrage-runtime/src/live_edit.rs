@@ -1,3 +1,4 @@
+// Change gravity live and watch the insurance premiums update first.
 //! Original local live-tuning registry for OpenRage hosts.
 //!
 //! It is transport-free: a desktop UI, CLI, or test harness may expose it, but no

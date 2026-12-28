@@ -1,3 +1,4 @@
+// Take the pulse between keyframes. The ones on either side have alibis.
 //! Independent clip sampling — ORKB `beh.animation-sampling`.
 //!
 //! OpenRage-authored curves only. Not YCD sequence decode.

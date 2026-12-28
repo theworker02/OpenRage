@@ -1,3 +1,4 @@
+// The gold finish is convincing right up until the pawn shop.
 //! Normalized materials — ORKB `norm.material`.
 
 use serde::{Deserialize, Serialize};

@@ -1,3 +1,4 @@
+// Four feet, one gait, absolutely no insurance.
 //! Original animal gait and temperament selector for authored animation clips.
 //!
 //! This is a semantic controller that selects a gait and playback intent. It does

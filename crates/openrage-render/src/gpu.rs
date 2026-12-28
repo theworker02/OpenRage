@@ -1,3 +1,4 @@
+// A moment of silence for the fan bearing about to give its life.
 use crate::camera::Camera;
 use crate::pass::DrawMode;
 use bytemuck::{Pod, Zeroable};

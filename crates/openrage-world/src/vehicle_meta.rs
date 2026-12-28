@@ -1,3 +1,4 @@
+// The brochure calls it responsive. The coroner calls it a hatchback.
 //! Bounded importer for the small XML vehicle-definition slice OpenRage supports.
 //!
 //! This intentionally reads named values only. It does not infer binary layouts,

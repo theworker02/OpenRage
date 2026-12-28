@@ -1,3 +1,4 @@
+// No actors were harmed during rehearsal. The scripts were not so lucky.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

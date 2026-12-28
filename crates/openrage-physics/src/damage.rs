@@ -1,3 +1,4 @@
+// The crumple zone has tendered its resignation in several pieces.
 //! Original data-driven vehicle damage state.
 //!
 //! Collision code supplies normalized impact information; this module produces

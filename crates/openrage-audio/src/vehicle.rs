@@ -1,3 +1,4 @@
+// The engine is screaming. Apparently that is a feature above 6000 RPM.
 //! Original telemetry-driven vehicle and creature audio controls.
 //!
 //! These types turn simulation/animation inputs into deterministic playback commands

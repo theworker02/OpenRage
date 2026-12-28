@@ -1,3 +1,4 @@
+// A missing page is how the basement ends up in the penthouse.
 //! Page-flag size decode — ORKB `fmt.rsc7.page-flags`.
 //!
 //! Algorithm from public CodeWalker `GetSizeFromFlags` (dexfx form),

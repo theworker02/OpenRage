@@ -1,3 +1,4 @@
+// Two skeletons enter. Exactly the same vertices should leave.
 //! GPU skinning must reproduce the CPU reference (`beh.skinning-cpu-reference`).
 //! Skips (with a message) only when no wgpu adapter exists on the machine.
 

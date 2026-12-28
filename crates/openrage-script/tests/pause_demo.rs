@@ -1,3 +1,4 @@
+// The plot thickens only after somebody presses resume.
 //! Vertical slice: synthetic IR → native check_call → task host.
 
 use openrage_ai::{PedId, ScriptTaskStatus, TaskKind};

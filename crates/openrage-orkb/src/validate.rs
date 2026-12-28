@@ -1,3 +1,4 @@
+// The footnotes have been called in for questioning.
 use crate::model::{Confidence, ImplStatus, KnowledgeRecord};
 use crate::store::KnowledgeStore;
 use serde::Serialize;

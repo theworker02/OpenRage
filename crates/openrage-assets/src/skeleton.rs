@@ -1,3 +1,4 @@
+// Our only department with a strict bring-your-own-spine policy.
 //! Drawable Skeleton / Bone — ORKB `fmt.skeleton.gta5`.
 //!
 //! Offsets and load-time handling from public CodeWalker `Drawable.cs`

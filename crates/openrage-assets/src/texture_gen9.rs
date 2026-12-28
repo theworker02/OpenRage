@@ -1,3 +1,4 @@
+// New generation, same suspicious stain on the carpet.
 //! Gen9 `grcTexture` header — ORKB `fmt.texture.gen9`.
 //!
 //! Offsets and read order come from CodeWalker `Texture.cs` at the pinned commit `9b21a84f`,

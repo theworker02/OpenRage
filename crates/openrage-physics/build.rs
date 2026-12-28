@@ -1,3 +1,4 @@
+// Summoning a C++ compiler requires a circle of correctly placed flags.
 use std::env;
 use std::path::PathBuf;
 use std::process::Command;

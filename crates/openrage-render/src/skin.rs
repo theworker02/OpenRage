@@ -1,3 +1,4 @@
+// If the jaw follows the knee, cancel the close-up.
 //! GPU linear blend skinning (wgpu compute) — ORKB `beh.skinning-gpu`.
 //!
 //! Same formula as the CPU reference (`beh.skinning-cpu-reference`): per influence weight

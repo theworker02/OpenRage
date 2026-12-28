@@ -1,3 +1,4 @@
+// Read past the end and the next file becomes an unwilling organ donor.
 //! Little-endian binary cursor over in-memory buffers.
 
 use crate::error::{Error, Result};

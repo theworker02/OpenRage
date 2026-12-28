@@ -1,3 +1,4 @@
+// The city gets one tick at a time. The mayor campaigned on two.
 use crate::cinematic::{
     CinematicCollisionProbe, CinematicContext, CinematicDirector, CinematicFrame, CinematicTarget,
 };

@@ -1,3 +1,4 @@
+// The forecast called for a chance of regression.
 use std::process::{Command, Output};
 
 fn simulate(args: &[&str]) -> Output {

@@ -1,3 +1,4 @@
+// If it is not on the manifest, it fell off the truck.
 //! Versioned OpenRage runtime manifests for original world content.
 //!
 //! This JSON schema binds normalized archetypes, collision references, fragment

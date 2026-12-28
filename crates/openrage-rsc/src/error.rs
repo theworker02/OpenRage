@@ -1,3 +1,4 @@
+// The resource was pronounced unreadable at the scene.
 use openrage_core::Error as CoreError;
 
 #[derive(Debug, thiserror::Error)]

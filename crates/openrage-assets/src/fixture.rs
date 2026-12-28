@@ -1,3 +1,4 @@
+// No commercial assets were harmed. The cube had no representation.
 //! Independently generated OpenRage fixture scenes for CI (no game assets).
 //!
 //! Shipped demos use [`Mesh::complex_prop_assembly`] — never quads/cubes.

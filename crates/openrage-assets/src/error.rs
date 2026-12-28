@@ -1,3 +1,4 @@
+// The asset died of natural causes according to the exporter.
 #[derive(Debug, thiserror::Error)]
 pub enum AssetError {
     #[error(transparent)]

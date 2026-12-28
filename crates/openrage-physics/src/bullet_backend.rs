@@ -1,3 +1,4 @@
+// The bridge to Bullet has a very literal impact assessment.
 //! Optional native Bullet backend through a narrow OpenRage-owned C ABI.
 //!
 //! Enabled only with `--features bullet-backend`. The official source is pinned as

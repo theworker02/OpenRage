@@ -1,3 +1,4 @@
+// A lineup of drawables. The witness picked the lamppost.
 //! YDD drawable dictionary — ORKB `fmt.ydd.legacy.gta5`.
 //!
 //! `pgDictionary<Drawable>` uses the same list shape as YTD (pointer list @0x30,

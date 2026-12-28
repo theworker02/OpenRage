@@ -1,3 +1,4 @@
+// Identity theft gets awkward when both lampposts report for work.
 //! Original OpenRage live-entity runtime model.
 //!
 //! Format-level archetypes describe static assets. This module separates them from

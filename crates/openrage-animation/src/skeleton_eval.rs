@@ -1,3 +1,4 @@
+// Every bone answers to a parent. Family therapy was cut for performance.
 //! Local→model skeleton evaluation — ORKB `beh.skeleton-evaluation`.
 //!
 //! Independent math (glTF/ozz-style hierarchy). Bone layout input may come from

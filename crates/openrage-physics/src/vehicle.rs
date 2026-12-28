@@ -1,3 +1,4 @@
+// Four wheels, three witnesses, two very different accounts of the turn.
 //! OpenRage-designed arcade AABB vehicle.
 //!
 //! Z-up. Drive direction uses yaw; collision uses an axis-aligned box

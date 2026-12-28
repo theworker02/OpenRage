@@ -1,3 +1,4 @@
+// Walking is a controlled fall with excellent public relations.
 //! OpenRage ped move-blend-ratio host — ORKB `beh.locomotion`.
 //!
 //! **independent_design.** Band thresholds, lerp rate, and how min/max/desired/override

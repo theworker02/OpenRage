@@ -1,3 +1,4 @@
+// Names go in. Occasionally two come out wearing the same number.
 //! Jenkins one-at-a-time hash, as used across Rage asset name tables.
 //!
 //! Publicly documented in GTA/RDR modding references (same algorithm family as

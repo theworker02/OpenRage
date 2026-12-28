@@ -1,3 +1,4 @@
+// Customs has detained your mesh for carrying undeclared baggage.
 #[derive(Debug, thiserror::Error)]
 pub enum InteropError {
     #[error(transparent)]

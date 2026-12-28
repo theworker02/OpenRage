@@ -1,3 +1,4 @@
+// The plot has been reduced to a series of legally actionable instructions.
 //! OpenRage script IR — synthetic fixtures only (not retail YSC).
 
 use crate::value::Value;

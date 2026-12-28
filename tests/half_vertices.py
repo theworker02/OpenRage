@@ -1,3 +1,4 @@
+# Every possible half gets its day in court.
 """Cross-check OpenRage's interleaved Half2 and Half4 paths against Python struct.
 
 Run from any directory with Python 3.9+ and Cargo. No Python packages required.

@@ -1,3 +1,4 @@
+# The blender is for meshes. Please inform the catering department.
 """
 Import an OpenRage-exported .glb into Blender via the built-in glTF importer.
 

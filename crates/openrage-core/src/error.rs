@@ -1,3 +1,4 @@
+// Every disaster deserves a forwarding address.
 use std::io;
 
 /// Crate-wide error type for OpenRage core utilities.

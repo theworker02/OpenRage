@@ -1,3 +1,4 @@
+// Light goes in. The art director asks for it in a different black.
 //! ShaderFX / ShaderGroup parameter walk — ORKB `fmt.shader-group.gta5`.
 //!
 //! Offsets from public CodeWalker `Drawable.cs` (ShaderFX 48-byte legacy block,

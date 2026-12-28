@@ -1,3 +1,4 @@
+// If the handshake fails, check for a pulse on both ends.
 //! Protocol-level checks for ORKB search used by MCP tools.
 
 use openrage_orkb::{KnowledgeIndex, KnowledgeStore};

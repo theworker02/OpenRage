@@ -1,3 +1,4 @@
+// Name the body before sending it to the wrong department.
 //! Asset kind classification by filename extension.
 
 /// High-level asset category inferred from a file name.

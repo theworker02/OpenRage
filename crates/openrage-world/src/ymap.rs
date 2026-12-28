@@ -1,3 +1,4 @@
+// The placement office regrets the overlap between the school and the canal.
 //! YMAP placements — ORKB `fmt.ymap.foundation`.
 //!
 //! Entity fields follow the public typed model in ragekit `docs/maps.md`

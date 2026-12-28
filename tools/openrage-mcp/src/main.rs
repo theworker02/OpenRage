@@ -1,3 +1,4 @@
+// The machine can ask questions. The archive can plead ignorance.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

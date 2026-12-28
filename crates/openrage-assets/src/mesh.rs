@@ -1,3 +1,4 @@
+// Three points make a triangle. Two make a very thin lawsuit.
 //! Normalized mesh — ORKB `norm.mesh`.
 //!
 //! CI fixtures must use [`Mesh::complex_prop_assembly`] (or similar), **not**

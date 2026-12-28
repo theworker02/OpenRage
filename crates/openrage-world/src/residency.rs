@@ -1,3 +1,4 @@
+// Eviction notices go out as soon as the camera leaves town.
 //! Residency-gated drawable load/unload for world-block fixtures.
 //!
 //! ORKB `sys.streaming-budgets` / `sys.streaming-load`: apply sector/LOD/budget

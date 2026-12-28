@@ -1,3 +1,4 @@
+// Find the needle before the haystack gets a sequel.
 use crate::error::Result;
 use crate::model::SearchHit;
 use crate::store::KnowledgeStore;

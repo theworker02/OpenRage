@@ -1,3 +1,4 @@
+// We built a world and immediately needed a department of missing objects.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

@@ -1,3 +1,4 @@
+// Trust the animator. Count the limbs anyway.
 //! Differential verification scaffold — ORKB `exp.observer-skin-bind-pose`.
 //!
 //! A [`PoseBackend`] computes skinned positions for a [`SkinCase`]. Backends are

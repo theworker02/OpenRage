@@ -1,3 +1,4 @@
+// The actor has one job and several hundred ways to bend it wrong.
 //! Windowed / headless character play — ORKB `beh.aabb-character-controller`.
 
 use anyhow::{Context, Result};

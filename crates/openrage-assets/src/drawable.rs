@@ -1,3 +1,4 @@
+// Declared drawable by a committee that has never seen it.
 //! Legacy drawable graph walk — ORKB `fmt.drawable.gta5`, `fmt.rsc.pointer-list64`.
 //!
 //! Offsets corroborated from public CodeWalker `Drawable.cs` / `ResourceBaseTypes.cs`,

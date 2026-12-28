@@ -1,3 +1,4 @@
+// A capsule with a mortgage and no visible means of support.
 //! OpenRage-designed capsule character vs AABB solids.
 //!
 //! Z-up (matches world sector grid). Not Rockstar / Euphoria / Bullet.

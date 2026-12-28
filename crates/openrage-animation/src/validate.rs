@@ -1,3 +1,4 @@
+// A bad clip is cheaper to bury before the premiere.
 //! Structural skin/skeleton checks for a parsed drawable — used on user-supplied files.
 //!
 //! Every check is internal consistency of the file under OpenRAGE's documented reading

@@ -1,3 +1,4 @@
+// The collision report has to survive the border crossing.
 // Minimal OpenRage-owned C ABI over the pinned official Bullet source submodule.
 // Do not expose Bullet C++ types across the Rust boundary.
 #include <btBulletDynamicsCommon.h>

@@ -1,3 +1,4 @@
+// The script requested a miracle. The host asked for a typed receipt.
 //! Native host: type-check via `NativeRegistry`, dispatch a small OpenRage subset.
 
 use crate::value::Value;

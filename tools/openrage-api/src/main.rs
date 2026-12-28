@@ -1,3 +1,4 @@
+// Every request gets a response, even if it is a beautifully formatted refusal.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

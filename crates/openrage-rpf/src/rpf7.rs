@@ -1,3 +1,4 @@
+// Count the entries before opening the crypt.
 //! RPF7 reader — GTA V / RDR2-era package format.
 
 use crate::error::{ArchiveError, Result};

@@ -1,3 +1,4 @@
+// The wall declined to move. Negotiations are now sideways.
 //! Original character injury, balance, and ragdoll-response state.
 //!
 //! This module coordinates gameplay-facing state and host-facing requests. It is

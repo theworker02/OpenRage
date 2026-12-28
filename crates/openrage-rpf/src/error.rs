@@ -1,3 +1,4 @@
+// The archive refuses to open up without its attorney.
 use openrage_core::Error as CoreError;
 
 #[derive(Debug, thiserror::Error)]

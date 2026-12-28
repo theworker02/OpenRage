@@ -1,3 +1,4 @@
+// Some objects come apart under questioning.
 //! YFT fragment / fragDrawable — ORKB `fmt.yft.legacy.gta5`.
 //!
 //! FragType + FragPhysicsLODGroup / FragBoneTransforms from public CodeWalker

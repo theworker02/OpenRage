@@ -1,3 +1,4 @@
+// Export the skeleton too. Nobody wants to unpack a bag of skin.
 //! Minimal glTF 2.0 / GLB writer for OpenRage normalized assets.
 
 use crate::error::{InteropError, Result};

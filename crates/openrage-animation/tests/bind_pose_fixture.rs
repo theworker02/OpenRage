@@ -1,3 +1,4 @@
+// Stand perfectly still. The estate needs a before picture.
 //! Bind pose and skinning on a parsed synthetic YDR whose stored skeleton matrices use the
 //! CodeWalker-documented layout (unknown Column4 on locals, M44 = 0 on inverse binds).
 

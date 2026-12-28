@@ -1,3 +1,4 @@
+// Even the dead have a backlog. At least theirs stops growing.
 //! Script task scheduler — ORKB `beh.task-scheduler`.
 //!
 //! **OpenRAGE design.** The engine's task tree, priorities and per-task logic are not public.

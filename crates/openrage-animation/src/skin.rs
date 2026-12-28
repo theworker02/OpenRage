@@ -1,3 +1,4 @@
+// The bones move first. The skin finds out through management.
 //! CPU reference skinning — ORKB `beh.skinning-cpu-reference`.
 //!
 //! Contract (from `fmt.skin-streams.gta5` and `beh.skeleton-evaluation`):

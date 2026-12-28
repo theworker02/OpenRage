@@ -1,3 +1,4 @@
+// Invisible walls still count as witnesses.
 //! YBN collision foundation — ORKB `fmt.ybn.foundation`.
 //!
 //! Semantic AABB / sphere extents from public CodeWalker `Bounds` fields

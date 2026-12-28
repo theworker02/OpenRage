@@ -1,3 +1,4 @@
+// The window is the only thing standing between this city and a headless existence.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

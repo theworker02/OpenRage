@@ -1,3 +1,4 @@
+// The town has artificial intelligence. The zoning board remains on the waiting list.
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]

@@ -1,3 +1,4 @@
+// Smog is just a sunset with a criminal record.
 //! Original volumetric-atmosphere control model.
 //!
 //! It produces consistent fog/scattering parameters for viewport, reflection, and

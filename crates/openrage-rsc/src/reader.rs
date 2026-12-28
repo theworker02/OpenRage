@@ -1,3 +1,4 @@
+// A pointer is a lead, not a search warrant.
 //! Virtual resource reader — ORKB `fmt.rsc7.virtual-pointers`, `beh.rsc.block-pool`.
 
 use crate::error::{ResourceError, Result};

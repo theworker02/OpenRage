@@ -1,3 +1,4 @@
+// One bad stride and the entire model goes through the windshield.
 //! GTA V legacy vertex declaration decode — ORKB `fmt.vertex-declaration.gta5`.
 //!
 //! Layout corroborated from public CodeWalker `VertexType` / drawable docs and

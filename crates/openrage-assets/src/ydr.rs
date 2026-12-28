@@ -1,3 +1,4 @@
+// One drawable, several levels of plausible deniability.
 //! YDR drawable loading — ORKB `fmt.ydr.legacy.gta5`.
 //!
 //! Full legacy drawable graphs are large. This module:

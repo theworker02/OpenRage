@@ -1,3 +1,4 @@
+// Archetypes are hereditary. So is that dent in every mailbox.
 //! YTYP archetypes — ORKB `fmt.ytyp.foundation`.
 //!
 //! Field names and `assetType` enum values come from public CodeWalker

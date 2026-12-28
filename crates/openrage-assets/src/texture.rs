@@ -1,3 +1,4 @@
+// The wall has pores now. Rent just doubled.
 //! Normalized textures — ORKB `norm.texture`.
 
 use crate::error::{AssetError, Result};

@@ -1,3 +1,4 @@
+// Three blogs quoting one guy is still one guy.
 //! Evidence enforcement — the stricter gate behind `rage-research evidence-check`.
 //!
 //! `validate_store` reports structural problems. This module enforces the repository

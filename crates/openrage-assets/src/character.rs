@@ -1,3 +1,4 @@
+// Some assembly required. The next of kin were not amused.
 //! Normalized character assembly — ORKB `norm.character`.
 //!
 //! Composes already-parsed drawable / skeleton / texture resources.

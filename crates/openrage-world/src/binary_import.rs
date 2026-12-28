@@ -1,3 +1,4 @@
+// The city arrived in a box. Someone shook it.
 //! Narrow bridge from the evidence-backed YFT parser to original runtime bindings.
 //!
 //! The asset parser owns YFT offsets and resource decoding. This adapter deliberately

@@ -1,3 +1,4 @@
+// Syntax is the only law consistently enforced in this town.
 //! OpenScript, an internal source language for OpenRage-authored programs.
 //!
 //! The language is intentionally small and private to this repository. It compiles

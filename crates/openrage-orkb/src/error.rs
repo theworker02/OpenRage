@@ -1,3 +1,4 @@
+// A missing citation is a cold case with a very short suspect list.
 #[derive(Debug, thiserror::Error)]
 pub enum OrkbError {
     #[error("I/O: {0}")]

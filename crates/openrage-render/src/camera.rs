@@ -1,3 +1,4 @@
+// The camera never blinks. Legal asked us to mention the blind spots.
 use glam::{Mat4, Vec3};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,3 +1,4 @@
+// Every getaway deserves a flattering angle for the evening news.
 //! Original idle/cinematic camera director.
 //!
 //! This is a policy/state module. Rendering, HUD drawing, collision queries, and

@@ -1,3 +1,4 @@
+// An infinite loop is just a life sentence with no parole officer.
 //! OpenRage IR interpreter — synthetic programs only (not retail YSC).
 
 use crate::host::{HostError, NativeHost};

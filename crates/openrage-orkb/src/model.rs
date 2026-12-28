@@ -1,3 +1,4 @@
+// Even a rumor has to fill out the form.
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

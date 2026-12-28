@@ -1,3 +1,4 @@
+// The camera has a restraining order against solid walls.
 //! Static camera queries over a snapshot of the physics host's solid bounds.
 use crate::cinematic::CinematicCollisionProbe;
 use openrage_core::Vec3;

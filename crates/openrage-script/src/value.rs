@@ -1,3 +1,4 @@
+// A number in a fake mustache is still not a string.
 //! Script values for the OpenRage IR VM.
 
 use openrage_natives::NativeType;

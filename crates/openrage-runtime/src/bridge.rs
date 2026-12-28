@@ -1,3 +1,4 @@
+// Two hosts claimed the same transform. Custody is decided per frame.
 //! Explicit frame coordinator for standalone and embedded hosts.
 
 use crate::Engine;

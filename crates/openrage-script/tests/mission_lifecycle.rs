@@ -1,3 +1,4 @@
+// Make sure a dead mission does not keep collecting overtime.
 //! Independent mission lifecycle: multiple OpenRage JSON IR programs share one host clock.
 
 use openrage_ai::{PedId, ScriptTaskStatus, TaskKind};
