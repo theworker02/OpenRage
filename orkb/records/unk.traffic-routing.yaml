@@ -1,0 +1,21 @@
+id: unk.traffic-routing
+kind: unknown
+title: Retail traffic routing, steering and conflict resolution
+summary: >
+  Public controls do not establish travel costs, right-of-way rules, steering
+  curves, closure timing or collision prediction in commercial engines.
+status: research
+confidence: unverified
+subsystem: world
+compatibility: [gta5]
+tags: [traffic, vehicles, unknown]
+sources: [src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [sys.road-traffic, unk.vehicle-physics-solver]
+spec_path: research/specifications/road-traffic.md
+impl_paths: []
+notes: Do not infer a file layout or vehicle behavior from an API signature.
+limitations:
+  - No independent engine observations or verified traffic solver.
+updated: "2026-12-28"

@@ -13,7 +13,7 @@ tags: [physics, vehicle, collision, aabb, arcade]
 sources: [src.codewalker]
 depends_on: [fmt.ybn.foundation, beh.aabb-character-controller]
 implements: []
-related: [unk.vehicle-physics-solver, sys.render]
+related: [sys.road-traffic, unk.vehicle-physics-solver, sys.render]
 spec_path: research/specifications/world.md
 impl_paths:
   - crates/openrage-physics/src/vehicle.rs
@@ -28,5 +28,5 @@ limitations:
   - "Not Rockstar / FiveM handling or tire model (unk.vehicle-physics-solver)"
   - "No YFT fragment / wheel bones"
   - "AABB collision ignores yaw orientation"
-  - "No multiplayer / traffic AI"
-updated: "2026-12-06"
+  - "Manual controller has no multiplayer logic. Traffic decisions live in sys.road-traffic."
+updated: "2026-12-28"

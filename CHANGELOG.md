@@ -6,6 +6,9 @@ breaking changes are called out explicitly.
 
 ## Unreleased
 
+- Added `sim-traffic` and `Engine::traffic` for authored directed roads, closures, cruise control, rolling turns, following and predictive yielding. A new synthetic intersection demonstrates a bypass and a disconnected route.
+- Shared vehicle motion integration with the manual controller, corrected its zero-yaw documentation and used the exact default quarter turn in `sim-vehicle`.
+
 - Added optional static detours to incident responders. Use `sim-incident --detour` to see the route state. Responders reuse turns between frames and replan after target, geometry or position changes.
 
 - Added dispatch handoff, incident tracking, host-selected responder spawns, per-service unit limits, and target following with static obstacle stops. Replay a fixed target with `sim-incident`.

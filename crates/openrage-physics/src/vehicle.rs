@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 pub struct VehicleBody {
     /// Center of the vehicle AABB (ground clearance included in half_extents.z).
     pub position: Vec3,
-    /// Radians around +Z; 0 faces +Y (matches follow-cam wish convention).
+    /// Radians around +Z; 0 faces -Y, positive yaw rotates toward +X.
     pub yaw: f32,
     /// Forward speed along yaw (m/s); lateral velocity not modelled.
     pub speed: f32,
@@ -126,12 +126,32 @@ impl VehicleController {
         steer: f32,
         dt: f32,
     ) -> VehicleStepReport {
+        let hits = self.step_motion(body, solids, throttle, steer, dt);
+        VehicleStepReport {
+            position: [body.position.x, body.position.y, body.position.z],
+            yaw: body.yaw,
+            speed: body.speed,
+            on_ground: body.on_ground,
+            hits,
+            orkb_ids: vec!["beh.aabb-vehicle-controller".into()],
+        }
+    }
+
+    /// Same integration without allocating diagnostic strings for every traffic vehicle.
+    pub fn step_motion(
+        &self,
+        body: &mut VehicleBody,
+        solids: &[Aabb],
+        throttle: f32,
+        steer: f32,
+        dt: f32,
+    ) -> usize {
         let dt = dt.clamp(0.0, 0.1);
         let throttle = throttle.clamp(-1.0, 1.0);
         let steer = steer.clamp(-1.0, 1.0);
         let mut hits = 0usize;
 
-        // Steering scales with speed so parked vehicles don't spin in place.
+        // Even at rest, arcade steering retains 15% authority for tight turns.
         let steer_scale = (body.speed.abs() / self.max_speed).clamp(0.15, 1.0);
         body.yaw += steer * self.steer_rate * steer_scale * dt;
 
@@ -172,14 +192,7 @@ impl VehicleController {
             body.speed *= 0.65;
         }
 
-        VehicleStepReport {
-            position: [body.position.x, body.position.y, body.position.z],
-            yaw: body.yaw,
-            speed: body.speed,
-            on_ground: body.on_ground,
-            hits,
-            orkb_ids: vec!["beh.aabb-vehicle-controller".into()],
-        }
+        hits
     }
 
     fn sample_corners(body: &VehicleBody) -> [Vec3; 4] {

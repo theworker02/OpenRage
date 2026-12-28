@@ -1,0 +1,31 @@
+id: sys.road-traffic
+kind: subsystem
+title: Directed road routing and arcade traffic
+summary: >
+  Authored one-way roads, junction closures and travel-time routes. Fixed-step
+  drivers steer to junctions, match slower vehicles and yield at crossings.
+status: tested
+confidence: low
+subsystem: world
+format: openrage
+compatibility: [openrage]
+tags: [roads, traffic, steering, vehicles]
+sources: [src.citizenfx-natives]
+depends_on: [beh.aabb-vehicle-controller]
+implements: []
+related: [sys.incidents, unk.traffic-routing]
+spec_path: research/specifications/road-traffic.md
+impl_paths:
+  - crates/openrage-runtime/src/roads.rs
+  - crates/openrage-runtime/src/traffic.rs
+  - crates/openrage-runtime/src/engine.rs
+  - crates/openrage-physics/src/vehicle.rs
+  - crates/openrage-runtime/tests/traffic.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/openrage-inspect/tests/traffic.rs
+  - tests/fixtures/world/traffic_crossing.json
+notes: Independent design. Public task descriptions inform the controls only.
+limitations:
+  - Flat authored roads without lanes, static scenery collision or retail data parsing.
+  - No automatic overtaking, deadlock recovery, responder binding or rendering.
+updated: "2026-12-28"

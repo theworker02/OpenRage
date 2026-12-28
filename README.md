@@ -127,7 +127,7 @@ not an aspiration checklist.
 | Atmosphere | Shared viewport/reflection/probe atmosphere controls with validated scattering estimates | No volumetric GPU pass, cloud simulation, or visual-parity claim |
 | Animation | Original clip sampling, skeleton evaluation, skinning, locomotion clip selection | YCD compressed sequences unsupported |
 | Animal locomotion | Original gait/temperament and stop-match intent for authored animal clips | No horse AI, foot IK, motion matching, or retail data |
-| Simulation | Capsule/AABB character, arcade vehicle, weather, clock, task/locomotion hosts | Not a production physics or AI suite |
+| Simulation | Capsule/AABB character, arcade vehicles, directed roads, traffic yielding, weather, clock, task/locomotion hosts | Not a production physics or AI suite |
 | Character response | Original hit zones, armor/health, active-balance intent, ragdoll/recovery state, and AI task handoff | No articulated solver, IK, Euphoria, gore, or retail-ped parity |
 | Native physics | Optional, pinned Bullet source build behind `bullet-backend` | Minimal sphere-world bridge; no private-engine wrapper claim |
 | Cinematic director | Idle/manual cinematic policy, shot validation hooks, letterbox/HUD output, auto-cruise intent | No renderer, HUD, road graph, or proprietary camera implementation |
@@ -304,6 +304,19 @@ cargo run -p openrage-research -- show sys.cinematic-director
 # 3. Exercise a documented original system with synthetic inputs.
 cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 ```
+
+### Drive a synthetic intersection
+
+Two vehicles approach the same junction. One yields, the other turns, and both reach their destinations. Close node 2 to send car 10 along the northern bypass and leave car 20 without a route.
+
+```sh
+cargo run --locked -p openrage-inspect -- sim-traffic tests/fixtures/world/traffic_crossing.json --seconds 20
+cargo run --locked -p openrage-inspect -- sim-traffic tests/fixtures/world/traffic_crossing.json --seconds 0 --close 2
+```
+
+The [road and traffic guide](research/specifications/road-traffic.md) explains the scene format, movement rules and limitations. This headless replay uses project-authored data.
+
+### Dispatch responders
 
 Run a [responder simulation](research/specifications/incidents.md) using only synthetic data. The first responder travels 28 units and stops two units short of its destination. The second encounters a solid box near x = 0.5. The CLI prints the live entity's final position and remaining distance.
 

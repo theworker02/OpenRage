@@ -9,6 +9,10 @@ http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - PATHFIND/GetNthClosestVehicleNodeWithHeading.md
+  - PATHFIND/SetRoadsInArea.md
+  - TASK/SetDriveTaskCruiseSpeed.md
+  - TASK/SetDriveTaskDrivingStyle.md
   - MISC/CreateIncident.md
   - MISC/CreateIncidentWithEntity.md
   - MISC/SetIncidentRequestedUnits.md

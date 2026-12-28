@@ -20,8 +20,12 @@ mod incident_route;
 pub use incident::{Incident, IncidentError, IncidentId, IncidentTarget};
 pub use incident_route::RouteState;
 pub mod live_edit;
+mod roads;
+mod traffic;
 pub mod wanted;
 pub mod weather;
+pub use roads::{Road, RoadError, RoadNetwork};
+pub use traffic::{Driver, DrivingState, TrafficSystem};
 pub use wanted::{DispatchRequest, PoliceService, WantedSystem};
 
 pub use bridge::{

@@ -146,7 +146,7 @@ enum Commands {
         #[arg(long, default_value = "-2,2,0.45")]
         start: String,
         /// Initial yaw radians (π/2 faces +X)
-        #[arg(long, default_value_t = 1.5708)]
+        #[arg(long, default_value_t = std::f32::consts::FRAC_PI_2)]
         yaw: f32,
         /// Throttle in [-1, 1]
         #[arg(long, default_value_t = 1.0)]
@@ -238,6 +238,16 @@ enum Commands {
     SimWeather(WeatherArgs),
     /// Move an authored responder towards a fixed incident with optional static obstacles.
     SimIncident(IncidentArgs),
+    /// Replay an authored road network and its traffic at 60 Hz.
+    SimTraffic {
+        /// Path to an OpenRage traffic scene in JSON.
+        scene: PathBuf,
+        #[arg(long,default_value_t=20,value_parser=clap::value_parser!(u16).range(0..=300))]
+        seconds: u16,
+        /// Close a junction before departure. Repeat to close more.
+        #[arg(long)]
+        close: Vec<u16>,
+    },
     /// Inspect one local wanted report and its dispatch eligibility.
     SimWanted {
         #[arg(long, default_value_t = 1)]
@@ -412,6 +422,11 @@ fn main() -> Result<()> {
             bounds,
             anchor,
         } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path, bounds, &anchor),
+        Commands::SimTraffic {
+            scene,
+            seconds,
+            close,
+        } => cmd_sim_traffic(scene, seconds, close),
         Commands::SimIncident(args) => cmd_sim_incident(args),
         Commands::SimWeather(args) => cmd_sim_weather(args),
         Commands::SimWanted {
@@ -723,6 +738,47 @@ fn cmd_sim_character(
         phys.solid_aabbs().len(),
         last.orkb_ids.join(", ")
     );
+    Ok(())
+}
+
+fn cmd_sim_traffic(scene: PathBuf, seconds: u16, close: Vec<u16>) -> Result<()> {
+    use std::io::Read;
+    let mut raw = String::new();
+    std::fs::File::open(&scene)
+        .with_context(|| format!("opening {}", scene.display()))?
+        .take(1_048_577)
+        .read_to_string(&mut raw)
+        .with_context(|| format!("reading {}", scene.display()))?;
+    let mut engine = Engine::new(Default::default());
+    engine.traffic = openrage_runtime::TrafficSystem::from_json(&raw)?;
+    for node in close {
+        engine.traffic.set_node_enabled(node, false)?;
+    }
+    if engine.traffic.drivers().next().is_none() {
+        bail!("traffic replay needs at least one vehicle");
+    }
+    for second in 0..=seconds {
+        if second > 0 {
+            engine.tick_gameplay(1.0);
+        }
+        for car in engine.traffic.drivers() {
+            let p = car.body.position;
+            let next = car
+                .next_node()
+                .map_or_else(|| "-".to_string(), |n| n.to_string());
+            println!(
+                "t={second} car={} node={} next={next} state={:?} xy={:.2},{:.2} yaw={:.2} speed={:.2} yield_ticks={}",
+                car.id,
+                car.node,
+                car.state,
+                p.x,
+                p.y,
+                car.body.yaw,
+                car.body.speed,
+                car.yield_ticks
+            );
+        }
+    }
     Ok(())
 }
 

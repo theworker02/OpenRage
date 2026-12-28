@@ -72,6 +72,7 @@ pub struct Engine {
     pub ai: AiSystem,
     pub weather: WeatherSystem,
     pub wanted: crate::WantedSystem,
+    pub traffic: crate::TrafficSystem,
     pub(crate) incidents: crate::incident::Incidents,
     pub cinematic: CinematicDirector,
     pub audio: AudioSystem,
@@ -99,6 +100,7 @@ impl Engine {
             ai: AiSystem::default(),
             weather: WeatherSystem::default(),
             wanted: crate::WantedSystem::default(),
+            traffic: Default::default(),
             incidents: Default::default(),
             cinematic: CinematicDirector::default(),
             audio,
@@ -247,6 +249,9 @@ impl Engine {
         self.streaming.tick(dt);
         self.world.tick(dt);
         self.physics.tick(dt);
+        let player = (self.physics.mode == openrage_physics::ControlMode::Driving)
+            .then_some(self.physics.vehicle);
+        self.traffic.tick_with_player(dt, player);
         self.animation.tick(dt);
         self.weather.tick(dt);
         self.wanted.tick(dt);

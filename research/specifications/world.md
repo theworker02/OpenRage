@@ -84,6 +84,10 @@ Semantic Bound extents only (`fmt.ybn.foundation`). Wireframe AABBs feed
 `PhysicsSystem::debug_aabb_edges` and the viewer `--collision` overlay. No
 dynamics solver and no binary YBN parser.
 
+## Authored traffic
+
+[Road traffic](road-traffic.md) uses the arcade controller on a separate level plane with directed links and a fixed-step clock. The road fixture does not derive geometry from map files.
+
 ## Vehicle damage
 
 `beh.vehicle-damage` adds original, data-driven vehicle impact state: bounded zone

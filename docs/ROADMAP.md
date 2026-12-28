@@ -59,9 +59,10 @@ commercial game compatibility.
 - [x] Local wanted level and single-response dispatch eligibility (`sys.wanted-dispatch`, `openrage sim-wanted`)
 - [x] Host-driven incident response, moving targets and static obstacle stops (`sys.incidents`, `openrage sim-incident`)
 - [x] Optional same-height responder detours around static boxes (`sim-incident --detour`)
-- [ ] Road routing, dynamic obstacle avoidance, vehicle steering and coordinated pursuit
+- [x] Authored road routing, arcade steering, following and intersection yielding (`sys.road-traffic`, `openrage sim-traffic`)
+- [ ] Link traffic drivers to incident units, coordinate pursuit and resolve blocked opposing lanes
 - [x] Signed clock offsets, pause and timed weather presets (`sys.weather-time`, `openrage sim-weather`)
-- [ ] Peds, traffic, AI hooks (spawn / scenarios)
+- [ ] Ped scenarios, ambient traffic generation and viewer presentation
 - [ ] Retail timecycle / weather asset decode (evidence-gated)
 - [ ] Animation playback (wire clips to viewer / peds)
 
