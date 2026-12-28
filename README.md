@@ -49,6 +49,7 @@ account of what remains unknown.
 - [Security and responsible use](#security-and-responsible-use)
 - [Releases](#releases)
 - [Roadmap](#roadmap)
+- [Citation](#citation)
 - [License](#license)
 
 ## What OpenRage is
@@ -405,11 +406,16 @@ cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 
 # Request manual cinematic mode and observe the host-owned auto-cruise intent.
 cargo run -p openrage-inspect -- sim-cinematic --manual --on-path --seconds 0.1
+
+# Aim from beside the crate. The wide shot stops before its near face.
+cargo run -p openrage-inspect -- sim-cinematic --manual --seconds 1 --anchor=-1,2,0.5 --bounds tests/fixtures/world/openrage_block_bounds.json
 ```
 
-The inspector uses an explicit clear collision probe and prints the resulting
-state, presentation blend, selected shot, and auto-cruise presence. It is a
-deterministic policy smoke test—not an in-game camera, road follower, or renderer.
+Without bounds the scene is empty. With the fixture above, the camera stops
+near x = 0.15 instead of x = 8. Move the anchor inside the crate with
+`--anchor=1,2,0.5` to see the director restore gameplay. The inspector accepts
+4 to 1000 Hz and up to one million steps. See the [camera specification](research/specifications/cinematic-director.md)
+for the collision approximation and host responsibilities.
 
 ## OpenScript: internal authored scripting
 
@@ -663,6 +669,13 @@ promise. Current themes include:
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) for milestone detail and
 [`docs/RAGE_IMPLEMENTATION_ORDER.md`](docs/RAGE_IMPLEMENTATION_ORDER.md) for the
 research constraints behind the sequence.
+
+## Citation
+
+If you use OpenRage in research, cite **OpenRage contributors, OpenRage**
+and include the release or commit you used. See [CITATION.cff](CITATION.cff)
+for machine-readable metadata. Cite upstream research separately using the
+sources linked from each [knowledge record](orkb/records).
 
 ## License
 

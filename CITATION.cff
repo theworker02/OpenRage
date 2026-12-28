@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite OpenRage using this metadata and include the exact release or commit used in your research."
+type: software
+title: "OpenRage"
+authors:
+  - name: "OpenRage contributors"
+repository-code: "https://github.com/theworker02/OpenRage"
+license:
+  - MIT
+  - Apache-2.0
+keywords:
+  - Rust
+  - open-world simulation
+  - game engines
+  - world streaming

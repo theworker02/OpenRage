@@ -5,6 +5,8 @@
 #![forbid(unsafe_code)]
 
 pub mod bridge;
+mod camera_probe;
+pub use camera_probe::StaticCameraProbe;
 pub mod cinematic;
 pub mod engine;
 pub mod host;

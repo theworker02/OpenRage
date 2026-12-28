@@ -4,11 +4,13 @@ url: https://github.com/citizenfx/natives
 kind: repository
 commit: null
 version: null
-retrieved: "2026-11-25"
+retrieved: "2026-12-27"
 http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - SHAPETEST/StartShapeTestCapsule.md
+  - SHAPETEST/StartShapeTestLosProbe.md
   - TASK/TaskPlayAnim.md
   - TASK/GetScriptTaskStatus.md
   - TASK/OpenSequenceTask.md

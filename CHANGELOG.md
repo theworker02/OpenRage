@@ -4,6 +4,12 @@ All notable changes are documented here. OpenRage follows semantic versioning wh
 it remains pre-1.0: minor versions may add capabilities and refine interfaces;
 breaking changes are called out explicitly.
 
+## Unreleased
+
+- Added static collision probes and anchor selection to `sim-cinematic`.
+- Cinematic shots now track moving targets and restore gameplay when blocked.
+- Added software citation metadata.
+
 ## 0.3.0 — 2026-12-12
 
 ### Added

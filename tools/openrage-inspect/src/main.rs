@@ -10,8 +10,8 @@ use openrage_math::Vec3;
 use openrage_rpf::RpfArchive;
 use openrage_rsc::ResourceFile;
 use openrage_runtime::{
-    CinematicCollisionProbe, CinematicContext, CinematicTarget, Engine, EngineConfig,
-    InputSnapshot, LiveEditRegistry, TuneValue,
+    CinematicContext, CinematicTarget, Engine, EngineConfig, InputSnapshot, LiveEditRegistry,
+    StaticCameraProbe, TuneValue,
 };
 use openrage_streaming::{StreamingBudget, StreamingSystem};
 use openrage_vfs::VirtualFs;
@@ -210,8 +210,14 @@ enum Commands {
         #[arg(long, default_value = "cli-preset")]
         preset_name: String,
     },
-    /// Simulate the original OpenRage idle/manual cinematic policy with a clear collision probe.
+    /// Simulate the original OpenRage idle/manual cinematic policy with optional static bounds.
     SimCinematic {
+        /// Semantic YBN JSON fixture. Omit for an empty scene.
+        #[arg(long)]
+        bounds: Option<PathBuf>,
+        /// Camera focus in world coordinates (x,y,z).
+        #[arg(long, default_value = "0,0,0", allow_hyphen_values = true)]
+        anchor: String,
         #[arg(long, default_value_t = 30.0)]
         idle_seconds: f32,
         #[arg(long, default_value_t = 31.0)]
@@ -340,7 +346,9 @@ fn main() -> Result<()> {
             hz,
             manual,
             on_path,
-        } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path),
+            bounds,
+            anchor,
+        } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path, bounds, &anchor),
         Commands::SimWeather {
             hour,
             minute,
@@ -353,24 +361,32 @@ fn main() -> Result<()> {
     }
 }
 
-struct ClearCinematicProbe;
-impl CinematicCollisionProbe for ClearCinematicProbe {
-    fn sweep_camera(&self, _from: Vec3, to: Vec3, _radius: f32) -> Vec3 {
-        to
-    }
-    fn has_line_of_sight(&self, _from: Vec3, _to: Vec3) -> bool {
-        true
-    }
-}
-
 fn cmd_sim_cinematic(
     idle_seconds: f32,
     seconds: f32,
     hz: f32,
     manual: bool,
     on_path: bool,
+    bounds: Option<PathBuf>,
+    anchor: &str,
 ) -> Result<()> {
+    let anchor = parse_vec3(anchor)?;
+    if ![anchor.x, anchor.y, anchor.z, idle_seconds, seconds, hz]
+        .into_iter()
+        .all(f32::is_finite)
+        || seconds < 0.0
+        || !(4.0..=1000.0).contains(&hz)
+        || seconds * hz > 1_000_000.0
+    {
+        bail!("expected finite coordinates and timing, 4..1000 Hz and 0..1000000 simulation steps");
+    }
     let mut engine = Engine::new(EngineConfig::default());
+    if let Some(path) = bounds {
+        let doc = openrage_world::YbnDocument::from_path(&path)
+            .with_context(|| format!("reading bounds {}", path.display()))?;
+        engine.physics.load_ybn_fixture(doc);
+    }
+    let probe = StaticCameraProbe::from_physics(&engine.physics).map_err(anyhow::Error::msg)?;
     engine
         .apply_live_edit(
             "cinematic.idle-seconds",
@@ -384,29 +400,17 @@ fn cmd_sim_cinematic(
     if manual {
         engine.cinematic.request_manual(context);
     }
-    let hz = hz.max(1.0);
     let dt = 1.0 / hz;
-    let steps = ((seconds.max(0.0) * hz).ceil() as usize).max(1);
+    let steps = (seconds * hz).ceil() as usize;
     let target = CinematicTarget {
-        anchor: Vec3::ZERO,
+        anchor,
         velocity: Vec3::ZERO,
         forward: Vec3::new(0.0, 1.0, 0.0),
     };
-    let mut frame = engine.tick_cinematic(
-        0.0,
-        InputSnapshot::default(),
-        context,
-        target,
-        &ClearCinematicProbe,
-    );
-    for _ in 0..steps {
-        frame = engine.tick_cinematic(
-            dt,
-            InputSnapshot::default(),
-            context,
-            target,
-            &ClearCinematicProbe,
-        );
+    let mut frame = engine.tick_cinematic(0.0, InputSnapshot::default(), context, target, &probe);
+    for step in 0..steps {
+        let elapsed = (seconds - step as f32 / hz).clamp(0.0, dt);
+        frame = engine.tick_cinematic(elapsed, InputSnapshot::default(), context, target, &probe);
     }
     println!(
         "state={:?} blend={:.2} hud_opacity={:.2} letterbox={:.2}",

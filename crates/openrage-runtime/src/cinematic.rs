@@ -155,18 +155,28 @@ impl CinematicDirector {
                 self.state = CinematicState::IdleCinematic;
             }
         }
+        if self.state != CinematicState::Gameplay {
+            self.shot_elapsed += dt;
+            // A moving actor or a newly obstructed view invalidates a cached eye.
+            let refreshed = self
+                .current_shot
+                .filter(|s| self.shot_elapsed < s.duration)
+                .and_then(|s| checked_shot(s.kind, target, probe));
+            self.current_shot = refreshed.or_else(|| {
+                self.shot_elapsed = 0.0;
+                self.pick_shot(target, probe)
+            });
+            if self.current_shot.is_none() {
+                self.cancel();
+                self.idle_seconds = 0.0;
+                self.last_shot = None;
+                self.blend = 0.0;
+            }
+        }
         if self.state == CinematicState::Gameplay {
             self.blend = (self.blend - dt / self.config.exit_seconds.max(0.01)).max(0.0);
         } else {
             self.blend = (self.blend + dt / self.config.enter_seconds.max(0.01)).min(1.0);
-            self.shot_elapsed += dt;
-        }
-        if self.state != CinematicState::Gameplay
-            && (self.current_shot.is_none()
-                || self.shot_elapsed >= self.current_shot.expect("checked").duration)
-        {
-            self.current_shot = self.pick_shot(target, probe);
-            self.shot_elapsed = 0.0;
         }
         let auto_cruise = (self.state == CinematicState::ManualCinematic
             && context.on_path
@@ -199,10 +209,7 @@ impl CinematicDirector {
             if Some(kind) == self.last_shot {
                 continue;
             }
-            let candidate = shot(kind, target);
-            let eye = probe.sweep_camera(target.anchor, candidate.eye, 0.35);
-            if probe.has_line_of_sight(eye, target.anchor) {
-                let selected = CameraShot { eye, ..candidate };
+            if let Some(selected) = checked_shot(kind, target, probe) {
                 self.last_shot = Some(kind);
                 return Some(selected);
             }
@@ -210,6 +217,19 @@ impl CinematicDirector {
         None
     }
 }
+fn checked_shot<P: CinematicCollisionProbe>(
+    kind: ShotKind,
+    target: CinematicTarget,
+    probe: &P,
+) -> Option<CameraShot> {
+    let candidate = shot(kind, target);
+    let eye = probe.sweep_camera(target.anchor, candidate.eye, 0.35);
+    let a = target.anchor;
+    let distance = (eye.x - a.x).hypot(eye.y - a.y).hypot(eye.z - a.z);
+    (distance.is_finite() && distance >= 0.35 && probe.has_line_of_sight(eye, a))
+        .then_some(CameraShot { eye, ..candidate })
+}
+
 fn eligible(context: CinematicContext) -> bool {
     context.player_alive && !context.in_combat && !context.menu_open && !context.cutscene_active
 }
@@ -363,5 +383,40 @@ mod tests {
             .shot
             .unwrap();
         assert_ne!(a.kind, b.kind);
+    }
+
+    #[test]
+    fn follows_actor_and_restores_gameplay_when_trapped() {
+        struct Trapped;
+        impl CinematicCollisionProbe for Trapped {
+            fn sweep_camera(&self, from: Vec3, _: Vec3, _: f32) -> Vec3 {
+                from
+            }
+            fn has_line_of_sight(&self, _: Vec3, _: Vec3) -> bool {
+                true
+            }
+        }
+        let mut d = CinematicDirector::default();
+        let c = CinematicContext {
+            on_path: true,
+            ..Default::default()
+        };
+        d.request_manual(c);
+        let mut actor = target();
+        let first = d
+            .tick(0.1, Default::default(), c, actor, &Clear)
+            .shot
+            .unwrap();
+        actor.anchor.x += 3.;
+        let next = d
+            .tick(0.1, Default::default(), c, actor, &Clear)
+            .shot
+            .unwrap();
+        assert_eq!(next.target, actor.anchor);
+        assert_eq!(next.eye.x, first.eye.x + 3.);
+        let frame = d.tick(0.1, Default::default(), c, actor, &Trapped);
+        assert_eq!(frame.state, CinematicState::Gameplay);
+        assert_eq!(frame.hud_opacity, 1.);
+        assert!(frame.shot.is_none() && frame.auto_cruise.is_none());
     }
 }

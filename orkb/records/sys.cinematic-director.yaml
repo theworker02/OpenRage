@@ -10,22 +10,27 @@ confidence: low
 subsystem: runtime
 compatibility: [openrage]
 tags: [camera, cinematic, idle, hud, input, auto-cruise]
-sources: [src.ragekit-docs]
-depends_on: [arch.host-adapters, beh.task-scheduler]
+sources: [src.ragekit-docs, src.citizenfx-natives]
+depends_on: [arch.host-adapters, beh.task-scheduler, fmt.ybn.foundation]
 implements: []
 related: [sys.render, sys.weather-time]
 spec_path: research/specifications/cinematic-director.md
 impl_paths:
   - crates/openrage-runtime/src/cinematic.rs
   - crates/openrage-runtime/src/host.rs
+  - crates/openrage-runtime/src/camera_probe.rs
+  - tools/openrage-inspect/src/main.rs
 notes: >
   independent_design. Public context only informs the general separation of camera,
   input, task, and presentation domains. All state transitions, shot templates,
   timings, and handoff rules are OpenRage-authored. Engine::tick_cinematic is the
   explicit runtime boundary; hosts consume declarative output rather than granting
   the core implicit camera, HUD, or steering ownership.
+  StaticCameraProbe uses synchronous segment queries against existing semantic
+  solids. CitizenFX documents query inputs only; clearance rules are original.
 limitations:
-  - "No renderer camera application, HUD drawing, post-processing, raycast implementation, or terrain collision"
+  - "No renderer camera application, HUD drawing, post-processing, dynamic colliders, or terrain collision"
   - "No navmesh, road graph, vehicle/horse controller, POI search, camera asset, or AI task mutation"
   - "No private camDirector or retail cinematic behavior claim"
-updated: "2026-12-11"
+  - "Expanded boxes overestimate clearance near corners. No native handles or trace flags."
+updated: "2026-12-27"
