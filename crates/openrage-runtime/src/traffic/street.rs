@@ -47,6 +47,14 @@ impl Crossing {
     pub fn returning(&self) -> bool {
         self.destination == 0
     }
+    pub(super) fn approaching(&self, b: VehicleBody) -> bool {
+        let [x, y] = self.direction;
+        let f = b.forward_xy();
+        let dx = b.position.x - self.curbs[0].x;
+        let dy = b.position.y - self.curbs[0].y;
+        let width = super::separation(self.curbs[0], self.curbs[1]);
+        f.x * x + f.y * y > 0.65 && (1.0..width - 1.).contains(&(dy * x - dx * y))
+    }
     pub(super) fn limit(&self, body: VehicleBody) -> f32 {
         let [x, y] = self.direction;
         let gap = (self.stop.x - body.position.x) * x + (self.stop.y - body.position.y) * y;

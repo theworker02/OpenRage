@@ -6,6 +6,8 @@ breaking changes are called out explicitly.
 
 ## Unreleased
 
+- Added `--drive` for player-controlled wanted pursuits, pedestrian path routing and avoidance, traffic reaction delays and brake lights. The native street view adds multisampling, articulated walkers, new vehicle bodywork and storefronts.
+
 - Added native 3D traffic playback, signal-controlled queues, crosswalk pedestrians and optional wanted patrols. The viewer now links the existing runtime. Increased the driving model's following distance to keep queued vehicle bodies apart.
 
 - Added two-lane passing, pursuit formations and a standalone animated traffic replay with `sim-traffic --html`. Existing JSON roads default to one lane. Rust code constructing a `Road` directly must supply `lanes`.

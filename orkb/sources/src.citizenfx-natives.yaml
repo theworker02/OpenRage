@@ -9,6 +9,7 @@ http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - TASK/TaskSmartFleeCoord.md
   - ENTITY/SetEntityTrafficlightOverride.md
   - VEHICLE/IsVehicleStoppedAtTrafficLights.md
   - TASK/TaskWanderStandard.md

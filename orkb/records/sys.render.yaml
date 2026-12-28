@@ -31,7 +31,7 @@ notes: >
   (docs/images/viewer-world-block.png; beh.static-placements).
   Viewer: `openrage-viewer --character` windowed follow-cam + WASD/Space (or
   `--character --headless-png docs/images/viewer-character.png`).
-  Viewer traffic uses CPU-built geometry with live and headless wgpu drawing.
+  Viewer traffic uses CPU-built procedural cars and scenery with optional four-sample anti-aliasing.
 limitations:
   - "Traffic rebuilds the combined mesh on simulation updates. No instancing."
   - "Not Rockstar pipeline parity"

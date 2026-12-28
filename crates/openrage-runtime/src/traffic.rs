@@ -1,4 +1,7 @@
 //! Fixed-step arcade road traffic for independently authored scenes.
+pub(crate) mod crowd;
+mod player;
+pub use crowd::{Behavior, Pedestrian};
 mod maneuver;
 pub(crate) mod street;
 use crate::roads::{Road, RoadError, RoadNetwork, Scene};
@@ -32,6 +35,8 @@ pub struct Driver {
     pub destination: u16,
     pub cruise: f32,
     pub yield_ticks: u64,
+    pub braking: bool,
+    reaction: u8,
     next: Option<Road>,
     pub lane: LaneState,
     pub overtakes: u32,
@@ -105,6 +110,8 @@ pub struct TrafficSystem {
     dispatched: bool,
     crossings: BTreeMap<(u16, u16), Crossing>,
     ticks: u64,
+    people: Vec<Pedestrian>,
+    controlled: Option<u16>,
 }
 
 impl TrafficSystem {
@@ -123,6 +130,9 @@ impl TrafficSystem {
         };
         for v in scene.vehicles {
             system.spawn_at(v.id, v.from, v.to, v.cruise, v.offset)?;
+        }
+        if let Some(paths) = scene.paths {
+            system.install_paths(paths)?;
         }
         system.install_signals(scene.signals)?;
         if let Some(team) = scene.wanted_patrol {
@@ -148,6 +158,9 @@ impl TrafficSystem {
         self.drivers.get(&id)
     }
     pub fn remove(&mut self, id: u16) -> Option<Driver> {
+        if self.controlled == Some(id) {
+            self.controlled = None;
+        }
         if let Some(team) = &mut self.patrol {
             team.units.retain(|unit| *unit != id);
             if team.target == id || team.units.is_empty() {
@@ -204,6 +217,8 @@ impl TrafficSystem {
             destination: to,
             cruise,
             yield_ticks: 0,
+            braking: false,
+            reaction: 0,
             next: None,
             lane: LaneState::Travel,
             overtakes: 0,
@@ -251,7 +266,10 @@ impl TrafficSystem {
     }
 
     pub(crate) fn tick_with_player(&mut self, dt: f32, player: Option<VehicleBody>) {
-        if !dt.is_finite() || dt <= 0.0 || (self.drivers.is_empty() && self.crossings.is_empty()) {
+        if !dt.is_finite()
+            || dt <= 0.0
+            || (self.drivers.is_empty() && self.crossings.is_empty() && self.people.is_empty())
+        {
             return;
         }
         // Cap catch-up after a debugger pause. Nobody needs six months of rush hour at once.
@@ -268,6 +286,8 @@ impl TrafficSystem {
             coast_drag: 0.0,
             ..Default::default()
         };
+        let player = self.bind_player(player);
+        self.walk(player);
         self.advance_crossings(player);
         self.update_lanes(player);
         let mut snapshot: Vec<_> = self
@@ -275,6 +295,21 @@ impl TrafficSystem {
             .values()
             .map(|d| {
                 let mut body = d.body;
+                if self.controlled == Some(d.id) {
+                    let f = body.forward_xy();
+                    return (
+                        0,
+                        body,
+                        Intent {
+                            turn: 0.,
+                            speed: body.speed.abs(),
+                            velocity: [f.x * body.speed, f.y * body.speed],
+                        },
+                    );
+                }
+                if let Some(plan) = self.live_intent(d) {
+                    return (u32::from(d.id) + 1, body, plan);
+                }
                 let mut plan = d.intent(&self.graph);
                 if d.lane != LaneState::Travel {
                     let road = d.next.expect("active lane");
@@ -317,7 +352,15 @@ impl TrafficSystem {
             ));
         }
         for (i, driver) in self.drivers.values_mut().enumerate() {
-            let Some(road) = driver.next else { continue };
+            if self.controlled == Some(driver.id) {
+                continue;
+            }
+            let chasing = self.pursuit.as_ref().is_some_and(|team| {
+                self.controlled == Some(team.target) && team.units.contains(&driver.id)
+            });
+            if !chasing && driver.next.is_none() {
+                continue;
+            }
             let (_, before, plan) = snapshot[i];
             let wanted = snapshot
                 .iter()
@@ -325,9 +368,24 @@ impl TrafficSystem {
                 .filter(|(j, _)| *j != i)
                 .map(|(_, other)| safe_speed(&snapshot[i], other))
                 .fold(plan.speed, f32::min);
-            let mut wanted = wanted;
-            if let Some(c) = self.crossings.get(&(road.from, road.to)) {
+            let mut wanted = wanted.min(crowd::pedestrian_limit(before, &self.people));
+            if chasing {
+                // A pursuit can leave its assigned road. Don't stop for a light three streets away.
+                for c in self.crossings.values().filter(|c| c.approaching(before)) {
+                    wanted = wanted.min(c.limit(before));
+                }
+            } else if let Some(c) = driver
+                .next
+                .and_then(|road| self.crossings.get(&(road.from, road.to)))
+            {
                 wanted = wanted.min(c.limit(before));
+            }
+            // Green means go. It still takes a moment to put down the imaginary burrito.
+            if wanted < 0.1 && before.speed < 0.1 && plan.speed > 0.5 {
+                driver.reaction = 9 + (driver.id % 12) as u8;
+            } else if driver.reaction > 0 {
+                driver.reaction -= 1;
+                wanted = 0.;
             }
             let yielding = wanted < plan.speed;
             let change = wanted - before.speed;
@@ -360,8 +418,8 @@ impl TrafficSystem {
             } else {
                 next.speed = next.speed.max(0.0);
             }
-            if driver.lane != LaneState::Travel {
-                let frame = Frame::new(&self.graph, road);
+            if !chasing && driver.lane != LaneState::Travel {
+                let frame = Frame::new(&self.graph, driver.next.expect("changing lanes"));
                 let (s, l) = frame.local(before.position);
                 let distance = next.speed * STEP;
                 let lateral_limit = (distance * 0.5).min(2.6 * STEP);
@@ -393,6 +451,7 @@ impl TrafficSystem {
                 next = before;
                 next.speed = 0.0;
             }
+            driver.braking = next.speed < before.speed - 0.01 || next.speed < 0.1;
             driver.body = next;
             driver.state = if yielding || unsafe_step {
                 driver.yield_ticks += 1;
@@ -402,6 +461,10 @@ impl TrafficSystem {
             } else {
                 DrivingState::Driving
             };
+            if chasing {
+                continue;
+            }
+            let road = driver.next.expect("road driver");
             let goal = self.graph.position(road.to).expect("validated road");
             if separation(next.position, goal) <= ARRIVAL {
                 driver.node = road.to;

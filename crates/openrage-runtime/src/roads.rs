@@ -28,6 +28,8 @@ pub enum RoadError {
     Lane(u16),
     #[error("pursuit requires distinct, present units and target with a 4-50 m gap")]
     Pursuit,
+    #[error("invalid pedestrian roster, speed or disconnected walking path")]
+    Crowd,
     #[error("invalid signal or crosswalk at road {0} -> {1}")]
     Crossing(u16, u16),
 }
@@ -43,6 +45,8 @@ pub(crate) struct Scene {
     pub wanted_patrol: Option<crate::Pursuit>,
     #[serde(default)]
     pub signals: Vec<crate::traffic::street::SignalSpec>,
+    #[serde(default)]
+    pub paths: Option<crate::traffic::crowd::Paths>,
     pub vehicles: Vec<Spawn>,
 }
 

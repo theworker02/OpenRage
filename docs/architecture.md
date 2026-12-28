@@ -40,3 +40,12 @@ windowed and headless traffic. A cached procedural road mesh is combined
 with vehicle, pedestrian and signal geometry on simulation changes.
 The character window shares its surface, event loop and mouse handling
 with this mode. See [road traffic](../research/specifications/road-traffic.md).
+
+The street renderer requests four-sample anti-aliasing for RGBA8 and BGRA8
+targets and resolves into the ordinary output view. Depth and color buffers
+resize together. Other viewer modes retain single-sample defaults. The street
+view sets a directional light and uses stylized contact shadows. Windowed
+drive mode samples keyboard input and advances physics before each 60 Hz
+gameplay step. Decorative shop rows appear on long eastbound single-lane
+signal approaches. Scenery placement is illustrative and can overlap other
+links on custom networks.

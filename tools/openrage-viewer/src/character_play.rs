@@ -239,6 +239,10 @@ impl PlayState {
         self.last_frame = Instant::now();
 
         if let Some(street) = &mut self.traffic {
+            street.controls = [
+                (self.keys.w as i8 - self.keys.s as i8) as f32,
+                (self.keys.a as i8 - self.keys.d as i8) as f32,
+            ];
             street.draw(
                 self.renderer.as_mut().unwrap(),
                 dt,
@@ -381,10 +385,13 @@ impl ApplicationHandler for PlayState {
         };
         surface.configure(&device, &config);
 
-        let mut renderer = Renderer::from_device(device, queue, format).expect("renderer");
+        let mut renderer =
+            Renderer::device_with_msaa(device, queue, format, self.traffic.is_some())
+                .expect("renderer");
         renderer.load_scene(&self.scene).expect("load scene");
         if self.traffic.is_some() {
-            window.set_title("OpenRage | Traffic | Space pause | Tab camera | C clear wanted | RMB orbit | Scroll zoom");
+            renderer.set_light_direction([0.85, 0.48, -0.56]);
+            window.set_title("OpenRage | Traffic (--drive WASD) | Space pause | Tab camera | C clear wanted | RMB orbit | Scroll zoom");
         } else {
             let mut overlay = self.bounds_overlay.clone();
             overlay.extend(vehicle_overlay(&self.phys.vehicle));
@@ -416,6 +423,7 @@ impl ApplicationHandler for PlayState {
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
+            WindowEvent::Focused(false) => self.keys = Keys::default(),
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::Resized(size) => self.resize(size.width, size.height),
             WindowEvent::RedrawRequested => {
@@ -436,6 +444,13 @@ impl ApplicationHandler for PlayState {
             } => {
                 let down = state == ElementState::Pressed;
                 if let Some(street) = &mut self.traffic {
+                    match code {
+                        KeyCode::KeyW => self.keys.w = down,
+                        KeyCode::KeyS => self.keys.s = down,
+                        KeyCode::KeyA => self.keys.a = down,
+                        KeyCode::KeyD => self.keys.d = down,
+                        _ => {}
+                    }
                     if down {
                         match code {
                             KeyCode::Space => street.paused = !street.paused,

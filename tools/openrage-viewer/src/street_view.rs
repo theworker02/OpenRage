@@ -6,6 +6,7 @@ use openrage_render::Renderer;
 use openrage_runtime::{Engine, LANE_WIDTH, Light, PoliceService, TrafficSystem, WalkState};
 use std::{io::Read, path::Path};
 
+mod detail;
 type Color = [f32; 3];
 const INK: Color = [0.018, 0.026, 0.044];
 const WHITE: Color = [0.93, 0.94, 0.88];
@@ -78,91 +79,78 @@ impl Model {
     fn block(&mut self, p: [f32; 3], size: [f32; 3], color: Color) {
         self.solid(p, size, color, 4, 1., Quat::IDENTITY);
     }
-    fn car(&mut self, paint: Color, police: bool, flash: bool, braking: bool) {
-        self.block([0., 0., 0.045], [4.35, 2.05, 0.018], INK);
-        self.block([0., 0., 0.42], [4.25, 1.79, 0.36], INK);
-        self.block([0., 0., 0.72], [4.18, 1.86, 0.5], paint);
+    fn limb(&mut self, start: Vec3, end: Vec3, width: f32, color: Color) {
+        let axis = end - start;
         self.solid(
-            [-0.18, 0., 1.21],
-            [2.8, 1.76, 0.57],
-            GLASS,
-            4,
-            0.69,
+            ((start + end) * 0.5).to_array(),
+            [width, width, axis.length() + 0.045],
+            color,
+            8,
+            0.79,
+            Quat::from_rotation_arc(Vec3::Z, axis.normalize()),
+        );
+    }
+    fn walker(&mut self, stride: f32, shirt: Color) {
+        let skin = if shirt == WHITE || shirt == RED {
+            [0.43, 0.19, 0.096]
+        } else {
+            [0.85, 0.48, 0.26]
+        };
+        // A knee bends on the recovery step. The city finally approved a second joint.
+        for side in [-1., 1.] {
+            let swing = side * stride;
+            let hip = Vec3::new(0., side * 0.105, 0.94);
+            let knee = hip + Quat::from_rotation_y(-swing - 0.1) * Vec3::NEG_Z * 0.41;
+            let ankle = knee
+                + Quat::from_rotation_y(-swing + 0.1 + (-swing).max(0.) * 0.72) * Vec3::NEG_Z * 0.4;
+            self.limb(hip, knee, 0.21, INK);
+            self.limb(knee, ankle, 0.166, INK);
+            self.solid(
+                (ankle + Vec3::new(0.055, 0., 0.)).to_array(),
+                [0.31, 0.18, 0.14],
+                WHITE,
+                8,
+                0.83,
+                Quat::IDENTITY,
+            );
+            let shoulder = Vec3::new(0., side * 0.27, 1.395);
+            let elbow = shoulder + Quat::from_rotation_y(swing + 0.18) * Vec3::NEG_Z * 0.3;
+            let wrist = elbow + Quat::from_rotation_y(swing - 0.47) * Vec3::NEG_Z * 0.27;
+            self.limb(shoulder, elbow, 0.165, shirt);
+            self.limb(elbow, wrist, 0.126, skin);
+            self.solid(
+                wrist.to_array(),
+                [0.12, 0.11, 0.15],
+                skin,
+                7,
+                0.96,
+                Quat::IDENTITY,
+            );
+        }
+        self.solid(
+            [0., 0., 1.16],
+            [0.34, 0.43, 0.61],
+            shirt,
+            8,
+            1.22,
             Quat::IDENTITY,
         );
-        self.block([-0.18, 0., 1.53], [1.98, 1.26, 0.11], paint);
-        self.block([2.105, 0., 0.63], [0.06, 1., 0.23], INK);
-        for side in [-1., 1.] {
-            for axle in [-1.34, 1.34] {
-                let tilt = Quat::from_rotation_x(std::f32::consts::FRAC_PI_2);
-                self.solid(
-                    [axle, side * 0.87, 0.39],
-                    [0.77, 0.77, 0.31],
-                    INK,
-                    12,
-                    1.,
-                    tilt,
-                );
-                self.solid(
-                    [axle, side * 1.035, 0.39],
-                    [0.45, 0.45, 0.04],
-                    STEEL,
-                    10,
-                    1.,
-                    tilt,
-                );
-            }
-            self.block([2.1, side * 0.68, 0.8], [0.06, 0.4, 0.19], [2., 1.9, 1.3]);
-            self.block(
-                [-2.1, side * 0.65, 0.79],
-                [0.06, 0.44, 0.2],
-                if braking { [3., 0.01, 0.01] } else { RED },
-            );
-            self.block([0.71, side * 0.97, 1.03], [0.19, 0.25, 0.14], paint);
-            if police {
-                self.block([-0.05, side * 0.95, 0.74], [1.87, 0.05, 0.46], WHITE);
-                self.block(
-                    [0., side * 0.35, 1.68],
-                    [0.32, 0.68, 0.18],
-                    if (side > 0.) == flash {
-                        [4., 0.01, 0.01]
-                    } else {
-                        [0.01, 0.25, 4.]
-                    },
-                );
-            }
+        self.solid(
+            [-0.18, -0.11, 0.099],
+            [1.02, 0.52, 0.016],
+            [0.13, 0.155, 0.155],
+            10,
+            1.,
+            Quat::IDENTITY,
+        );
+        self.block([-0.2, 0., 1.15], [0.14, 0.33, 0.42], STEEL);
+        if shirt == GOLD || shirt == RED {
+            self.block([0.16, 0., 1.78], [0.29, 0.31, 0.045], INK);
         }
-    }
-    fn walker(&mut self, stride: f32) {
-        let skin = [0.76, 0.41, 0.24];
-        for s in [-1., 1.] {
-            let angle = s * stride;
-            self.solid(
-                [-angle * 0.35, s * 0.115, 0.47],
-                [0.18, 0.18, 0.82],
-                INK,
-                4,
-                1.,
-                Quat::from_rotation_y(angle),
-            );
-            self.block(
-                [-angle * 0.69 + 0.04, s * 0.115, 0.1],
-                [0.29, 0.2, 0.16],
-                WHITE,
-            );
-            self.solid(
-                [angle * 0.28, s * 0.28, 1.14],
-                [0.145, 0.15, 0.59],
-                GOLD,
-                4,
-                1.,
-                Quat::from_rotation_y(-angle),
-            );
-        }
-        self.block([0., 0., 1.16], [0.34, 0.45, 0.61], GOLD);
+        self.block([0.164, 0., 1.696], [0.055, 0.27, 0.061], INK);
         self.solid(
             [0., 0., 1.64],
-            [0.36, 0.36, 0.37],
+            [0.32, 0.32, 0.37],
             skin,
             8,
             1.,
@@ -170,7 +158,7 @@ impl Model {
         );
         self.solid(
             [0., 0., 1.84],
-            [0.4, 0.4, 0.14],
+            [0.37, 0.37, 0.14],
             INK,
             8,
             0.8,
@@ -200,6 +188,17 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
             [length + 3.8, width, 0.22],
             [0.094, 0.121, 0.15],
         );
+        // Place the commercial strip behind long, eastbound single-lane approaches.
+        if r.lanes == 1
+            && length >= 42.
+            && v.y.abs() < 0.01
+            && v.x > 0.
+            && t.crossings().any(|c| c.from == r.from && c.to == r.to)
+        {
+            m.place(xy(b.x, b.y), 0.);
+            m.shops();
+            m.place(xy(a.x, a.y), v.y.atan2(v.x));
+        }
         if length > 5. {
             for side in [-1., 1.] {
                 let edge = center + side * width * 0.5;
@@ -213,15 +212,19 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
                     [length - 5., 0.075, 0.02],
                     WHITE,
                 );
+                m.pavement(length, edge, side);
                 for i in (8..length as usize)
                     .step_by(10)
                     .take_while(|i| (*i as f32) < length - 7.)
                 {
+                    if side > 0. && v.x > 0. && v.y.abs() < 0.01 && i % 20 == 8 {
+                        continue;
+                    }
                     let x = i as f32;
                     let y = edge + side * 3.8;
                     m.solid(
-                        [x - 0.45, y - 0.45, -0.012],
-                        [3.4, 3., 0.024],
+                        [x + 0.9, y + 0.55, -0.012],
+                        [4.7, 3.6, 0.024],
                         [0.095, 0.206, 0.15],
                         10,
                         1.,
@@ -235,22 +238,7 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
                         0.8,
                         Quat::IDENTITY,
                     );
-                    m.solid(
-                        [x, y, 2.7],
-                        [2.9, 2.9, 2.9],
-                        [0.079, 0.36, 0.23],
-                        7,
-                        0.39,
-                        Quat::IDENTITY,
-                    );
-                    m.solid(
-                        [x, y, 4.],
-                        [1.9, 1.9, 1.5],
-                        [0.16, 0.53, 0.3],
-                        7,
-                        0.21,
-                        Quat::IDENTITY,
-                    );
+                    m.canopy(x, y);
                 }
             }
         }
@@ -313,6 +301,8 @@ pub(super) struct Street {
     engine: Engine,
     base: Model,
     pub paused: bool,
+    pub controls: [f32; 2],
+    elapsed: f64,
     pub distance: f32,
     focus: usize,
 }
@@ -325,6 +315,10 @@ impl Street {
     }
     fn target(&self) -> Vec3 {
         let t = &self.engine.traffic;
+        if self.focus == 0 && t.controlled_vehicle().is_some() {
+            let p = self.engine.physics.vehicle.position;
+            return xy(p.x, p.y);
+        }
         if self.focus > 0 {
             let p = t.drivers().nth(self.focus - 1).unwrap().body.position;
             return xy(p.x, p.y);
@@ -357,7 +351,18 @@ impl Street {
                 color,
                 police,
                 t.simulation_ticks() % 40 < 20,
-                d.body.speed < 0.2,
+                d.braking || d.body.speed.abs() < 0.1,
+            );
+        }
+        for p in t.pedestrians() {
+            m.place(xy(p.position.x, p.position.y), p.heading);
+            m.walker(
+                if p.behavior == openrage_runtime::Behavior::Resting {
+                    0.
+                } else {
+                    p.stride.sin() * 0.52
+                },
+                [BLUE, WHITE, RED, GOLD, [0.18, 0.78, 0.46]][p.id as usize % 5],
             );
         }
         for c in t.crossings() {
@@ -398,11 +403,14 @@ impl Street {
                         0.
                     },
                 );
-                m.walker(if c.walk == Some(WalkState::Crossing) {
-                    (t.simulation_ticks() as f32 * 0.17).sin() * 0.52
-                } else {
-                    0.
-                });
+                m.walker(
+                    if c.walk == Some(WalkState::Crossing) {
+                        (t.simulation_ticks() as f32 * 0.17).sin() * 0.52
+                    } else {
+                        0.
+                    },
+                    GOLD,
+                );
             }
         }
         m.mesh
@@ -417,7 +425,16 @@ impl Street {
     ) -> Result<()> {
         if !self.paused {
             let tick = self.engine.traffic.simulation_ticks();
-            self.engine.tick_gameplay(dt);
+            self.elapsed += f64::from(dt) * 60.;
+            while self.elapsed >= 1. {
+                self.elapsed -= 1.;
+                if self.engine.traffic.controlled_vehicle().is_some() {
+                    let phys = &mut self.engine.physics;
+                    phys.vehicle.on_ground = true;
+                    phys.step_vehicle(self.controls[0], self.controls[1], 1. / 60., &[]);
+                }
+                self.engine.tick_gameplay(1. / 60.);
+            }
             if self.engine.traffic.simulation_ticks() != tick {
                 r.upload_mesh(&self.mesh())?;
             }
@@ -439,6 +456,9 @@ pub(super) fn run(path: &Path, args: &super::Args) -> Result<()> {
     );
     let mut engine = Engine::new(Default::default());
     engine.traffic = TrafficSystem::from_json(&json)?;
+    if args.drive {
+        engine.drive_patrol_target()?;
+    }
     if let Some(level) = args.wanted {
         ensure!(
             engine.traffic.has_patrol(),
@@ -463,6 +483,8 @@ pub(super) fn run(path: &Path, args: &super::Args) -> Result<()> {
         base,
         focus: 0,
         paused: false,
+        controls: [0.; 2],
+        elapsed: 0.,
         distance: args.distance.unwrap_or(31.).clamp(1.5, 40.),
     };
     let mut texture = TextureImage::checker("street", 1);
@@ -480,7 +502,8 @@ pub(super) fn run(path: &Path, args: &super::Args) -> Result<()> {
             (1..=4096).contains(&args.width) && (1..=4096).contains(&args.height),
             "image dimensions must be 1 to 4096"
         );
-        let mut renderer = Renderer::new_headless()?;
+        let mut renderer = Renderer::headless_with_msaa(true)?;
+        renderer.set_light_direction([0.85, 0.48, -0.56]);
         renderer.load_scene(&scene)?;
         renderer
             .camera
@@ -516,6 +539,8 @@ mod tests {
             base,
             focus: 0,
             paused: false,
+            controls: [0.; 2],
+            elapsed: 0.,
             distance: 31.,
         };
         let first = street.mesh();

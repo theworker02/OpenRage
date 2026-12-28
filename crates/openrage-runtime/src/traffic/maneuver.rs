@@ -85,6 +85,10 @@ impl TrafficSystem {
         let route_speed = self.drivers[&team.target].cruise;
         for id in &team.units {
             let d = self.drivers.get_mut(id).unwrap();
+            if self.controlled == Some(team.target) {
+                d.lane = LaneState::Travel;
+                d.passing = None;
+            }
             d.original_destination = Some(d.destination);
             d.destination = destination;
             d.pursuit_route_speed = Some(route_speed);
@@ -219,7 +223,11 @@ impl TrafficSystem {
         let ids: Vec<_> = self
             .drivers
             .values()
-            .filter(|d| d.next.is_some_and(|r| r.lanes == 2))
+            .filter(|d| {
+                self.controlled != Some(d.id)
+                    && d.next.is_some_and(|r| r.lanes == 2)
+                    && self.live_intent(d).is_none()
+            })
             .map(|d| d.id)
             .collect();
         for id in ids {

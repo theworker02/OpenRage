@@ -315,6 +315,14 @@ cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_
 
 Watch the walkers clear the zebra crossings, the patrol activate after five seconds and eastbound traffic leave on green. Press **Space** to pause, **Tab** to switch cars, **C** to clear wanted status and **Esc** to quit. Hold the right mouse button to orbit and scroll to zoom. Omit `--wanted 3` to compare ordinary traffic.
 
+### Drive the pursuit target
+
+```sh
+cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_city.json --drive --wanted 3 --distance 18
+```
+
+Use **W/S** for throttle and brake/reverse, **A/D** to steer. The player starts in the white car. The lead patrol follows its live movement after dispatch and backup tracks the lead. **C** releases the patrol while you keep driving. Ten sidewalk pedestrians plan paths around the block alongside the two signal-controlled walkers. Buildings and street furniture are scenery without collision.
+
 ### Watch an overtake and a police pursuit
 
 ```sh

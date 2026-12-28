@@ -41,6 +41,9 @@ struct Args {
     /// Run an authored traffic JSON scene with the live game runtime.
     #[arg(long,conflicts_with_all=["character","world","demo","path","skin_gpu","skeleton","collision","stream_camera"])]
     traffic: Option<PathBuf>,
+    /// Take the wanted target's wheel with WASD.
+    #[arg(long, requires = "traffic")]
+    drive: bool,
     /// Queue a patrol response for a scene with a wanted_patrol roster.
     #[arg(long,requires="traffic",value_parser=clap::value_parser!(u8).range(1..=5))]
     wanted: Option<u8>,

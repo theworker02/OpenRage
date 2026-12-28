@@ -50,6 +50,7 @@ consumes the request and starts coordinated following. Dispatch gates and
 delays still apply. All eligible levels use the same assigned vehicles.
 Clearing wanted status or disabling player or patrol dispatch releases the
 active dispatched team. Explicit scripted pursuits remain independent.
+The optional `--drive` mode hands the target vehicle to the player.
 Missing rosters and non-patrol services leave requests available to the host.
 See the [city fixture and controls](road-traffic.md#native-3d-and-signal-control).
 

@@ -26,7 +26,8 @@ pub mod wanted;
 pub mod weather;
 pub use roads::{Road, RoadError, RoadNetwork};
 pub use traffic::{
-    Crossing, Driver, DrivingState, LANE_WIDTH, LaneState, Light, Pursuit, TrafficSystem, WalkState,
+    Behavior, Crossing, Driver, DrivingState, LANE_WIDTH, LaneState, Light, Pedestrian, Pursuit,
+    TrafficSystem, WalkState,
 };
 pub use wanted::{DispatchRequest, PoliceService, WantedSystem};
 

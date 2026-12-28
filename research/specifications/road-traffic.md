@@ -130,10 +130,51 @@ crosswalk state machine without general sidewalk routing or crowd avoidance.
 Use `wanted_patrol` instead of `pursuit` with the same roster fields to wait
 for a [wanted response](wanted-dispatch.md). The viewer's `--wanted` queues
 a patrol report. The target represents the wanted vehicle in this authored
-scene. Only one team is supported. There is no direct binding to a manually
-controlled player, incident-owned units, interception tactics or static
-scenery collision. Tight turns, blocked merges and opposing traffic can
-stall. All assets are original synthetic geometry.
+scene. Only one team is supported. Incident-owned units, interception
+tactics and static scenery collision remain outside the model. Tight turns,
+blocked merges and opposing traffic can stall. All geometry is original.
+
+## Drive a live target
+
+```sh
+cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_city.json --drive --wanted 3 --distance 18
+```
+
+W accelerates, S brakes and reverses, A and D steer. Space pauses, Tab cycles
+camera targets, and C ends the wanted response. For an immediate chase use
+`--animation-time 5.5`. The headless mode has no keyboard input.
+
+`Engine::drive_patrol_target()` transfers the roster target to the existing
+vehicle controller. Its traffic ID mirrors the physics pose without adding
+a duplicate obstacle. A host must advance the vehicle before gameplay.
+The lead predicts the target's position up to 0.75 s ahead. Each backup
+tracks the unit in front. Police use local steering, approach-aware lights
+and gap checks. The pursuit can leave the road and will not find a way
+around buildings. Clearing wanted status restores scripted destinations.
+Ordinary drivers wait 9 to 20 ticks to restart after a stop, show brake
+lamps during braking and slow for pedestrians directly ahead.
+
+## Pedestrian paths
+
+The optional scene field `paths` accepts an independent graph. For example,
+
+```json
+{"paths":{"nodes":[{"id":1,"x":0,"y":3},{"id":2,"x":8,"y":3},{"id":3,"x":8,"y":12}],
+ "links":[[1,2],[2,3]],"people":[{"id":4,"from":1,"to":3,"speed":1.3}]}}
+```
+
+Use up to 256 nodes, 1024 bidirectional links at least 3 m long, and 96
+people with distinct IDs and speeds from 0.6 to 2.4 m/s. Start positions
+must be at least 0.7 m apart. Unreachable trips are rejected. The minimum
+distance route is computed at load. People walk it in both directions,
+pause at endpoints, sidestep neighbours and evade predicted vehicle paths.
+The viewer animates strides from travelled distance. Read current goals
+and behavior via `TrafficSystem::pedestrians()` and `Pedestrian::waypoint()`.
+
+Place paths on walkable terrain. There is no inferred navigation mesh,
+crowd deadlock solver or dynamic path replanning. Signal-controlled walkers
+are separate. Path walkers do not automatically obey a light if routed
+across a road. Avoidance cannot prevent deliberate player impacts.
 
 ## Public evidence and unknowns
 
@@ -164,3 +205,8 @@ The signal override page explicitly separates visual changes from NPC
 behavior. The shared signal controller, phase lengths, braking policy,
 walk checks and dispatch mapping are original OpenRage rules. Public task
 descriptions provide no evidence of equivalent internal algorithms.
+
+Pedestrian steering and pursuit draw on [Craig Reynolds' steering behaviors](https://www.red3d.com/cwr/steer/gdc99/).
+CitizenFX also documents [fleeing a position](https://github.com/citizenfx/natives/blob/master/TASK/TaskSmartFleeCoord.md).
+Neither source establishes retail prediction horizons, path costs, controls
+or crowd spacing. These are local choices.

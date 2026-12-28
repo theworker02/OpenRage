@@ -57,6 +57,9 @@ pub struct Renderer {
     bind_group: Option<wgpu::BindGroup>,
     uniform_buf: wgpu::Buffer,
     color_format: wgpu::TextureFormat,
+    light: [f32; 4],
+    samples: u32,
+    msaa: Option<wgpu::TextureView>,
     depth_format: wgpu::TextureFormat,
     depth_tex: Option<(wgpu::Texture, u32, u32)>,
     overlay_pipeline: wgpu::RenderPipeline,
@@ -67,6 +70,9 @@ pub struct Renderer {
 
 impl Renderer {
     pub fn new_headless() -> Result<Self> {
+        Self::headless_with_msaa(false)
+    }
+    pub fn headless_with_msaa(enabled: bool) -> Result<Self> {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all(),
             ..Default::default()
@@ -89,7 +95,7 @@ impl Renderer {
         ))
         .map_err(|e| RenderError::Wgpu(format!("device: {e}")))?;
 
-        Self::from_device(device, queue, wgpu::TextureFormat::Rgba8UnormSrgb)
+        Self::device_with_msaa(device, queue, wgpu::TextureFormat::Rgba8UnormSrgb, enabled)
     }
 
     pub fn device(&self) -> &wgpu::Device {
@@ -100,6 +106,13 @@ impl Renderer {
         &self.queue
     }
 
+    /// Direction of incident light in the world coordinate frame.
+    pub fn set_light_direction(&mut self, direction: [f32; 3]) {
+        let [x, y, z] = direction;
+        if x.hypot(y).hypot(z).is_finite() && x.hypot(y).hypot(z) > 1e-5 {
+            self.light = [x, y, z, 0.];
+        }
+    }
     pub fn color_format(&self) -> wgpu::TextureFormat {
         self.color_format
     }
@@ -109,6 +122,26 @@ impl Renderer {
         queue: wgpu::Queue,
         color_format: wgpu::TextureFormat,
     ) -> Result<Self> {
+        Self::device_with_msaa(device, queue, color_format, false)
+    }
+    pub fn device_with_msaa(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        color_format: wgpu::TextureFormat,
+        enabled: bool,
+    ) -> Result<Self> {
+        let samples = if enabled
+            && matches!(
+                color_format,
+                wgpu::TextureFormat::Rgba8UnormSrgb
+                    | wgpu::TextureFormat::Bgra8UnormSrgb
+                    | wgpu::TextureFormat::Bgra8Unorm
+                    | wgpu::TextureFormat::Rgba8Unorm
+            ) {
+            4
+        } else {
+            1
+        };
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("openrage-lit"),
             source: wgpu::ShaderSource::Wgsl(SHADER.into()),
@@ -196,7 +229,10 @@ impl Renderer {
                 stencil: Default::default(),
                 bias: Default::default(),
             }),
-            multisample: wgpu::MultisampleState::default(),
+            multisample: wgpu::MultisampleState {
+                count: samples,
+                ..Default::default()
+            },
             multiview: None,
             cache: None,
         });
@@ -279,7 +315,10 @@ impl Renderer {
                 stencil: Default::default(),
                 bias: Default::default(),
             }),
-            multisample: wgpu::MultisampleState::default(),
+            multisample: wgpu::MultisampleState {
+                count: samples,
+                ..Default::default()
+            },
             multiview: None,
             cache: None,
         });
@@ -303,6 +342,9 @@ impl Renderer {
             uniform_buf,
             color_format,
             depth_format,
+            light: [-0.4, -1., -0.3, 0.],
+            samples,
+            msaa: None,
             depth_tex: None,
             overlay_pipeline,
             overlay_bind_group,
@@ -355,12 +397,26 @@ impl Renderer {
                     depth_or_array_layers: 1,
                 },
                 mip_level_count: 1,
-                sample_count: 1,
+                sample_count: self.samples,
                 dimension: wgpu::TextureDimension::D2,
                 format: self.depth_format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
                 view_formats: &[],
             });
+            // Color and depth retire together on resize. Mismatched samples upset the coroner.
+            if self.samples > 1 {
+                let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+                    label: Some("multisampled color"),
+                    size: depth.size(),
+                    mip_level_count: 1,
+                    sample_count: self.samples,
+                    dimension: wgpu::TextureDimension::D2,
+                    format: self.color_format,
+                    usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                    view_formats: &[],
+                });
+                self.msaa = Some(texture.create_view(&Default::default()));
+            }
             self.depth_tex = Some((depth, width, height));
         }
         self.depth_tex
@@ -388,7 +444,7 @@ impl Renderer {
         let vp = self.camera.view_proj(aspect);
         let uniforms = Uniforms {
             view_proj: vp.to_cols_array_2d(),
-            light_dir: [-0.4, -1.0, -0.3, 0.0],
+            light_dir: self.light,
             ambient: [0.25, 0.25, 0.28, 1.0],
         };
         self.queue
@@ -405,8 +461,8 @@ impl Renderer {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: color_view,
-                    resolve_target: None,
+                    view: self.msaa.as_ref().unwrap_or(color_view),
+                    resolve_target: self.msaa.as_ref().map(|_| color_view),
                     ops: wgpu::Operations {
                         load: wgpu::LoadOp::Clear(wgpu::Color {
                             r: 0.08,

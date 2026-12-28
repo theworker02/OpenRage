@@ -1,0 +1,17 @@
+id: src.reynolds-steering
+title: Steering Behaviors For Autonomous Characters
+url: https://www.red3d.com/cwr/steer/gdc99/
+kind: article
+commit: null
+version: "GDC 1999"
+retrieved: "2026-12-28"
+http_status: 200
+license: "Author copyright"
+redistribution: "Citation only"
+paths: []
+topics: [steering, pursuit, avoidance]
+limitations:
+  - General methods only. No commercial engine observations.
+derived_from: []
+related: []
+notes: Craig Reynolds on local steering and prediction.
