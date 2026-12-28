@@ -45,3 +45,31 @@ fn refuse_unknown_closures_and_excessive_durations() {
         assert!(run.stdout.is_empty());
     }
 }
+
+#[test]
+fn offline_export_preserves_simulation_and_refuses_overwrites() {
+    let path = std::env::temp_dir().join(format!(
+        "openrage-replay-{}-{}.html",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let name = path.to_str().unwrap();
+    assert!(
+        !replay(&["--seconds", "61", "--html", name])
+            .status
+            .success()
+    );
+    let result = replay(&["--seconds", "3", "--html", name]);
+    assert!(result.status.success());
+    assert_eq!(result.stdout, replay(&["--seconds", "3"]).stdout);
+    let html = std::fs::read_to_string(&path).unwrap();
+    assert!(html.contains("frames:[[["));
+    assert_eq!(html.matches("'Travel'").count(), 2 * 61);
+    assert!(!html.contains("/*SCENE*/"));
+    assert!(!replay(&["--html", name]).status.success());
+    assert_eq!(html, std::fs::read_to_string(&path).unwrap());
+    std::fs::remove_file(path).unwrap();
+}

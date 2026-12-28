@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenRage / Traffic replay</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1280px;background:#101417;color:#eef1ec;font:16px system-ui}
+header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between}header{margin-bottom:24px}b{font-weight:900;font-style:italic;letter-spacing:-1px;font-size:26px}
+em{color:#ffae35}small,output,footer{font:13px monospace;color:#b2c3c4}small{letter-spacing:2px}
+canvas{display:block;width:100%;height:clamp(320px,49vh,650px);background:#192728;border-radius:12px}
+nav{margin:20px 0}button,select{font:inherit;padding:10px 14px;color:inherit;background:#242e32;border:1px solid #405054;border-radius:7px;cursor:pointer}
+button:hover,select:hover{border-color:#ffae35}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffae35}
+#play{color:#171717;background:#ffae35;min-width:95px;font-weight:700}input{accent-color:#ffae35;flex:1;min-width:120px}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #2b3437;padding:12px 5px}th{color:#a4b3b9;font-weight:500;font-size:14px}
+td:last-child,th:last-child{text-align:right}footer{margin-top:24px}
+@media(max-width:650px){body{font-size:13px}nav{gap:8px}input{order:4;min-width:100%}th{font-size:12px}button,select{padding:10px 6px}td,th{padding:10px 2px}small{font-size:11px}}
+</style>
+<header><div><b>OPEN<em>RAGE</em></b> &nbsp; <small>TRAFFIC REPLAY</small></div>
+<select id="camera" aria-label="Camera"><option value="-1">Fleet camera</option><option value="-2">Full network</option></select></header>
+<canvas id="view" aria-label="Top-down road traffic. Vehicle details are in the table below."></canvas>
+<nav aria-label="Replay controls"><button id="play">Play</button>
+<input type="range" id="time" aria-label="Replay frame" min="0" value="0">
+<output id="clock"></output>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25x</option><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></nav>
+<table><thead><tr><th>Vehicle</th><th>Motion</th><th>Lane</th><th>Passes</th><th>km/h</th></tr></thead><tbody id="rows"></tbody></table>
+<footer><span>Local simulation &nbsp; / &nbsp; 60 Hz</span><span>Replay &nbsp; / &nbsp; 20 fps</span></footer>
+<script>
+'use strict';
+const {roads,cars,frames,width}=/*SCENE*/;
+const el=id=>document.getElementById(id),canvas=el('view'),ctx=canvas.getContext('2d');
+const time=el('time'),play=el('play'),camera=el('camera'),end=frames.length-1;
+time.max=end;
+const colors=cars.map(([,role],i)=>role==='Target'?'#ff7056':role==='Civilian'?['#7de2bc','#ffc15e','#bd9af7'][i%3]:'#80bdff');
+cars.forEach(([id,role],i)=>camera.add(new Option('Follow '+role+' '+id,i)));
+function box(x,y,w,h,color){
+  ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+function road([x,y,u,v,n]){
+  const length=Math.hypot(u-x,v-y),half=width/2;
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v-y,u-x));
+  box(0,-half-.6,length,n*width+1.2,'#53615e');
+  box(0,-half,length,n*width,'#333e45');
+  box(0,-half+.18,length,.09,'#d3d7cb');
+  box(0,n*width-half-.27,length,.09,'#ffc15e');
+  if(n===2){
+    ctx.setLineDash([3,4]);ctx.lineWidth=.11;ctx.strokeStyle='#d3d7cb';
+    ctx.beginPath();ctx.moveTo(0,half);ctx.lineTo(length,half);ctx.stroke();
+  }
+  ctx.restore();
+}
+function vehicle([x,y,yaw,,,,state],i){
+  const police=['Lead','Backup'].includes(cars[i][1]),paint=colors[i];
+  ctx.save();ctx.translate(x,y);ctx.rotate(yaw-Math.PI/2);
+  box(-1.95,-1.02,4.35,2.08,'#10171ba0');
+  for(const side of [-1,1]){
+    for(const axle of [-1.32,1.32])box(axle-.38,side*.87-.16,.76,.32,'#111519');
+  }
+  ctx.fillStyle=police?'#e8f2f4':paint;ctx.beginPath();ctx.roundRect(-2.1,-.9,4.2,1.8,.38);ctx.fill();
+  box(-1.4,-.78,2.58,1.56,'#132633');box(-.81,-.69,1.31,1.38,police?'#233852':paint);
+  for(const y of [-.66,.33]){
+    box(1.88,y,.18,.33,'#fffce0');box(-2.08,y,.18,.33,state==='Yielding'?'#ff382b':'#991f22');
+  }
+  if(police){
+    box(-.25,-.74,.33,.74,'#ff485b');box(-.25,0,.33,.74,'#268cff');
+  }
+  ctx.restore();
+}
+function draw(){
+  const frame=frames[+time.value],mode=+camera.value;
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);
+  if(!w||!h)return;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const points=mode>=0?[frame[mode]]:frame.slice();
+  if(mode===-2)for(const [x,y,u,v] of roads)points.push([x,y],[u,v]);
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const left=Math.min(...xs),right=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
+  const scale=Math.min(w/Math.max(mode>=0?26:46,right-left+14),h/(top-bottom+16));
+  const ox=w/2-(left+right)*scale/2,oy=h/2+(top+bottom)*scale/2;
+  for(let x=ox%(10*scale);x<w;x+=10*scale)box(x,0,1,h,'#203032');
+  for(let y=oy%(10*scale);y<h;y+=10*scale)box(0,y,w,1,'#203032');
+  ctx.save();ctx.translate(ox,oy);ctx.scale(scale,-scale);
+  roads.forEach(road);frame.forEach(vehicle);ctx.restore();
+  ctx.font='bold 12px monospace';ctx.textAlign='center';
+  frame.forEach(([x,y],i)=>{
+    const a=ox+x*scale,b=oy-y*scale-1.4*scale;
+    box(a-22,b-16,44,17,'#101417');ctx.fillStyle=colors[i];ctx.fillText('#'+cars[i][0],a,b-4);
+  });
+  el('clock').textContent=(time.value/20).toFixed(2)+' / '+end/20+' s';
+  el('rows').innerHTML=frame.map(([,,,speed,lane,passes,state],i)=>
+    '<tr><td style="color:'+colors[i]+'">'+cars[i][1]+' '+cars[i][0]+'</td><td>'+state+'</td><td>'+
+    (lane==='MovingOut'?'Moving out':lane)+'</td><td>'+passes+'</td><td>'+Math.round(speed*3.6)+'</td></tr>').join('');
+}
+let running=false,last=0,position=0;
+function toggle(active){
+  running=active;play.textContent=running?'Pause':+time.value===end?'Replay':'Play';
+  last=performance.now();position=+time.value;
+}
+function advance(now){
+  if(running){
+    position=Math.min(end,position+(now-last)*.02*+el('rate').value);last=now;
+    if(Math.floor(position)!==+time.value){time.value=Math.floor(position);draw();}
+    if(position===end)toggle(false);
+  }
+  requestAnimationFrame(advance);
+}
+play.onclick=()=>{if(+time.value===end){time.value=0;draw();}toggle(!running);};
+time.oninput=()=>{toggle(false);draw();};
+camera.onchange=draw;window.onresize=draw;
+play.disabled=time.disabled=end===0;
+draw();requestAnimationFrame(advance);
+</script></html>

@@ -18,7 +18,11 @@ paths:
   - MISC/SetIncidentRequestedUnits.md
   - MISC/DeleteIncident.md
   - MISC/IsIncidentValid.md
+  - PATHFIND/GetClosestRoad.md
   - TASK/TaskVehicleChase.md
+  - TASK/SetTaskVehicleChaseIdealPursuitDistance.md
+  - TASK/SetTaskVehicleChaseBehaviorFlag.md
+  - VEHICLE/SetVehicleSiren.md
   - TASK/TaskVehicleDriveToCoordLongrange.md
   - TASK/TaskFollowNavMeshToCoord.md
   - PLAYER/SetPlayerWantedLevel.md

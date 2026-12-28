@@ -253,3 +253,181 @@ fn bound_input_size_work_and_fixed_step_catch_up() {
         b.driver(10).unwrap().body.position
     );
 }
+
+const HIGHWAY: &str = include_str!("../../../tests/fixtures/world/traffic_pursuit.json");
+
+#[test]
+fn passes_once_and_returns_without_cutting_off_the_leader() {
+    use openrage_runtime::LaneState::*;
+    let mut t = TrafficSystem::from_json(HIGHWAY).unwrap();
+    let mut states = vec![Travel];
+    for _ in 0..720 {
+        t.tick(1. / 60.);
+        let slow = t.driver(1).unwrap().body.position;
+        let car = t.driver(2).unwrap();
+        let pos = car.body.position;
+        assert!((pos.x - slow.x).hypot(pos.y - slow.y) >= 2.5);
+        if states.last() != Some(&car.lane) {
+            states.push(car.lane);
+            if car.lane == Returning {
+                assert!(pos.x - slow.x >= 8.);
+            }
+        }
+    }
+    assert_eq!(states, [Travel, MovingOut, Passing, Returning, Travel]);
+    let car = t.driver(2).unwrap();
+    assert!(car.body.position.y.abs() < 0.01);
+    assert_eq!(car.overtakes, 1);
+    let mut coarse = TrafficSystem::from_json(HIGHWAY).unwrap();
+    for _ in 0..12 {
+        coarse.tick(1.);
+    }
+    for d in t.drivers() {
+        assert_eq!(d.body.position, coarse.driver(d.id).unwrap().body.position);
+    }
+}
+
+#[test]
+fn reservations_reject_single_lane_and_blocked_merges() {
+    let mut t = TrafficSystem::from_json(HIGHWAY).unwrap();
+    assert!(crossing().request_lane(10, true).is_err());
+    t.spawn_at(3, 1, 2, 12., 20.).unwrap();
+    t.request_lane(2, true).unwrap();
+    assert!(t.request_lane(3, true).is_err());
+    for _ in 0..180 {
+        t.tick(1. / 60.);
+    }
+    assert_eq!(
+        t.driver(2).unwrap().lane,
+        openrage_runtime::LaneState::Passing
+    );
+    let s = t.driver(2).unwrap().body.position.x;
+    t.remove(1);
+    t.remove(3);
+    t.spawn_at(4, 1, 2, 12., s).unwrap();
+    assert!(t.request_lane(2, false).is_err());
+    t.remove(4);
+    t.request_lane(2, false).unwrap();
+    for _ in 0..3 {
+        t.tick(1.);
+    }
+    assert_eq!(t.driver(2).unwrap().overtakes, 0);
+}
+
+#[test]
+fn vanished_leader_does_not_award_a_posthumous_pass() {
+    let mut t = TrafficSystem::from_json(HIGHWAY).unwrap();
+    t.tick(1.);
+    t.remove(1);
+    t.spawn_at(1, 1, 2, 4., 0.).unwrap();
+    for _ in 0..6 {
+        t.tick(1.);
+    }
+    let d = t.driver(2).unwrap();
+    assert_eq!(d.lane, openrage_runtime::LaneState::Travel);
+    assert_eq!(d.overtakes, 0);
+}
+
+#[test]
+fn pursuit_holds_spacing_promotes_backup_and_releases_on_target_loss() {
+    let mut t = TrafficSystem::from_json(HIGHWAY).unwrap();
+    for _ in 0..10 {
+        t.tick(1.);
+    }
+    let gap = |t: &TrafficSystem, a, b| {
+        t.driver(a).unwrap().body.position.x - t.driver(b).unwrap().body.position.x
+    };
+    assert!((gap(&t, 10, 11) - 9.).abs() < 0.1);
+    assert!((gap(&t, 11, 12) - 9.).abs() < 0.1);
+    t.remove(11);
+    assert_eq!(t.pursuit().unwrap().units, [12]);
+    for _ in 0..7 {
+        t.tick(1.);
+    }
+    assert!((gap(&t, 10, 12) - 9.).abs() < 0.1);
+    t.remove(10);
+    assert!(t.pursuit().is_none());
+    t.tick(1.);
+    assert!(t.driver(12).unwrap().body.speed > 10.);
+}
+
+#[test]
+fn pursuit_replans_at_nodes_and_invalid_replacement_is_atomic() {
+    use openrage_runtime::Pursuit;
+    let mut t = crossing();
+    let original = t.driver(20).unwrap().destination;
+    t.begin_pursuit(Pursuit {
+        target: 10,
+        units: vec![20],
+        gap: 7.,
+    })
+    .unwrap();
+    assert_eq!(
+        t.driver(20).unwrap().destination,
+        t.driver(10).unwrap().destination
+    );
+    assert!(
+        t.begin_pursuit(Pursuit {
+            target: 20,
+            units: vec![20],
+            gap: 9.
+        })
+        .is_err()
+    );
+    assert_eq!(t.pursuit().unwrap().target, 10);
+    t.end_pursuit();
+    assert_eq!(t.driver(20).unwrap().destination, original);
+}
+
+#[test]
+fn validates_road_geometry_offsets_and_unit_roster() {
+    for (a, b) in [
+        ("\"lanes\":2", "\"lanes\":3"),
+        ("\"offset\":25", "\"offset\":42"),
+        ("\"offset\":25", "\"offset\":220"),
+        ("[11,12]", "[11,11]"),
+        ("[11,12]", "[]"),
+        ("[11,12]", "[11,90]"),
+        ("\"gap\":9", "\"gap\":-1"),
+    ] {
+        assert!(
+            TrafficSystem::from_json(&HIGHWAY.replace(a, b)).is_err(),
+            "{b}"
+        );
+    }
+}
+
+#[test]
+fn police_match_the_targets_fork_even_when_their_own_fastest_path_differs() {
+    let mut scene: Value = serde_json::from_str(CROSSING).unwrap();
+    scene["vehicles"] = json!([
+       {"id":10,"from":1,"to":4,"cruise":4,"offset":12},
+       {"id":20,"from":1,"to":4,"cruise":8}
+    ]);
+    let mut t = TrafficSystem::from_json(&scene.to_string()).unwrap();
+    assert_eq!(t.driver(10).unwrap().next_node(), Some(7));
+    assert_eq!(t.driver(20).unwrap().next_node(), Some(2));
+    t.begin_pursuit(openrage_runtime::Pursuit {
+        target: 10,
+        units: vec![20],
+        gap: 8.,
+    })
+    .unwrap();
+    assert_eq!(t.driver(20).unwrap().next_node(), Some(7));
+    t.end_pursuit();
+    assert_eq!(t.driver(20).unwrap().next_node(), Some(2));
+}
+
+#[test]
+fn a_driver_returns_before_a_junction_even_without_a_pass_target() {
+    let mut t = TrafficSystem::from_json(HIGHWAY).unwrap();
+    t.remove(1);
+    t.request_lane(2, true).unwrap();
+    for _ in 0..22 {
+        t.tick(1.);
+    }
+    let driver = t.driver(2).unwrap();
+    assert_eq!(driver.lane, openrage_runtime::LaneState::Travel);
+    assert_eq!(driver.state, DrivingState::Arrived);
+    assert_eq!(driver.overtakes, 0);
+}

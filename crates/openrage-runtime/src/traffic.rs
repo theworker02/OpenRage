@@ -1,5 +1,8 @@
 //! Fixed-step arcade road traffic for independently authored scenes.
+mod maneuver;
 use crate::roads::{Road, RoadError, RoadNetwork, Scene};
+use maneuver::Frame;
+pub use maneuver::{LANE_WIDTH, LaneState, Pursuit};
 use openrage_core::Vec3;
 use openrage_physics::{VehicleBody, VehicleController};
 use std::collections::BTreeMap;
@@ -28,6 +31,12 @@ pub struct Driver {
     pub cruise: f32,
     pub yield_ticks: u64,
     next: Option<Road>,
+    pub lane: LaneState,
+    pub overtakes: u32,
+    passing: Option<u16>,
+    merge_requested: bool,
+    original_destination: Option<u16>,
+    pursuit_route_speed: Option<f32>,
 }
 
 impl Driver {
@@ -37,7 +46,12 @@ impl Driver {
 
     fn choose_road(&mut self, graph: &RoadNetwork) {
         self.next = graph
-            .route(self.node, self.destination, self.cruise)
+            // Use the target's cost model at forks. A faster shortcut makes a spectacular solo chase.
+            .route(
+                self.node,
+                self.destination,
+                self.pursuit_route_speed.unwrap_or(self.cruise),
+            )
             .expect("driver endpoints and cruise were validated")
             .and_then(|r| r.first().copied());
         self.state = if self.node == self.destination {
@@ -84,6 +98,7 @@ pub struct TrafficSystem {
     graph: RoadNetwork,
     drivers: BTreeMap<u16, Driver>,
     accumulator: f64,
+    pursuit: Option<Pursuit>,
 }
 
 impl TrafficSystem {
@@ -101,7 +116,10 @@ impl TrafficSystem {
             ..Default::default()
         };
         for v in scene.vehicles {
-            system.spawn(v.id, v.from, v.to, v.cruise)?;
+            system.spawn_at(v.id, v.from, v.to, v.cruise, v.offset)?;
+        }
+        if let Some(team) = scene.pursuit {
+            system.begin_pursuit(team)?;
         }
         Ok(system)
     }
@@ -116,10 +134,32 @@ impl TrafficSystem {
         self.drivers.get(&id)
     }
     pub fn remove(&mut self, id: u16) -> Option<Driver> {
+        if let Some(team) = &mut self.pursuit {
+            team.units.retain(|unit| *unit != id);
+            if team.target == id || team.units.is_empty() {
+                self.end_pursuit();
+            }
+        }
+        for d in self.drivers.values_mut() {
+            if d.passing == Some(id) {
+                d.passing = None;
+                d.merge_requested = true;
+            }
+        }
         self.drivers.remove(&id)
     }
 
     pub fn spawn(&mut self, id: u16, from: u16, to: u16, cruise: f32) -> Result<(), RoadError> {
+        self.spawn_at(id, from, to, cruise, 0.)
+    }
+    pub fn spawn_at(
+        &mut self,
+        id: u16,
+        from: u16,
+        to: u16,
+        cruise: f32,
+        offset: f32,
+    ) -> Result<(), RoadError> {
         if self.drivers.len() >= 64 {
             return Err(RoadError::Size);
         }
@@ -127,10 +167,8 @@ impl TrafficSystem {
         self.graph.position(to)?;
         if !(0.5..=14.).contains(&cruise)
             || self.drivers.contains_key(&id)
-            || self
-                .drivers
-                .values()
-                .any(|d| separation(d.body.position, position) < SEPARATION)
+            || !offset.is_finite()
+            || offset < 0.
         {
             return Err(RoadError::Vehicle(id));
         }
@@ -147,8 +185,28 @@ impl TrafficSystem {
             cruise,
             yield_ticks: 0,
             next: None,
+            lane: LaneState::Travel,
+            overtakes: 0,
+            passing: None,
+            merge_requested: false,
+            original_destination: None,
+            pursuit_route_speed: None,
         };
         driver.choose_road(&self.graph);
+        if offset > 0. {
+            let frame = Frame::new(&self.graph, driver.next.ok_or(RoadError::Vehicle(id))?);
+            if offset >= frame.length - ARRIVAL {
+                return Err(RoadError::Vehicle(id));
+            }
+            driver.body.position = frame.world(offset, 0.);
+        }
+        if self
+            .drivers
+            .values()
+            .any(|d| separation(d.body.position, driver.body.position) < SEPARATION)
+        {
+            return Err(RoadError::Vehicle(id));
+        }
         driver.body.yaw = driver.intent(&self.graph).turn;
         self.drivers.insert(id, driver);
         Ok(())
@@ -190,10 +248,39 @@ impl TrafficSystem {
             coast_drag: 0.0,
             ..Default::default()
         };
+        self.update_lanes(player);
         let mut snapshot: Vec<_> = self
             .drivers
             .values()
-            .map(|d| (u32::from(d.id) + 1, d.body, d.intent(&self.graph)))
+            .map(|d| {
+                let mut body = d.body;
+                let mut plan = d.intent(&self.graph);
+                if d.lane != LaneState::Travel {
+                    let road = d.next.expect("active lane");
+                    let frame = Frame::new(&self.graph, road);
+                    let [x, y] = frame.direction;
+                    body.yaw = x.atan2(-y);
+                    plan.turn = 0.;
+                    let remaining = frame.length - frame.local(body.position).0;
+                    // Leave a merge pocket. Otherwise the passing lane ends in a family-sized obituary.
+                    let pocket = if d.lane == LaneState::Returning {
+                        0.
+                    } else {
+                        12.
+                    };
+                    plan.speed = d
+                        .cruise
+                        .min(road.speed)
+                        .min((2. * 12. * (remaining - pocket).max(0.)).sqrt());
+                    if d.lane == LaneState::Returning {
+                        plan.speed = plan.speed.min((remaining * 0.55).max(3.));
+                    }
+                }
+                plan.speed = plan.speed.min(self.formation_speed(d));
+                let f = body.forward_xy();
+                plan.velocity = [f.x * plan.speed, f.y * plan.speed];
+                (u32::from(d.id) + 1, body, plan)
+            })
             .collect();
         // The player has priority. The player also has quicksave. Everyone else has a deductible.
         if let Some(body) = player {
@@ -247,6 +334,22 @@ impl TrafficSystem {
                 next.position = before.position;
             } else {
                 next.speed = next.speed.max(0.0);
+            }
+            if driver.lane != LaneState::Travel {
+                let frame = Frame::new(&self.graph, road);
+                let (s, l) = frame.local(before.position);
+                let distance = next.speed * STEP;
+                let lateral_limit = (distance * 0.5).min(2.6 * STEP);
+                let target = if driver.lane == LaneState::Returning {
+                    0.
+                } else {
+                    LANE_WIDTH
+                };
+                let lateral = (target - l).clamp(-lateral_limit, lateral_limit);
+                // Spend the same distance budget sideways. Diagonal driving is not a tax loophole.
+                let advance = (distance * distance - lateral * lateral).max(0.).sqrt();
+                next.position = frame.world(s + advance, l + lateral);
+                next.yaw += lateral.atan2(advance);
             }
             next.on_ground = true;
             // Reserve half the gap on each side, so simultaneous updates cannot overlap.

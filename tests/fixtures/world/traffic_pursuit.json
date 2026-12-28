@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    {"id":1,"x":0,"y":0}, {"id":2,"x":220,"y":0},
+    {"id":3,"x":0,"y":16}, {"id":4,"x":220,"y":16}
+  ],
+  "roads": [
+    {"from":1,"to":2,"speed":14,"lanes":2},
+    {"from":3,"to":4,"speed":14,"lanes":2}
+  ],
+  "vehicles": [
+    {"id":1,"from":1,"to":2,"offset":42,"cruise":4},
+    {"id":2,"from":1,"to":2,"offset":25,"cruise":12},
+    {"id":10,"from":3,"to":4,"offset":40,"cruise":8},
+    {"id":11,"from":3,"to":4,"offset":24,"cruise":12},
+    {"id":12,"from":3,"to":4,"offset":8,"cruise":12}
+  ],
+  "pursuit":{"target":10,"units":[11,12],"gap":9}
+}

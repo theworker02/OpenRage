@@ -3,7 +3,8 @@ kind: subsystem
 title: Directed road routing and arcade traffic
 summary: >
   Authored one-way roads, junction closures and travel-time routes. Fixed-step
-  drivers steer to junctions, match slower vehicles and yield at crossings.
+  drivers steer, pass slower traffic and coordinate a police formation.
+  Offline playback draws vehicle and road snapshots.
 status: tested
 confidence: low
 subsystem: world
@@ -18,6 +19,10 @@ spec_path: research/specifications/road-traffic.md
 impl_paths:
   - crates/openrage-runtime/src/roads.rs
   - crates/openrage-runtime/src/traffic.rs
+  - crates/openrage-runtime/src/traffic/maneuver.rs
+  - tools/openrage-inspect/src/traffic_replay.rs
+  - tools/openrage-inspect/src/traffic.html
+  - tests/fixtures/world/traffic_pursuit.json
   - crates/openrage-runtime/src/engine.rs
   - crates/openrage-physics/src/vehicle.rs
   - crates/openrage-runtime/tests/traffic.rs
@@ -26,6 +31,6 @@ impl_paths:
   - tests/fixtures/world/traffic_crossing.json
 notes: Independent design. Public task descriptions inform the controls only.
 limitations:
-  - Flat authored roads without lanes, static scenery collision or retail data parsing.
-  - No automatic overtaking, deadlock recovery, responder binding or rendering.
+  - Flat authored roads with one or two lanes. No scenery collision or retail data parsing.
+  - One authored pursuit without incident binding or deadlock recovery. Offline 2D replay only.
 updated: "2026-12-28"

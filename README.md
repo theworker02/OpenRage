@@ -305,6 +305,14 @@ cargo run -p openrage-research -- show sys.cinematic-director
 cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 ```
 
+### Watch an overtake and a police pursuit
+
+```sh
+cargo run --locked -p openrage-inspect -- sim-traffic tests/fixtures/world/traffic_pursuit.json --seconds 12 --html pursuit.html
+```
+
+Open the new `pursuit.html` locally and press **Play**. Follow car 2 as it passes car 1, or switch to backup 12 to watch two units settle into formation behind target 10. Scrub the timeline to inspect speeds, lane changes and completed passes. Choose a fresh filename for each export.
+
 ### Drive a synthetic intersection
 
 Two vehicles approach the same junction. One yields, the other turns, and both reach their destinations. Close node 2 to send car 10 along the northern bypass and leave car 20 without a route.

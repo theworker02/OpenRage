@@ -22,8 +22,8 @@ original OpenRage JSON document. Coordinates are metres on a level XY plane.
 | Array | Fields | Limits |
 | --- | --- | --- |
 | nodes | id, x, y | 1 to 256 nodes, coordinates within +/-100000 |
-| roads | from, to, speed | Up to 2048 directed edges, each at least 3 metres long |
-| vehicles | id, from, to, cruise | Up to 64 cars, starting at least 2.5 metres apart |
+| roads | from, to, speed, optional lanes | Up to 2048 directed edges, each at least 3 metres long |
+| vehicles | id, from, to, cruise, optional offset | Up to 64 cars, starting at least 2.5 metres apart |
 
 IDs are unsigned 16-bit integers. Use separate edges for opposite directions.
 Speed limits and cruise settings range from 0.5 to 14 m/s. Unknown fields,
@@ -54,15 +54,50 @@ second of catch-up per tick. Callers should submit regular, short frame deltas.
   commandeer the player or prevent deliberate impacts. Cars in `Arrived`
   remain obstacles until removed.
 
-This is a headless sandbox. Curves can cut across the centerline, and very tight
-turns or head-on meetings can stall. There is no lane changing, overtaking,
-signal controller, static world collision, driver rendering or connection to
-incident-owned units. Roads do not come from commercial game files.
+## Passing and pursuit
+
+Run the [two-road fixture](../../tests/fixtures/world/traffic_pursuit.json) with
+
+```sh
+cargo run --locked -p openrage-inspect -- sim-traffic tests/fixtures/world/traffic_pursuit.json --seconds 12 --html pursuit.html
+```
+
+Open the new file offline. The CLI samples every third simulation tick for
+20 frames per second, including frame zero. Playback draws the recorded
+poses and lane markings on a 2D canvas. Select a car to follow it, switch to
+the full road network or use the fleet camera. The file contains no external
+assets. HTML export refuses overwrites and durations over 60 seconds.
+
+- A road defaults to one lane. Set `lanes` to 2 to place a passing lane
+  3.8 m to the left of the directed centerline. A vehicle's `offset` defaults
+  to zero and measures metres along its first link, before the arrival zone.
+- Use `request_lane(id, true)` to move out and `false` to return. Automatic
+  passing considers the nearest travel-lane driver 4 to 22 m ahead, at least
+  1.5 m/s of cruise advantage and estimated room to complete the pass.
+  A two-second gap forecast checks both directions and simultaneous requests
+  resolve in ID order. Lateral travel consumes the same movement budget as
+  forward travel. A pass counts only after merging ahead of the original car.
+  Drivers seek a return within 35 m of a junction and brake if blocked.
+- The optional top-level `"pursuit":{"target":10,"units":[11,12],"gap":9}`
+  assigns distinct existing drivers. The first police car tracks the target.
+  Each backup tracks the previous unit. A 4 to 50 m center spacing is a goal,
+  subject to braking, local limits and other traffic. Units use the target's
+  destination and routing speed at forks while retaining their own cruise.
+  Call `begin_pursuit` to replace the team or `end_pursuit` to restore prior
+  destinations. Cars already moving finish their link. Removing a lead unit
+  promotes its successor. Losing the target or last unit ends the pursuit.
+
+The simulation supports one scripted pursuit. It has no incident dispatch
+binding, interception tactics, signals, static scenery collision or native
+3D traffic display. Tight turns, blocked merges and opposing traffic can
+stall. Roads and vehicles use original synthetic data.
 
 ## Public evidence and unknowns
 
 CitizenFX describes vehicle nodes, road availability, cruise speed, destination
-tasks and selectable avoidance behavior. Its pages share a research lineage.
+tasks, lane changes around obstructions, chase targets, pursuit distance
+and non-contact following. Lane geometry, passing rules, team order and
+visual treatment are independent designs. Its pages share a research lineage.
 The graph format, timing, priorities, motion tuning and prediction algorithm are
 independent OpenRage choices. See `unk.traffic-routing`.
 
@@ -71,3 +106,8 @@ independent OpenRage choices. See `unk.traffic-routing`.
 - [TASK/TaskVehicleDriveToCoordLongrange](https://github.com/citizenfx/natives/blob/master/TASK/TaskVehicleDriveToCoordLongrange.md)
 - [TASK/SetDriveTaskCruiseSpeed](https://github.com/citizenfx/natives/blob/master/TASK/SetDriveTaskCruiseSpeed.md)
 - [TASK/SetDriveTaskDrivingStyle](https://github.com/citizenfx/natives/blob/master/TASK/SetDriveTaskDrivingStyle.md)
+- [PATHFIND/GetClosestRoad](https://github.com/citizenfx/natives/blob/master/PATHFIND/GetClosestRoad.md)
+- [TASK/TaskVehicleChase](https://github.com/citizenfx/natives/blob/master/TASK/TaskVehicleChase.md)
+- [TASK/SetTaskVehicleChaseIdealPursuitDistance](https://github.com/citizenfx/natives/blob/master/TASK/SetTaskVehicleChaseIdealPursuitDistance.md)
+- [TASK/SetTaskVehicleChaseBehaviorFlag](https://github.com/citizenfx/natives/blob/master/TASK/SetTaskVehicleChaseBehaviorFlag.md)
+- [VEHICLE/SetVehicleSiren](https://github.com/citizenfx/natives/blob/master/VEHICLE/SetVehicleSiren.md)

@@ -3,6 +3,7 @@
     html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
 )]
 
+mod traffic_replay;
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use openrage_animation::{IndependentClip, TrsKey, validate_drawable_skin};
@@ -247,6 +248,9 @@ enum Commands {
         /// Close a junction before departure. Repeat to close more.
         #[arg(long)]
         close: Vec<u16>,
+        /// Write a standalone offline animated replay to a new file (up to 60 seconds).
+        #[arg(long)]
+        html: Option<PathBuf>,
     },
     /// Inspect one local wanted report and its dispatch eligibility.
     SimWanted {
@@ -426,7 +430,8 @@ fn main() -> Result<()> {
             scene,
             seconds,
             close,
-        } => cmd_sim_traffic(scene, seconds, close),
+            html,
+        } => cmd_sim_traffic(scene, seconds, close, html),
         Commands::SimIncident(args) => cmd_sim_incident(args),
         Commands::SimWeather(args) => cmd_sim_weather(args),
         Commands::SimWanted {
@@ -741,7 +746,12 @@ fn cmd_sim_character(
     Ok(())
 }
 
-fn cmd_sim_traffic(scene: PathBuf, seconds: u16, close: Vec<u16>) -> Result<()> {
+fn cmd_sim_traffic(
+    scene: PathBuf,
+    seconds: u16,
+    close: Vec<u16>,
+    html: Option<PathBuf>,
+) -> Result<()> {
     use std::io::Read;
     let mut raw = String::new();
     std::fs::File::open(&scene)
@@ -757,9 +767,20 @@ fn cmd_sim_traffic(scene: PathBuf, seconds: u16, close: Vec<u16>) -> Result<()> 
     if engine.traffic.drivers().next().is_none() {
         bail!("traffic replay needs at least one vehicle");
     }
+    let mut replay = html
+        .as_ref()
+        .map(|path| traffic_replay::Replay::new(path, seconds, &engine.traffic))
+        .transpose()?;
     for second in 0..=seconds {
-        if second > 0 {
-            engine.tick_gameplay(1.0);
+        if let Some(recording) = &mut replay {
+            if second > 0 {
+                for _ in 0..20 {
+                    engine.tick_gameplay(0.05);
+                    recording.capture(&engine.traffic);
+                }
+            }
+        } else if second > 0 {
+            engine.tick_gameplay(1.);
         }
         for car in engine.traffic.drivers() {
             let p = car.body.position;
@@ -767,7 +788,7 @@ fn cmd_sim_traffic(scene: PathBuf, seconds: u16, close: Vec<u16>) -> Result<()> 
                 .next_node()
                 .map_or_else(|| "-".to_string(), |n| n.to_string());
             println!(
-                "t={second} car={} node={} next={next} state={:?} xy={:.2},{:.2} yaw={:.2} speed={:.2} yield_ticks={}",
+                "t={second} car={} node={} next={next} state={:?} xy={:.2},{:.2} yaw={:.2} speed={:.2} lane={:?} passes={} yield_ticks={}",
                 car.id,
                 car.node,
                 car.state,
@@ -775,9 +796,14 @@ fn cmd_sim_traffic(scene: PathBuf, seconds: u16, close: Vec<u16>) -> Result<()> 
                 p.y,
                 car.body.yaw,
                 car.body.speed,
+                car.lane,
+                car.overtakes,
                 car.yield_ticks
             );
         }
+    }
+    if let Some(r) = replay {
+        r.finish()?;
     }
     Ok(())
 }

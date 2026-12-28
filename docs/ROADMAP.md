@@ -60,7 +60,8 @@ commercial game compatibility.
 - [x] Host-driven incident response, moving targets and static obstacle stops (`sys.incidents`, `openrage sim-incident`)
 - [x] Optional same-height responder detours around static boxes (`sim-incident --detour`)
 - [x] Authored road routing, arcade steering, following and intersection yielding (`sys.road-traffic`, `openrage sim-traffic`)
-- [ ] Link traffic drivers to incident units, coordinate pursuit and resolve blocked opposing lanes
+- [x] Two-lane passing, coordinated pursuit and local animated traffic replay (`sim-traffic --html`)
+- [ ] Link traffic drivers to incident units and resolve blocked opposing lanes
 - [x] Signed clock offsets, pause and timed weather presets (`sys.weather-time`, `openrage sim-weather`)
 - [ ] Ped scenarios, ambient traffic generation and viewer presentation
 - [ ] Retail timecycle / weather asset decode (evidence-gated)

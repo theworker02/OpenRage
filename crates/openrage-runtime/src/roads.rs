@@ -20,8 +20,12 @@ pub enum RoadError {
     Link(u16, u16),
     #[error("cruise speed must be 0.5 through 14 m/s")]
     Speed,
-    #[error("invalid speed, duplicate vehicle ID or overlapping spawn for vehicle {0}")]
+    #[error("invalid speed, duplicate vehicle ID or invalid or overlapping spawn for vehicle {0}")]
     Vehicle(u16),
+    #[error("lane unavailable for vehicle {0}")]
+    Lane(u16),
+    #[error("pursuit requires distinct, present units and target with a 4-50 m gap")]
+    Pursuit,
 }
 
 #[derive(Deserialize)]
@@ -29,6 +33,8 @@ pub enum RoadError {
 pub(crate) struct Scene {
     pub nodes: Vec<Node>,
     pub roads: Vec<Road>,
+    #[serde(default)]
+    pub pursuit: Option<crate::Pursuit>,
     pub vehicles: Vec<Spawn>,
 }
 
@@ -46,6 +52,8 @@ pub struct Road {
     pub from: u16,
     pub to: u16,
     pub speed: f32,
+    #[serde(default = "one_lane")]
+    pub lanes: u8,
 }
 
 #[derive(Deserialize)]
@@ -55,6 +63,8 @@ pub(crate) struct Spawn {
     pub from: u16,
     pub to: u16,
     pub cruise: f32,
+    #[serde(default)]
+    pub offset: f32,
 }
 
 #[derive(Debug, Default)]
@@ -64,7 +74,13 @@ pub struct RoadNetwork {
     closed: BTreeSet<u16>,
 }
 
+fn one_lane() -> u8 {
+    1
+}
 impl RoadNetwork {
+    pub fn roads(&self) -> impl Iterator<Item = &Road> {
+        self.outgoing.values().flatten()
+    }
     pub(crate) fn build(nodes: Vec<Node>, roads: Vec<Road>) -> Result<Self, RoadError> {
         if nodes.is_empty() || nodes.len() > 256 || roads.len() > 2048 {
             return Err(RoadError::Size);
@@ -82,7 +98,8 @@ impl RoadNetwork {
             let a = graph.position(link.from)?;
             let b = graph.position(link.to)?;
             let links = graph.outgoing.entry(link.from).or_default();
-            if !(0.5..=14.).contains(&link.speed)
+            if !(1..=2).contains(&link.lanes)
+                || !(0.5..=14.).contains(&link.speed)
                 || (a.x - b.x).hypot(a.y - b.y) < 3.0
                 || links.iter().any(|r| r.to == link.to)
             {

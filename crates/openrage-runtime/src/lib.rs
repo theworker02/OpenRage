@@ -25,7 +25,7 @@ mod traffic;
 pub mod wanted;
 pub mod weather;
 pub use roads::{Road, RoadError, RoadNetwork};
-pub use traffic::{Driver, DrivingState, TrafficSystem};
+pub use traffic::{Driver, DrivingState, LANE_WIDTH, LaneState, Pursuit, TrafficSystem};
 pub use wanted::{DispatchRequest, PoliceService, WantedSystem};
 
 pub use bridge::{

@@ -3,7 +3,8 @@ kind: unknown
 title: Retail traffic routing, steering and conflict resolution
 summary: >
   Public controls do not establish travel costs, right-of-way rules, steering
-  curves, closure timing or collision prediction in commercial engines.
+  curves, closure timing, lane reservations, passing thresholds, pursuit
+  formation rules or collision prediction in commercial engines.
 status: research
 confidence: unverified
 subsystem: world
