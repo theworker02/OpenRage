@@ -301,6 +301,13 @@ cargo run -p openrage-research -- show sys.cinematic-director
 cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 ```
 
+Inspect a [wanted report](research/specifications/wanted-dispatch.md) with no game assets. The first run shows a roadblock request waiting. The second shows it ready for a host to consume. This simulator does not spawn responders.
+
+```sh
+cargo run -p openrage-inspect -- sim-wanted --level 4 --service 8 --delayed --seconds 14
+cargo run -p openrage-inspect -- sim-wanted --level 4 --service 8 --delayed --seconds 15
+```
+
 Try the [clock and weather simulator](research/specifications/weather-time.md) without game assets. This crosses midnight by one second, freezes the new time and fades into thunder over three real seconds.
 
 ```sh

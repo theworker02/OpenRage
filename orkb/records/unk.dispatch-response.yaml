@@ -1,0 +1,21 @@
+id: unk.dispatch-response
+kind: unknown
+title: Dispatch IDs and response scheduling
+summary: >
+  Community dispatch documentation assigns two services to ID 15 and omits 12.
+  Timing distributions and replacement of outstanding responses are unresolved.
+status: research
+confidence: unverified
+subsystem: world
+compatibility: [gta5]
+tags: [wanted, dispatch, unknown]
+sources: [src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [sys.wanted-dispatch]
+spec_path: research/specifications/wanted-dispatch.md
+impl_paths: []
+notes: Exclude ambiguous service IDs from the local model.
+limitations:
+  - No independent evidence of scheduling semantics
+updated: "2026-12-27"

@@ -16,7 +16,9 @@ pub mod cinematic;
 pub mod engine;
 pub mod host;
 pub mod live_edit;
+pub mod wanted;
 pub mod weather;
+pub use wanted::{DispatchRequest, PoliceService, WantedSystem};
 
 pub use bridge::{
     BridgeSession, EntityBinding, FrameReport, FrameTiming, RuntimeMode, TransformAuthority,

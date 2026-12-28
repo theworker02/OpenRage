@@ -1,0 +1,27 @@
+id: sys.wanted-dispatch
+kind: subsystem
+title: Local wanted level and police dispatch
+summary: >
+  One local player with capped reports, immediate application, delayed responses
+  and independent player and service gates. A host consumes a request once.
+status: tested
+confidence: low
+subsystem: world
+format: openrage
+compatibility: [openrage]
+tags: [wanted, dispatch, police]
+sources: [src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [unk.dispatch-response]
+spec_path: research/specifications/wanted-dispatch.md
+impl_paths:
+  - crates/openrage-runtime/src/wanted.rs
+  - crates/openrage-runtime/src/engine.rs
+  - tools/openrage-inspect/src/main.rs
+  - tools/openrage-inspect/tests/wanted.rs
+notes: Independent simulation. Fixed delays and report replacement are OpenRage choices.
+limitations:
+  - No native bindings, entity spawning, pursuit or automatic decay
+  - One player and one unconsumed request
+updated: "2026-12-27"

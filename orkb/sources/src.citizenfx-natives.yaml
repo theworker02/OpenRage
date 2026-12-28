@@ -9,6 +9,12 @@ http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - PLAYER/SetPlayerWantedLevel.md
+  - PLAYER/SetPlayerWantedLevelNow.md
+  - PLAYER/ClearPlayerWantedLevel.md
+  - PLAYER/SetMaxWantedLevel.md
+  - PLAYER/SetDispatchCopsForPlayer.md
+  - MISC/EnableDispatchService.md
   - CLOCK/SetClockTime.md
   - CLOCK/AddToClockTime.md
   - CLOCK/PauseClock.md

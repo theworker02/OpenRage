@@ -236,6 +236,24 @@ enum Commands {
     },
     /// Step OpenRage clock + weather (`sys.weather-time`).
     SimWeather(WeatherArgs),
+    /// Inspect one local wanted report and its dispatch eligibility.
+    SimWanted {
+        #[arg(long, default_value_t = 1)]
+        level: u8,
+        #[arg(long, default_value_t = 5)]
+        cap: u8,
+        /// Police service ID (1 patrol, 2 helicopter, 4 SWAT car, 6 riders, 8 roadblock, 13 SWAT helicopter, 14 boat).
+        #[arg(long, default_value_t = 1)]
+        service: u8,
+        /// Use a 15-second response instead of 5 seconds.
+        #[arg(long)]
+        delayed: bool,
+        /// Disable dispatch for the local player.
+        #[arg(long)]
+        no_dispatch: bool,
+        #[arg(long, default_value_t = 5.0)]
+        seconds: f32,
+    },
 }
 
 #[derive(Debug, clap::Args)]
@@ -369,6 +387,42 @@ fn main() -> Result<()> {
             anchor,
         } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path, bounds, &anchor),
         Commands::SimWeather(args) => cmd_sim_weather(args),
+        Commands::SimWanted {
+            level,
+            cap,
+            service,
+            delayed,
+            no_dispatch,
+            seconds,
+        } => {
+            use openrage_runtime::{PoliceService, WantedSystem};
+            if !seconds.is_finite() || seconds < 0.0 {
+                bail!("expected finite nonnegative elapsed seconds");
+            }
+            let service = PoliceService::try_from(service).map_err(anyhow::Error::msg)?;
+            let mut wanted = WantedSystem::default();
+            wanted.set_maximum(cap).map_err(anyhow::Error::msg)?;
+            wanted.enable_player_dispatch(!no_dispatch);
+            wanted
+                .report(level, delayed, service)
+                .map_err(anyhow::Error::msg)?;
+            wanted.apply_now();
+            wanted.tick(seconds);
+            let state = if wanted.level() == 0 {
+                "clear"
+            } else if no_dispatch {
+                "disabled"
+            } else if wanted.take_dispatch().is_some() {
+                "ready"
+            } else {
+                "waiting"
+            };
+            println!(
+                "t={seconds:.3} stars={} service={service:?} dispatch={state}",
+                wanted.level()
+            );
+            Ok(())
+        }
     }
 }
 
