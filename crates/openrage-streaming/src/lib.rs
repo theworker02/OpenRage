@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Asset streaming — sector grid + residency budgets.
 //!
 //! OpenRage-designed residency policy (independent of Rockstar heuristics).

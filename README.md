@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/openrage-logo.jpeg" width="720" alt="OpenRage logo with gold lettering and red devil faces on black" />
+</p>
+
 # OpenRage
 
 > **Open world systems, examined in daylight.**
@@ -10,14 +14,6 @@ It is deliberately a research-driven engine project—not a launcher, a mod load
 a game-data downloader, or a promise of commercial-game compatibility. Every
 implemented claim is backed by a documented scope, synthetic tests, and an explicit
 account of what remains unknown.
-
-<p align="center">
-  <img src="docs/brand/openrage-mark.svg" width="108" alt="OpenRage Open Frame mark" />
-</p>
-<p align="center">
-  <strong>OPENRAGE</strong><br />
-  <sub>Independent Engine Research · Original Rust Systems · Evidence-Gated Compatibility</sub>
-</p>
 
 | Project signal | Meaning |
 | --- | --- |
@@ -102,10 +98,9 @@ over generic dashboards, and original systems over imitation.
 - **Local ownership.** Workspaces, fixtures, and inspection output remain under the
   developer’s control.
 
-The wordmark uses plain `OpenRage` in documentation and a compact `OPENRAGE` signal
-in technical surfaces. No third-party logos, franchise marks, or copied visual
-assets are part of the brand. See [the brand guide](docs/BRAND.md) for the full
-voice, typography, color, and UI direction.
+The [primary logo](docs/brand/openrage-logo.jpeg) appears above and in the
+Rust documentation for every workspace package. Use **OpenRage** in prose
+and `openrage-*` for crate names.
 
 ## Current capability map
 

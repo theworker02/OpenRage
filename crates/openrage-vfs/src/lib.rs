@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Virtual filesystem — mount RPF packages and loose directories under one path space.
 
 #![forbid(unsafe_code)]

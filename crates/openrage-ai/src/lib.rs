@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! AI / scenario host — public knowledge is limited; see knowledge map.
 
 #![forbid(unsafe_code)]

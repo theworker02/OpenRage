@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Engine interchange — ORKB `interop.gltf`.
 //!
 //! Exports OpenRage normalized assets to **glTF 2.0 binary (`.glb`)**, the format

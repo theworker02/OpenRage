@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Clean-room RPF (Resource Package File) archive support.
 //!
 //! Layout follows publicly documented RPF7 structures used by community tools

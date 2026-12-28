@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Asset formats and normalized GPU-ready types.
 //!
 //! ORKB: `norm.mesh`, `norm.texture`, `norm.material`, `norm.character`,

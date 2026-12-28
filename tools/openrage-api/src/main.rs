@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Read-only HTTP facade for public OpenRage Knowledge Base queries.
 //!
 //! This service deliberately exposes research records only. It cannot read

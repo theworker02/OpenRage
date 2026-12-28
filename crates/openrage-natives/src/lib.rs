@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Native function registry and call contracts — ORKB `native.ped-anim-task-contracts`.
 //!
 //! Signatures come from a pinned snapshot of alloc8or's GTA V native DB

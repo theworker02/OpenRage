@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! Collision & dynamics host — ORKB `fmt.ybn.foundation`,
 //! `beh.aabb-character-controller`, `beh.aabb-vehicle-controller`.
 //!

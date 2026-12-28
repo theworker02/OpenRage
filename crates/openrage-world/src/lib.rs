@@ -1,3 +1,7 @@
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/theworker02/OpenRage/main/docs/brand/openrage-logo.jpeg"
+)]
+
 //! World entities and map placement — Phase 3 metadata slice.
 //!
 //! Semantic YMAP/YTYP models + archetype→drawable dependency resolution.
