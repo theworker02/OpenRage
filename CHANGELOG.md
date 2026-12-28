@@ -4,6 +4,11 @@ All notable changes are documented here. OpenRage follows semantic versioning wh
 it remains pre-1.0: minor versions may add capabilities and refine interfaces;
 breaking changes are called out explicitly.
 
+## Unreleased
+
+- Simulate signed clock offsets, a paused clock and timed forecast changes with `sim-weather`. Zero duration reports the initial state. Partial frames stop at the requested duration.
+- **Rust API change** `WeatherSystem.time_of_day` and `.transition` now use `f64` to reduce accumulated rounding errors. Convert explicitly typed `f32` assignments with `.into()`. Tick inputs and rates remain `f32`. Invalid and nonpositive frame durations no longer count as ticks.
+
 ## 0.4.0 - 2026-12-27
 
 - Added 65,536 deterministic binary16 conformance cases for interleaved Half2 and Half4 vertices, checked against Python struct in CI.

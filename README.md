@@ -301,6 +301,12 @@ cargo run -p openrage-research -- show sys.cinematic-director
 cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 ```
 
+Try the [clock and weather simulator](research/specifications/weather-time.md) without game assets. This crosses midnight by one second, freezes the new time and fades into thunder over three real seconds.
+
+```sh
+cargo run -p openrage-inspect -- sim-weather --hour 23 --minute 59 --second 59 --add-seconds 2 --paused --weather THUNDER --blend-seconds 3 --seconds 3
+```
+
 When changing code, read the linked ORKB record and specification first. If the
 record says a behavior or binary detail is unknown, leave it unsupported until
 public evidence and an original, bounded implementation exist.

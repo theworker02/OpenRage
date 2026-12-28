@@ -9,6 +9,10 @@ http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - CLOCK/SetClockTime.md
+  - CLOCK/AddToClockTime.md
+  - CLOCK/PauseClock.md
+  - MISC/SetWeatherTypeOvertimePersist.md
   - SHAPETEST/StartShapeTestCapsule.md
   - SHAPETEST/StartShapeTestLosProbe.md
   - TASK/TaskPlayAnim.md

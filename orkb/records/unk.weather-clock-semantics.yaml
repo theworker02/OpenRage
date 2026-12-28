@@ -1,0 +1,21 @@
+id: unk.weather-clock-semantics
+kind: unknown
+title: Clock offset and interrupted weather semantics
+summary: >
+  The cited signatures do not settle negative offsets, calendar rollover,
+  blend progress during pause or the origin of an interrupted blend.
+status: research
+confidence: unverified
+subsystem: world
+compatibility: [gta5]
+tags: [weather, clock, unknown]
+sources: [src.citizenfx-natives]
+depends_on: []
+implements: []
+related: [sys.weather-time]
+spec_path: research/specifications/weather-time.md
+impl_paths: []
+notes: OpenRage choices are documented separately and cannot establish retail behavior.
+limitations:
+  - "No independent observations of these edge cases"
+updated: "2026-12-27"

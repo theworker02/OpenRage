@@ -10,19 +10,22 @@ subsystem: world
 format: openrage
 compatibility: [openrage]
 tags: [weather, clock, time-of-day]
-sources: [src.rageforge]
+sources: [src.rageforge, src.citizenfx-natives]
 depends_on: []
 implements: []
-related: [sys.render]
+related: [sys.render, unk.weather-clock-semantics]
 spec_path: research/specifications/weather-time.md
 impl_paths:
   - crates/openrage-runtime/src/weather.rs
   - tools/openrage-inspect/src/main.rs
+  - tools/openrage-inspect/tests/weather.rs
 notes: >
+  CitizenFX documents clock controls and blend duration in seconds. Signed offsets,
+  wraparound and interruption rules are independent simulation choices.
   independent_design. src.rageforge is cited only as observational context that Rage
   viewers expose timecycle/weather; no layouts or values are imported. Confidence low.
 limitations:
   - "Not retail weather XML / timecycle modifiers / CLOUDHAT"
   - "No precipitation rendering or wetness"
   - "No CLOCK_* / SET_WEATHER_TYPE natives wired yet"
-updated: "2026-12-06"
+updated: "2026-12-27"

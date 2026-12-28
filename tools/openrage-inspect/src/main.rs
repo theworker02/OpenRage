@@ -234,25 +234,39 @@ enum Commands {
         on_path: bool,
     },
     /// Step OpenRage clock + weather (`sys.weather-time`).
-    SimWeather {
-        #[arg(long, default_value_t = 12)]
-        hour: u32,
-        #[arg(long, default_value_t = 0)]
-        minute: u32,
-        /// Target weather name (CLEAR, RAIN, FOG, …)
-        #[arg(long, default_value = "RAIN")]
-        weather: String,
-        /// Instant snap instead of blend
-        #[arg(long)]
-        now: bool,
-        #[arg(long, default_value_t = 30.0)]
-        seconds: f32,
-        #[arg(long, default_value_t = 10.0)]
-        hz: f32,
-        /// Game hours per real second (default matches runtime 1/60)
-        #[arg(long, default_value_t = 0.016_666_668)]
-        time_scale: f32,
-    },
+    SimWeather(WeatherArgs),
+}
+
+#[derive(Debug, clap::Args)]
+struct WeatherArgs {
+    #[arg(long, default_value_t = 12)]
+    hour: u32,
+    #[arg(long, default_value_t = 0)]
+    minute: u32,
+    #[arg(long, default_value_t = 0)]
+    second: u32,
+    /// Signed game seconds applied before stepping.
+    #[arg(long, allow_negative_numbers = true, default_value_t = 0)]
+    add_seconds: i32,
+    /// Freeze time of day while the forecast changes.
+    #[arg(long)]
+    paused: bool,
+    /// Real seconds to reach the target (default 5).
+    #[arg(long, conflicts_with = "now")]
+    blend_seconds: Option<f32>,
+    /// Target weather name (CLEAR, RAIN, FOG, …)
+    #[arg(long, default_value = "RAIN")]
+    weather: String,
+    /// Instant snap instead of blend
+    #[arg(long)]
+    now: bool,
+    #[arg(long, default_value_t = 30.0)]
+    seconds: f32,
+    #[arg(long, default_value_t = 10.0)]
+    hz: f32,
+    /// Game hours per real second (default matches runtime 1/60)
+    #[arg(long, default_value_t = 0.016_666_668)]
+    time_scale: f32,
 }
 
 fn main() -> Result<()> {
@@ -353,15 +367,7 @@ fn main() -> Result<()> {
             bounds,
             anchor,
         } => cmd_sim_cinematic(idle_seconds, seconds, hz, manual, on_path, bounds, &anchor),
-        Commands::SimWeather {
-            hour,
-            minute,
-            weather,
-            now,
-            seconds,
-            hz,
-            time_scale,
-        } => cmd_sim_weather(hour, minute, weather, now, seconds, hz, time_scale),
+        Commands::SimWeather(args) => cmd_sim_weather(args),
     }
 }
 
@@ -638,37 +644,66 @@ fn cmd_sim_character(
     Ok(())
 }
 
-fn cmd_sim_weather(
-    hour: u32,
-    minute: u32,
-    weather: String,
-    now: bool,
-    seconds: f32,
-    hz: f32,
-    time_scale: f32,
-) -> Result<()> {
+fn cmd_sim_weather(args: WeatherArgs) -> Result<()> {
     use openrage_runtime::{WeatherKind, WeatherSystem};
-
+    let WeatherArgs {
+        hour,
+        minute,
+        second,
+        add_seconds,
+        paused,
+        blend_seconds,
+        weather,
+        now,
+        seconds,
+        hz,
+        time_scale,
+    } = args;
+    if hour >= 24 || minute >= 60 || second >= 60 {
+        bail!("expected a clock from 00:00:00 through 23:59:59");
+    }
+    if !seconds.is_finite()
+        || seconds < 0.0
+        || !time_scale.is_finite()
+        || !(1.0..=1000.0).contains(&hz)
+        || f64::from(seconds) * f64::from(hz) > 1_000_000.0
+    {
+        bail!("expected finite timing, 1..1000 Hz and 0..1000000 simulation steps");
+    }
     let kind =
         WeatherKind::parse(&weather).with_context(|| format!("unknown weather `{weather}`"))?;
-    let mut w = WeatherSystem::default();
-    w.set_clock(hour, minute, 0);
-    w.time_scale = time_scale;
-    if now {
-        w.set_weather_now(kind);
-    } else {
-        w.transition_rate = 0.2;
-        w.set_weather_transition(kind);
-    }
-    let hz = hz.max(1.0);
-    let dt = 1.0 / hz;
-    let steps = ((seconds.max(0.0) * hz).ceil() as usize).max(1);
-    for i in 0..steps {
-        w.tick(dt);
-        if i == 0 || i + 1 == steps || i % (hz as usize).max(1) == 0 {
+    let mut w = WeatherSystem {
+        time_scale,
+        paused,
+        ..Default::default()
+    };
+    w.set_clock(hour, minute, second);
+    w.add_to_clock_time(0, 0, add_seconds);
+    w.blend_over(
+        kind,
+        if now {
+            0.0
+        } else {
+            blend_seconds.unwrap_or(5.0)
+        },
+    )
+    .map_err(anyhow::Error::msg)?;
+
+    let duration = f64::from(seconds);
+    let hz = f64::from(hz);
+    let steps = (duration * hz).ceil() as usize;
+    let mut elapsed = 0.0;
+    let mut next_report = 0.0;
+    for i in 0..=steps {
+        let end = (i as f64 / hz).min(duration);
+        if i > 0 {
+            w.tick((end - elapsed) as f32);
+        }
+        elapsed = end;
+        if elapsed >= next_report || i == steps {
+            next_report += 1.0;
             println!(
-                "t={:.1} clock={:02}:{:02}:{:02} weather={} blend={:.2} -> {}",
-                (i as f32 + 1.0) * dt,
+                "t={elapsed:.3} clock={:02}:{:02}:{:02} weather={} blend={:.2} -> {}",
                 w.hour(),
                 w.minute(),
                 w.second(),
