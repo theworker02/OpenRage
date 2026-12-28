@@ -42,18 +42,29 @@ impl Default for PlaybackState {
 }
 
 impl PlaybackState {
+    /// Advance by dt * rate, wrapping loops or clamping one-shot playback.
+    /// For positive durations, loops never finish. For one-shots, a zero step
+    /// preserves finished; a nonzero step checks the endpoint in its direction.
+    /// Nonpositive or non-finite durations finish without advancing.
     pub fn advance(&mut self, dt: f32, duration: f32) {
-        if duration <= 0.0 {
+        if !duration.is_finite() || duration <= 0.0 {
             self.finished = true;
             return;
         }
-        self.time += dt * self.rate;
+        let step = dt * self.rate;
+        self.time += step;
         if self.looping {
+            // Loops never die; they just wrap around, even in reverse.
             self.time = self.time.rem_euclid(duration);
             self.finished = false;
-        } else if self.time >= duration {
-            self.time = duration;
-            self.finished = true;
+        } else {
+            // The rewind button deserves a seatbelt too.
+            self.time = self.time.clamp(0.0, duration);
+            if step > 0.0 {
+                self.finished = self.time >= duration;
+            } else if step < 0.0 {
+                self.finished = self.time <= 0.0;
+            }
         }
     }
 }
@@ -129,5 +140,68 @@ mod tests {
         let mats = sample_clip(&clip, play.time);
         let y = mats[0].to_scale_rotation_translation().2.y;
         assert!((y - 1.0).abs() < 1e-4, "got {y}");
+    }
+
+    #[test]
+    fn one_shot_clamps_and_reverses() {
+        let mut play = PlaybackState {
+            time: 0.5,
+            rate: -1.0,
+            looping: false,
+            finished: false,
+        };
+        play.advance(0.25, 1.0);
+        assert_eq!(play.time, 0.25);
+        assert!(!play.finished);
+        play.advance(1.0, 1.0);
+        assert_eq!(play.time, 0.0);
+        assert!(play.finished);
+        play.advance(0.0, 1.0);
+        assert!(play.finished);
+        play.rate = 1.0;
+        play.advance(0.25, 1.0);
+        assert_eq!(play.time, 0.25);
+        assert!(!play.finished);
+        play.advance(2.0, 1.0);
+        assert_eq!(play.time, 1.0);
+        assert!(play.finished);
+        play.rate = -1.0;
+        play.advance(0.5, 1.0);
+        assert_eq!(play.time, 0.5);
+        assert!(!play.finished);
+    }
+
+    #[test]
+    fn looping_wraps_backwards() {
+        let mut play = PlaybackState {
+            time: 0.25,
+            rate: -1.0,
+            looping: true,
+            finished: true,
+        };
+        play.advance(0.5, 1.0);
+        assert_eq!(play.time, 0.75);
+        assert!(!play.finished);
+        play.advance(2.0, 1.0);
+        assert_eq!(play.time, 0.75);
+        assert!(!play.finished);
+    }
+
+    #[test]
+    fn paused_one_shot_stays_unfinished() {
+        let mut play = PlaybackState {
+            rate: 0.0,
+            looping: false,
+            ..Default::default()
+        };
+        play.advance(1.0, 1.0);
+        assert_eq!(play.time, 0.0);
+        assert!(!play.finished);
+        play.advance(1.0, 0.0);
+        assert!(play.finished);
+        play.finished = false;
+        play.advance(1.0, f32::NAN);
+        assert_eq!(play.time, 0.0);
+        assert!(play.finished);
     }
 }
