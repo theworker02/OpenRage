@@ -45,3 +45,26 @@ fn reject_invalid_scenes() {
         assert!(!output.stderr.is_empty());
     }
 }
+
+#[test]
+fn detours_are_explicit_and_report_progress() {
+    let bounds = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/world/openrage_block_bounds.json"
+    );
+    let args = [
+        "--bounds", bounds, "--start", "0,2,0.5", "--target", "4,2,0.5", "--radius", "0",
+    ];
+    let direct = run(&args);
+    assert!(direct.status.success());
+    let text = String::from_utf8(direct.stdout).unwrap();
+    assert!(!text.contains("route="));
+    assert!(text.contains("distance=3.500"));
+    let mut routed = args.to_vec();
+    routed.push("--detour");
+    let result = run(&routed);
+    assert!(result.status.success());
+    let text = String::from_utf8(result.stdout).unwrap();
+    assert!(text.contains("route=Arrived"));
+    assert!(text.contains("distance=0.000"));
+}

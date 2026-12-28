@@ -6,6 +6,8 @@ breaking changes are called out explicitly.
 
 ## Unreleased
 
+- Added optional static detours to incident responders. Use `sim-incident --detour` to see the route state. Responders reuse turns between frames and replan after target, geometry or position changes.
+
 - Added dispatch handoff, incident tracking, host-selected responder spawns, per-service unit limits, and target following with static obstacle stops. Replay a fixed target with `sim-incident`.
 - Added `EntityStore::despawn` to detach surviving children without removing their live instances.
 

@@ -58,7 +58,8 @@ commercial game compatibility.
 - [x] Ped move-blend-ratio host (`beh.locomotion`, `mbr_demo` script fixture)
 - [x] Local wanted level and single-response dispatch eligibility (`sys.wanted-dispatch`, `openrage sim-wanted`)
 - [x] Host-driven incident response, moving targets and static obstacle stops (`sys.incidents`, `openrage sim-incident`)
-- [ ] Route planning around obstacles, vehicle steering and coordinated pursuit
+- [x] Optional same-height responder detours around static boxes (`sim-incident --detour`)
+- [ ] Road routing, dynamic obstacle avoidance, vehicle steering and coordinated pursuit
 - [x] Signed clock offsets, pause and timed weather presets (`sys.weather-time`, `openrage sim-weather`)
 - [ ] Peds, traffic, AI hooks (spawn / scenarios)
 - [ ] Retail timecycle / weather asset decode (evidence-gated)

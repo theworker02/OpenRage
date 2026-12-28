@@ -1,7 +1,7 @@
 //! Local incident response. Public control surface and design limits in sys.incidents.
 // Dispatch has excellent directions, provided nobody builds a wall.
 
-use crate::{Engine, PoliceService, StaticCameraProbe};
+use crate::{Engine, PoliceService, RouteState, StaticCameraProbe, incident_route};
 use openrage_core::{Mat34, Vec3};
 use openrage_world::{EntityId, EntityStore};
 use std::collections::BTreeMap;
@@ -55,6 +55,8 @@ pub enum IncidentError {
 struct Unit {
     id: EntityId,
     speed: f32,
+    route: Option<RouteState>,
+    plan: Option<incident_route::Plan>,
 }
 
 #[derive(Default, Debug)]
@@ -67,6 +69,7 @@ struct Team {
 pub struct Incident {
     target: IncidentTarget,
     radius: f32,
+    detours: bool,
     teams: BTreeMap<PoliceService, Team>,
 }
 
@@ -82,6 +85,15 @@ impl Incident {
         self.teams
             .get(&service)
             .map_or(0, |team| usize::from(team.requested) - team.units.len())
+    }
+
+    /// None before a routed tick, when suspended, or when detours are off.
+    pub fn route_state(&self, unit: EntityId) -> Option<RouteState> {
+        self.teams
+            .values()
+            .flat_map(|team| &team.units)
+            .find(|u| u.id == unit)?
+            .route
     }
 
     pub fn responders(&self) -> impl Iterator<Item = (PoliceService, EntityId)> + '_ {
@@ -133,6 +145,7 @@ impl Engine {
             Incident {
                 target,
                 radius,
+                detours: false,
                 teams: BTreeMap::from([(service, team)]),
             },
         );
@@ -225,9 +238,35 @@ impl Engine {
             .live_entities
             .spawn(archetype, transform)
             .map_err(|_| IncidentError::Archetype(archetype.into()))?;
-        team.units.push(Unit { id: entity, speed });
+        team.units.push(Unit {
+            id: entity,
+            speed,
+            route: None,
+            plan: None,
+        });
         self.world.entity_count = self.world.live_entities.len();
         Ok(entity)
+    }
+
+    /// Enable bounded corner routing for this incident. Defaults to straight swept motion.
+    pub fn set_incident_detours(
+        &mut self,
+        id: IncidentId,
+        enabled: bool,
+    ) -> Result<(), IncidentError> {
+        let incident = self
+            .incidents
+            .active
+            .get_mut(&id)
+            .ok_or(IncidentError::Missing)?;
+        incident.detours = enabled;
+        for team in incident.teams.values_mut() {
+            for unit in &mut team.units {
+                unit.route = None;
+                unit.plan = None;
+            }
+        }
+        Ok(())
     }
 
     pub fn delete_incident(&mut self, id: IncidentId) -> bool {
@@ -257,25 +296,42 @@ impl Engine {
             .collect();
         for (incident, target) in self.incidents.active.values_mut().zip(targets) {
             for team in incident.teams.values_mut() {
-                team.units.retain(|unit| {
+                team.units.retain_mut(|unit| {
+                    unit.route = None;
                     let Some(entity) = store.entity_mut(unit.id) else {
                         return false;
                     };
-                    if let (Some(goal), Some(probe)) = (target, solids.as_ref()) {
-                        // Two drivers, one steering wheel, six witness statements. Let physics drive.
-                        if entity.health > 0.0
-                            && entity.attachment.is_none()
-                            && entity.physics_body.is_none()
-                        {
-                            approach(
-                                &mut entity.transform,
-                                goal,
-                                incident.radius,
-                                unit.speed,
-                                dt,
-                                probe,
-                            );
-                        }
+                    let (Some(goal), Some(probe)) = (target, solids.as_ref()) else {
+                        return true;
+                    };
+                    // Two drivers, one steering wheel, six witness statements. Let physics drive.
+                    let start = entity.transform.translation();
+                    if !(entity.health > 0.0 && finite(start))
+                        || entity.attachment.is_some()
+                        || entity.physics_body.is_some()
+                    {
+                        return true;
+                    }
+                    if incident.detours {
+                        let (position, state) = incident_route::advance(
+                            &mut unit.plan,
+                            probe,
+                            start,
+                            goal,
+                            incident.radius,
+                            f64::from(unit.speed) * f64::from(dt),
+                        );
+                        unit.route = Some(state);
+                        set_position(&mut entity.transform, position);
+                    } else {
+                        approach(
+                            &mut entity.transform,
+                            goal,
+                            incident.radius,
+                            unit.speed,
+                            dt,
+                            probe,
+                        );
                     }
                     true
                 });
@@ -299,9 +355,6 @@ fn approach(
     probe: &StaticCameraProbe,
 ) {
     let start = transform.translation();
-    if !finite(start) {
-        return;
-    }
     // Widen before subtracting opposite extremes of the f32 coordinate range.
     let a = [start.x, start.y, start.z].map(f64::from);
     let b = [goal.x, goal.y, goal.z].map(f64::from);

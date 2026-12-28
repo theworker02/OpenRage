@@ -260,6 +260,9 @@ enum Commands {
 
 #[derive(Debug, clap::Args)]
 struct IncidentArgs {
+    /// Route around static boxes on a level plane (up to 16 solids).
+    #[arg(long)]
+    detour: bool,
     /// OpenRage JSON collision fixture. Volumes ending in _proxy are ignored.
     #[arg(long)]
     bounds: Option<PathBuf>,
@@ -748,10 +751,20 @@ fn cmd_sim_incident(args: IncidentArgs) -> Result<()> {
         ))
         .context("registering synthetic responder")?;
     let id = engine.create_incident(IncidentTarget::Point(target), args.radius, service, 1)?;
+    engine.set_incident_detours(id, args.detour)?;
     let unit = engine.spawn_responder(id, service, "fixture_responder", start, args.speed)?;
     // With a stationary goal a single step covers the whole interval.
     if args.seconds > 0.0 {
         engine.tick_gameplay(args.seconds);
+    }
+    if args.detour {
+        match engine
+            .incident(id)
+            .and_then(|incident| incident.route_state(unit))
+        {
+            Some(state) => println!("route={state:?}"),
+            None => println!("route=Pending"),
+        }
     }
     let p = engine
         .world

@@ -4,7 +4,7 @@ title: Incident lifecycle and live responder movement
 summary: >
   Convert a due dispatch or open a local incident. Hosts choose responder
   archetypes, spawn positions and speeds. Units follow fixed or moving targets
-  until reaching the requested perimeter or a static obstacle.
+  with optional same-height detours around static obstacles.
 status: tested
 confidence: low
 subsystem: world
@@ -18,6 +18,7 @@ related: [unk.incident-semantics]
 spec_path: research/specifications/incidents.md
 impl_paths:
   - crates/openrage-runtime/src/incident.rs
+  - crates/openrage-runtime/src/incident_route.rs
   - crates/openrage-runtime/src/engine.rs
   - crates/openrage-runtime/src/camera_probe.rs
   - crates/openrage-runtime/tests/incidents.rs
@@ -26,5 +27,6 @@ impl_paths:
 notes: Independent model using documented concepts. No retail native invocations.
 limitations:
   - Police subset only. Point movement against normalized static bounds.
-  - No route planning, steering, dynamic collision or automatic spawn placement.
-updated: "2026-12-27"
+  - Blocked routes support equal elevations and at most 16 static solids.
+  - No road routing, steering, dynamic collision or automatic spawn placement.
+updated: "2026-12-28"

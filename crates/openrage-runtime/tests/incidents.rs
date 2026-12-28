@@ -1,8 +1,9 @@
 // The insurance adjuster insists we reproduce the chase without the original witnesses.
 use openrage_core::{Mat34, Vec3};
 use openrage_runtime::{
-    Engine, IncidentError, IncidentTarget,
+    Engine, IncidentError, IncidentId, IncidentTarget,
     PoliceService::{Boat, Patrol},
+    RouteState,
 };
 use openrage_world::{AssetType, EntityId, RuntimeArchetype};
 
@@ -231,4 +232,171 @@ fn large_steps_cannot_tunnel_through_a_solid_or_get_stuck_on_a_proxy() {
     e.physics.collision = None;
     e.tick_gameplay(1.0);
     assert_eq!(position(&e, unit), Vec3::new(4.0, 2.0, 0.5));
+}
+
+fn routed_scene(target: Vec3, radius: f32) -> (Engine, IncidentId, EntityId) {
+    let mut e = scene();
+    let bounds = openrage_world::YbnDocument::from_json_str(include_str!(
+        "../../../tests/fixtures/world/openrage_block_bounds.json"
+    ))
+    .unwrap();
+    e.physics.load_ybn_fixture(bounds);
+    let id = e
+        .create_incident(IncidentTarget::Point(target), radius, Patrol, 1)
+        .unwrap();
+    e.set_incident_detours(id, true).unwrap();
+    let unit = e
+        .spawn_responder(id, Patrol, "unit", Vec3::new(0., 2., 0.5), 1.)
+        .unwrap();
+    (e, id, unit)
+}
+
+#[test]
+fn corners_do_not_refill_the_fuel_tank() {
+    let goal = Vec3::new(4., 2., 0.5);
+    let (mut e, id, unit) = routed_scene(goal, 0.);
+    let (mut split, _, other) = routed_scene(goal, 0.);
+    e.tick_gameplay(2.);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Detour)
+    );
+    for _ in 0..20 {
+        let a = position(&split, other);
+        split.tick_gameplay(0.1);
+        let b = position(&split, other);
+        assert!((a.x - b.x).hypot(a.y - b.y) <= 0.10001);
+        assert!(b.x < 0.5 || b.x > 1.5 || b.y < 1.5 || b.y > 2.5);
+    }
+    let a = position(&e, unit);
+    let b = position(&split, other);
+    assert!((a.x - b.x).hypot(a.y - b.y) < 0.0001, "{a:?} {b:?}");
+    e.tick_gameplay(100.);
+    assert_eq!(position(&e, unit), goal);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Arrived)
+    );
+}
+
+#[test]
+fn unreachable_targets_wait_until_the_geometry_changes() {
+    let goal = Vec3::new(1., 2., 0.5);
+    let (mut e, id, unit) = routed_scene(goal, 0.);
+    let start = position(&e, unit);
+    e.tick_gameplay(50.);
+    assert_eq!(position(&e, unit), start);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Blocked)
+    );
+    e.physics.collision = None;
+    e.tick_gameplay(0.25);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Direct)
+    );
+    assert_eq!(position(&e, unit).x, 0.25);
+    e.set_incident_detours(id, false).unwrap();
+    assert_eq!(e.incident(id).unwrap().route_state(unit), None);
+}
+
+#[test]
+fn the_perimeter_can_be_reachable_even_when_the_center_is_inside_a_wall() {
+    let (mut e, id, unit) = routed_scene(Vec3::new(1., 2., 0.5), 0.75);
+    e.tick_gameplay(5.);
+    assert_eq!(position(&e, unit), Vec3::new(0.25, 2., 0.5));
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Arrived)
+    );
+}
+
+#[test]
+fn unsupported_elevation_and_work_limits_never_bypass_collision() {
+    let (mut e, id, unit) = routed_scene(Vec3::new(4., 2., 0.8), 0.);
+    e.tick_gameplay(10.);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::DifferentElevation)
+    );
+    assert_eq!(position(&e, unit).x, 0.);
+    let (mut e, id, unit) = routed_scene(Vec3::new(4., 2., 0.5), 0.);
+    let bounds = &mut e.physics.collision.as_mut().unwrap().bounds;
+    let obstacle = bounds[1].clone();
+    bounds.extend(vec![obstacle; 17]);
+    e.tick_gameplay(10.);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::TooManySolids)
+    );
+    assert_eq!(position(&e, unit).x, 0.);
+}
+
+#[test]
+fn a_moving_target_invalidates_the_previous_detour() {
+    let (mut e, old, _) = routed_scene(Vec3::ZERO, 0.);
+    e.delete_incident(old);
+    let mut t = Mat34::identity();
+    t.rows[0][3] = 4.;
+    t.rows[1][3] = 2.;
+    t.rows[2][3] = 0.5;
+    let target = e.world.live_entities.spawn("unit", t).unwrap();
+    let id = e
+        .create_incident(IncidentTarget::Entity(target), 0., Patrol, 1)
+        .unwrap();
+    e.set_incident_detours(id, true).unwrap();
+    let unit = e
+        .spawn_responder(id, Patrol, "unit", Vec3::new(0., 2., 0.5), 1.)
+        .unwrap();
+    e.tick_gameplay(0.25);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Detour)
+    );
+    e.world
+        .live_entities
+        .entity_mut(target)
+        .unwrap()
+        .transform
+        .rows[0][3] = -2.;
+    e.tick_gameplay(5.);
+    assert_eq!(position(&e, unit), position(&e, target));
+    e.world.live_entities.despawn(target);
+    e.tick_gameplay(1.);
+    assert_eq!(e.incident(id).unwrap().route_state(unit), None);
+}
+
+#[test]
+fn detours_replan_after_a_wall_disappears_or_the_host_moves_a_unit() {
+    let (mut e, id, unit) = routed_scene(Vec3::new(4., 2., 0.5), 0.);
+    e.tick_gameplay(0.25);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Detour)
+    );
+    let walls = e.physics.collision.take();
+    e.tick_gameplay(0.1);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Direct)
+    );
+    e.physics.collision = walls;
+    e.tick_gameplay(0.01);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Detour)
+    );
+    e.world
+        .live_entities
+        .entity_mut(unit)
+        .unwrap()
+        .transform
+        .rows[0][3] = 3.;
+    e.tick_gameplay(0.1);
+    assert_eq!(
+        e.incident(id).unwrap().route_state(unit),
+        Some(RouteState::Direct)
+    );
+    assert!(position(&e, unit).x > 3.);
 }

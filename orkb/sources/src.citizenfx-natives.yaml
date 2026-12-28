@@ -4,7 +4,7 @@ url: https://github.com/citizenfx/natives
 kind: repository
 commit: null
 version: null
-retrieved: "2026-12-27"
+retrieved: "2026-12-28"
 http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
@@ -15,6 +15,8 @@ paths:
   - MISC/DeleteIncident.md
   - MISC/IsIncidentValid.md
   - TASK/TaskVehicleChase.md
+  - TASK/TaskVehicleDriveToCoordLongrange.md
+  - TASK/TaskFollowNavMeshToCoord.md
   - PLAYER/SetPlayerWantedLevel.md
   - PLAYER/SetPlayerWantedLevelNow.md
   - PLAYER/ClearPlayerWantedLevel.md

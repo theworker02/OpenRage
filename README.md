@@ -312,6 +312,11 @@ cargo run -p openrage-inspect -- sim-incident
 cargo run -p openrage-inspect -- sim-incident --start 0,2,0.5 --target 4,2,0.5 --radius 0 --bounds tests/fixtures/world/openrage_block_bounds.json
 ```
 
+Add `--detour` to the second command to let the patrol route around the box.
+Use `--speed 1 --seconds 1` to inspect the first turn. At five seconds the same
+patrol reaches the target. The [routing guide](research/specifications/incidents.md#static-detours)
+explains the limits and route states.
+
 Inspect a [wanted report](research/specifications/wanted-dispatch.md) with no game assets. The first run shows a roadblock request waiting. The second shows it ready for a host to consume. This simulator does not spawn responders.
 
 ```sh

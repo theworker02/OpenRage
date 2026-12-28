@@ -17,5 +17,6 @@ spec_path: research/specifications/incidents.md
 impl_paths: []
 notes: Do not infer a binary signature or engine policy from the local defaults.
 limitations:
+  - Public travel tasks do not establish how incident units choose routes or update waypoints.
   - Community references share a lineage and do not establish runtime equivalence.
-updated: "2026-12-27"
+updated: "2026-12-28"

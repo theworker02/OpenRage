@@ -27,6 +27,10 @@ impl StaticCameraProbe {
         Ok(Self { solids })
     }
 
+    pub(crate) fn solids(&self) -> &[Aabb] {
+        &self.solids
+    }
+
     fn first_hit(&self, from: Vec3, to: Vec3, radius: f32) -> Option<f64> {
         if !valid(from) || !valid(to) || !radius.is_finite() || radius < 0.0 {
             return Some(0.0);
