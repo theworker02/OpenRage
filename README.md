@@ -209,7 +209,20 @@ OpenRage/
 ```bash
 git clone https://github.com/theworker02/OpenRage.git
 cd OpenRage
-cargo test --workspace
+cargo build --locked
+cargo run --locked -p openrage-inspect -- --help
+```
+
+The default build produces the inspector and research CLI. It needs a native
+C/C++ toolchain for bundled SQLite. On Windows use Visual Studio Build Tools
+with Desktop development with C++. The default build skips the optional
+Bullet submodule. Once dependencies are cached, add `--offline` to Cargo commands.
+
+### Verify your checkout
+
+```bash
+python tests/half_vertices.py
+cargo test --locked --workspace -- --test-threads=1
 cargo run -p openrage-research -- validate
 cargo run -p openrage-research -- evidence-check
 ```
@@ -342,7 +355,7 @@ and update policy. Full endpoint, container, and deployment guidance is in
 
 ```bash
 cargo fmt --check
-cargo test --workspace
+cargo test --locked --workspace -- --test-threads=1
 cargo run -p openrage-research -- validate
 cargo run -p openrage-research -- evidence-check
 ```
@@ -574,6 +587,7 @@ that fixtures are a commercial-engine oracle.
 | --- | --- |
 | Unit tests | animation sampling, skinning, audio control ramps, VM/DSL validation |
 | Integration tests | synthetic script fixtures, VFS/RPF/RSC paths, asset normalization |
+| Vertex conformance | [65,536 independent input cases](tests/README.md) across the Half2 and Half4 decoder paths, using Python 3.9+ |
 | Reference tests | CPU/GPU skinning comparison and deterministic fixture expectations |
 | Knowledge checks | ORKB validation and evidence consistency rules |
 | Manual smoke checks | viewer output and explicit, lawful local workflows when enabled |

@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite OpenRage using this metadata and include the exact release or commit used in your research."
 type: software
+version: "0.4.0"
+date-released: "2026-12-27"
 title: "OpenRage"
 authors:
   - name: "OpenRage contributors"

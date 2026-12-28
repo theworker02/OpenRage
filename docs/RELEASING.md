@@ -9,6 +9,7 @@ OpenRage releases are source and tooling releases, not compatibility certificati
 3. Run the focused gates:
 
    ```bash
+   python tests/half_vertices.py
    cargo test -p openrage-runtime
    cargo test -p openrage-api
    cargo run -p openrage-research -- validate
@@ -17,7 +18,7 @@ OpenRage releases are source and tooling releases, not compatibility certificati
 
 4. Run `cargo test --workspace` before tagging when platform time permits.
 5. Confirm no proprietary data, secrets, or generated local indexes are staged.
-6. Commit release preparation, push `main`, then create and push an annotated tag such as `v0.3.0`.
+6. Commit release preparation, push `main`, then create and push an annotated tag such as `v0.4.0`.
 7. Create the GitHub release from that tag. The release workflow publishes the API image to GitHub Container Registry.
 8. Confirm the release and image are visible. Set GHCR package visibility to public in GitHub package settings if it is not inherited as public.
 

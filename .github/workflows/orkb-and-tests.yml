@@ -14,7 +14,9 @@ jobs:
       - name: Workspace tests
         # The renderer uses a shared GPU backend; serial test execution avoids
         # driver/device teardown races on Windows runners.
-        run: cargo test --workspace -- --test-threads=1
+        run: cargo test --locked --workspace -- --test-threads=1
+      - name: Check all 65,536 binary16 inputs through the mesh decoder
+        run: python tests/half_vertices.py
 
   evidence:
     runs-on: windows-latest

@@ -1,0 +1,17 @@
+id: src.python-struct
+title: Python standard library struct format characters
+url: https://docs.python.org/3/library/struct.html
+kind: documentation
+commit: null
+version: "3"
+retrieved: "2026-12-27"
+http_status: 200
+license: "Python documentation terms"
+redistribution: "Citation only. No source or test vectors copied."
+paths: []
+topics: [binary16, binary32, testing]
+limitations:
+  - "Numeric encoding reference only. Provides no evidence for game formats or channel layout."
+derived_from: []
+related: []
+notes: "The e and f formats provide an independent conversion reference for synthetic vertex tests."

@@ -11,17 +11,22 @@ subsystem: assets
 format: ydr
 compatibility: [gta5-legacy]
 tags: [vertex, declaration, drawable, ydr]
-sources: [src.codewalker, src.blancodagoat-formats, src.rage-formats-viruxe]
+sources: [src.codewalker, src.blancodagoat-formats, src.rage-formats-viruxe, src.python-struct]
 depends_on: [fmt.rsc7.virtual-pointers]
 implements: []
 related: [fmt.ydr.legacy.gta5, fmt.vertex-buffer.gta5, norm.mesh]
 spec_path: research/specifications/vertex-declaration.md
 impl_paths:
   - crates/openrage-assets/src/vertex.rs
+  - crates/openrage-assets/examples/half_vertex_probe.rs
+  - tests/half_vertices.py
 notes: >
   Common presets: PNCT flags=89 stride=36; PNCTX flags=16473 stride=52;
   types often GTAV1=0x7755555555996996. Half2 UV paths exist on clothing meshes.
+  Half2 UV and Half4 tangent lanes are exhaustively checked against Python struct.
+  This comparison concerns numeric conversion only and does not raise layout confidence.
 limitations:
+  - "NaN payloads and signaling behavior are not checked"
   - "Gen9 buffers may omit the declaration"
   - "Not all 16 semantics decoded into normalized Mesh yet"
-updated: "2026-11-25"
+updated: "2026-12-27"

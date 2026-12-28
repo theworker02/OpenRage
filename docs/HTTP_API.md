@@ -45,7 +45,7 @@ Search results and records carry evidence confidence and limitations. Consumers 
 Release tags build `ghcr.io/theworker02/openrage-api:<tag>` and `ghcr.io/theworker02/openrage-api:latest` through GitHub Actions. GitHub Container Registry distributes a runnable image; it does not run a permanent public service.
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/theworker02/openrage-api:v0.3.0
+docker run --rm -p 8080:8080 ghcr.io/theworker02/openrage-api:v0.4.0
 ```
 
 The image contains the release's ORKB snapshot. Rebuild or pull a newer release to receive research-record updates.
