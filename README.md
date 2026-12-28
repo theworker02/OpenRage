@@ -305,6 +305,16 @@ cargo run -p openrage-research -- show sys.cinematic-director
 cargo run -p openrage-inspect -- sim-cinematic --idle-seconds 1 --seconds 2
 ```
 
+### Run a native 3D intersection
+
+![OpenRage native traffic scene with patrol cars and pedestrians at a red light](docs/images/traffic-city.png)
+
+```sh
+cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_city.json --wanted 3
+```
+
+Watch the walkers clear the zebra crossings, the patrol activate after five seconds and eastbound traffic leave on green. Press **Space** to pause, **Tab** to switch cars, **C** to clear wanted status and **Esc** to quit. Hold the right mouse button to orbit and scroll to zoom. Omit `--wanted 3` to compare ordinary traffic.
+
 ### Watch an overtake and a police pursuit
 
 ```sh

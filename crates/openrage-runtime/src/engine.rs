@@ -255,6 +255,7 @@ impl Engine {
         self.animation.tick(dt);
         self.weather.tick(dt);
         self.wanted.tick(dt);
+        self.traffic.sync_dispatch(&mut self.wanted);
         self.tick_incidents(dt);
         self.ai.tick(dt);
         self.audio.tick(dt);

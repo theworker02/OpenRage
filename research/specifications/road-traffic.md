@@ -87,10 +87,53 @@ assets. HTML export refuses overwrites and durations over 60 seconds.
   destinations. Cars already moving finish their link. Removing a lead unit
   promotes its successor. Losing the target or last unit ends the pursuit.
 
-The simulation supports one scripted pursuit. It has no incident dispatch
-binding, interception tactics, signals, static scenery collision or native
-3D traffic display. Tight turns, blocked merges and opposing traffic can
-stall. Roads and vehicles use original synthetic data.
+## Native 3D and signal control
+
+Run the [city scene](../../tests/fixtures/world/traffic_city.json) in a window or capture a frame.
+
+```sh
+cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_city.json --wanted 3
+cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_city.json --wanted 3 --animation-time 5.5 --width 1600 --height 900 --headless-png city.png
+cargo test --locked -p openrage-runtime --test street
+```
+
+The native viewer advances gameplay at 60 Hz and draws procedural indexed
+meshes with wgpu. Space pauses, Tab cycles focus, right drag orbits, the
+wheel zooms and C clears wanted status on the next update. Use a local scene
+with at most 5 km of links. The initial time accepts 0 to 60 seconds.
+The older HTML export only shows roads and vehicles.
+
+Add `"signals":[{"from":1,"to":2,"walker_speed":1.4}]` at scene level.
+Each entry controls one incoming link at least 12 m long. Supply at most
+128 distinct approaches. The default has no signals. Place all conflicting
+approaches under control for a complete intersection.
+
+| Phase in seconds | Behaviour |
+| --- | --- |
+| 0 to 8 | All red. Walkers may start during the first four seconds. |
+| 8 to 14 | X-dominant roads green |
+| 14 to 16 | X amber, then one second all red |
+| 17 to 23 | Y-dominant roads green |
+| 23 to 25 | Y amber, then one second all red before repeating |
+
+Drivers brake toward a center stop 7.5 m before the node. Amber allows
+a committed car through when braking distance exceeds the remaining gap.
+Vehicles still use the usual crossing conflict checks. The longitudinal
+following model now reserves 4.6 m before adding speed-dependent headway.
+
+Omit `walker_speed` for a light alone. Otherwise one pedestrian checks the
+crosswalk and approaching vehicles, walks between curbs at 0.8 to 2.5 m/s,
+rests for eight seconds and waits for a return opportunity. An unfinished
+crossing holds all controlled approaches to that node red. This is a
+crosswalk state machine without general sidewalk routing or crowd avoidance.
+
+Use `wanted_patrol` instead of `pursuit` with the same roster fields to wait
+for a [wanted response](wanted-dispatch.md). The viewer's `--wanted` queues
+a patrol report. The target represents the wanted vehicle in this authored
+scene. Only one team is supported. There is no direct binding to a manually
+controlled player, incident-owned units, interception tactics or static
+scenery collision. Tight turns, blocked merges and opposing traffic can
+stall. All assets are original synthetic geometry.
 
 ## Public evidence and unknowns
 
@@ -111,3 +154,13 @@ independent OpenRage choices. See `unk.traffic-routing`.
 - [TASK/SetTaskVehicleChaseIdealPursuitDistance](https://github.com/citizenfx/natives/blob/master/TASK/SetTaskVehicleChaseIdealPursuitDistance.md)
 - [TASK/SetTaskVehicleChaseBehaviorFlag](https://github.com/citizenfx/natives/blob/master/TASK/SetTaskVehicleChaseBehaviorFlag.md)
 - [VEHICLE/SetVehicleSiren](https://github.com/citizenfx/natives/blob/master/VEHICLE/SetVehicleSiren.md)
+- [ENTITY/SetEntityTrafficlightOverride](https://github.com/citizenfx/natives/blob/master/ENTITY/SetEntityTrafficlightOverride.md)
+- [VEHICLE/IsVehicleStoppedAtTrafficLights](https://github.com/citizenfx/natives/blob/master/VEHICLE/IsVehicleStoppedAtTrafficLights.md)
+- [TASK/TaskWanderStandard](https://github.com/citizenfx/natives/blob/master/TASK/TaskWanderStandard.md)
+- [TASK/TaskFollowNavMeshToCoord](https://github.com/citizenfx/natives/blob/master/TASK/TaskFollowNavMeshToCoord.md)
+- [PLAYER/SetDispatchCopsForPlayer](https://github.com/citizenfx/natives/blob/master/PLAYER/SetDispatchCopsForPlayer.md)
+
+The signal override page explicitly separates visual changes from NPC
+behavior. The shared signal controller, phase lengths, braking policy,
+walk checks and dispatch mapping are original OpenRage rules. Public task
+descriptions provide no evidence of equivalent internal algorithms.

@@ -15,7 +15,7 @@ depends_on: [norm.mesh, norm.texture, norm.material]
 implements: []
 related: [beh.skinning-gpu, beh.skeleton-evaluation, fmt.ybn.foundation, beh.static-placements, beh.aabb-character-controller]
 spec_path: docs/architecture.md
-impl_paths: [crates/openrage-render/src, tools/openrage-viewer/src/main.rs, tools/openrage-viewer/src/character_play.rs]
+impl_paths: [crates/openrage-render/src, tools/openrage-viewer/src/main.rs, tools/openrage-viewer/src/character_play.rs, tools/openrage-viewer/src/street_view.rs]
 notes: >
   The overlay pass draws without depth testing so bones stay visible inside the mesh.
   Viewer: `openrage-viewer --skeleton` draws parent→child bone lines and joint crosses
@@ -31,10 +31,12 @@ notes: >
   (docs/images/viewer-world-block.png; beh.static-placements).
   Viewer: `openrage-viewer --character` windowed follow-cam + WASD/Space (or
   `--character --headless-png docs/images/viewer-character.png`).
+  Viewer traffic uses CPU-built geometry with live and headless wgpu drawing.
 limitations:
+  - "Traffic rebuilds the combined mesh on simulation updates. No instancing."
   - "Not Rockstar pipeline parity"
   - "Skeleton overlay shows bind pose only; no animated pose playback in the viewer yet"
   - "Overlay lines are 1 px (wgpu LineList); no thickness control"
   - "Viewer skeleton overlay reads .ydr only; .yft/.ydd skeletons not wired"
   - "GPU skinning in the viewer uses compute→readback→upload, not an in-pass pipeline"
-updated: "2026-12-06"
+updated: "2026-12-28"

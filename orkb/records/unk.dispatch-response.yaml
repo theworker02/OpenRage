@@ -17,5 +17,5 @@ spec_path: research/specifications/wanted-dispatch.md
 impl_paths: []
 notes: Exclude ambiguous service IDs from the local model.
 limitations:
-  - No independent evidence of scheduling semantics
-updated: "2026-12-27"
+  - No independent evidence of scheduling semantics or how a service selects pursuing vehicles
+updated: "2026-12-28"

@@ -129,6 +129,9 @@ impl WantedSystem {
         self.active = 0;
     }
 
+    pub(crate) fn patrol_enabled(&self) -> bool {
+        self.player_enabled && self.service_enabled(PoliceService::Patrol)
+    }
     pub fn enable_player_dispatch(&mut self, enabled: bool) {
         self.player_enabled = enabled;
     }

@@ -32,3 +32,11 @@ They use only OpenRage core values—never Unity, Unreal, window, or GPU types.
 runs scripts once per visible frame and game systems in bounded fixed steps; it has
 no hidden background tick or global scene mutation. This is the supported foundation
 for a standalone frontend or a future Unity/Unreal adapter, not a shipped plugin.
+
+## Native traffic view
+
+The viewer links openrage-runtime and drives Engine gameplay for both
+windowed and headless traffic. A cached procedural road mesh is combined
+with vehicle, pedestrian and signal geometry on simulation changes.
+The character window shares its surface, event loop and mouse handling
+with this mode. See [road traffic](../research/specifications/road-traffic.md).

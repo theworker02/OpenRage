@@ -1,11 +1,13 @@
 //! Fixed-step arcade road traffic for independently authored scenes.
 mod maneuver;
+pub(crate) mod street;
 use crate::roads::{Road, RoadError, RoadNetwork, Scene};
 use maneuver::Frame;
 pub use maneuver::{LANE_WIDTH, LaneState, Pursuit};
 use openrage_core::Vec3;
 use openrage_physics::{VehicleBody, VehicleController};
 use std::collections::BTreeMap;
+pub use street::{Crossing, Light, WalkState};
 
 const STEP: f32 = 1.0 / 60.0;
 // Two circles enclosing the existing controller's rectangular footprints.
@@ -99,6 +101,10 @@ pub struct TrafficSystem {
     drivers: BTreeMap<u16, Driver>,
     accumulator: f64,
     pursuit: Option<Pursuit>,
+    patrol: Option<Pursuit>,
+    dispatched: bool,
+    crossings: BTreeMap<(u16, u16), Crossing>,
+    ticks: u64,
 }
 
 impl TrafficSystem {
@@ -118,6 +124,14 @@ impl TrafficSystem {
         for v in scene.vehicles {
             system.spawn_at(v.id, v.from, v.to, v.cruise, v.offset)?;
         }
+        system.install_signals(scene.signals)?;
+        if let Some(team) = scene.wanted_patrol {
+            if scene.pursuit.is_some() {
+                return Err(RoadError::Pursuit);
+            }
+            system.validate_team(&team)?;
+            system.patrol = Some(team);
+        }
         if let Some(team) = scene.pursuit {
             system.begin_pursuit(team)?;
         }
@@ -134,6 +148,12 @@ impl TrafficSystem {
         self.drivers.get(&id)
     }
     pub fn remove(&mut self, id: u16) -> Option<Driver> {
+        if let Some(team) = &mut self.patrol {
+            team.units.retain(|unit| *unit != id);
+            if team.target == id || team.units.is_empty() {
+                self.patrol = None;
+            }
+        }
         if let Some(team) = &mut self.pursuit {
             team.units.retain(|unit| *unit != id);
             if team.target == id || team.units.is_empty() {
@@ -231,7 +251,7 @@ impl TrafficSystem {
     }
 
     pub(crate) fn tick_with_player(&mut self, dt: f32, player: Option<VehicleBody>) {
-        if !dt.is_finite() || dt <= 0.0 || self.drivers.is_empty() {
+        if !dt.is_finite() || dt <= 0.0 || (self.drivers.is_empty() && self.crossings.is_empty()) {
             return;
         }
         // Cap catch-up after a debugger pause. Nobody needs six months of rush hour at once.
@@ -248,6 +268,7 @@ impl TrafficSystem {
             coast_drag: 0.0,
             ..Default::default()
         };
+        self.advance_crossings(player);
         self.update_lanes(player);
         let mut snapshot: Vec<_> = self
             .drivers
@@ -304,6 +325,10 @@ impl TrafficSystem {
                 .filter(|(j, _)| *j != i)
                 .map(|(_, other)| safe_speed(&snapshot[i], other))
                 .fold(plan.speed, f32::min);
+            let mut wanted = wanted;
+            if let Some(c) = self.crossings.get(&(road.from, road.to)) {
+                wanted = wanted.min(c.limit(before));
+            }
             let yielding = wanted < plan.speed;
             let change = wanted - before.speed;
             let throttle = if change < 0.0 {
@@ -421,7 +446,8 @@ fn safe_speed(&(id, body, plan): &Snapshot, &(other_id, other, their_plan): &Sna
         } else {
             0.0
         };
-        let space = (ahead - SEPARATION - 0.6).max(0.0);
+        // Center distance includes both bumpers. Sharing a boot is for luggage, not detectives.
+        let space = (ahead - 4.6).max(0.0);
         // Match a slower car before catching its bumper. Paint transfers are not a handshake.
         let following = lead + (space - 0.55 * body.speed) * 1.5;
         let braking = (lead * lead + 2.0 * 16.0 * space).sqrt();

@@ -10,7 +10,9 @@ pub enum RoadError {
     SceneBytes,
     #[error("invalid traffic JSON: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("road scene exceeds 256 nodes, 2048 links or 64 vehicles, or has no nodes")]
+    #[error(
+        "road scene exceeds 256 nodes, 2048 links, 128 signals or 64 vehicles, or has no nodes"
+    )]
     Size,
     #[error("invalid or duplicate road node {0}")]
     Node(u16),
@@ -26,6 +28,8 @@ pub enum RoadError {
     Lane(u16),
     #[error("pursuit requires distinct, present units and target with a 4-50 m gap")]
     Pursuit,
+    #[error("invalid signal or crosswalk at road {0} -> {1}")]
+    Crossing(u16, u16),
 }
 
 #[derive(Deserialize)]
@@ -35,6 +39,10 @@ pub(crate) struct Scene {
     pub roads: Vec<Road>,
     #[serde(default)]
     pub pursuit: Option<crate::Pursuit>,
+    #[serde(default)]
+    pub wanted_patrol: Option<crate::Pursuit>,
+    #[serde(default)]
+    pub signals: Vec<crate::traffic::street::SignalSpec>,
     pub vehicles: Vec<Spawn>,
 }
 

@@ -202,6 +202,7 @@ struct Keys {
 }
 
 struct PlayState {
+    traffic: Option<super::street_view::Street>,
     window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
     surface: Option<wgpu::Surface<'static>>,
@@ -237,54 +238,64 @@ impl PlayState {
         let dt = self.last_frame.elapsed().as_secs_f32().clamp(0.0, 0.05);
         self.last_frame = Instant::now();
 
-        match self.phys.mode {
-            ControlMode::OnFoot => {
-                let wish = {
-                    let r = self.renderer.as_ref().unwrap();
-                    wish_from_keys(r, self.keys.w, self.keys.s, self.keys.a, self.keys.d)
-                };
-                let jump = self.jump_queued;
-                self.jump_queued = false;
-                self.phys.step_character(wish, jump, dt, &[]);
-                let r = self.renderer.as_mut().unwrap();
-                sync_follow_cam(
-                    r,
-                    follow_eye_character(&self.phys.character),
-                    self.yaw,
-                    self.pitch,
-                    self.distance,
-                );
+        if let Some(street) = &mut self.traffic {
+            street.draw(
+                self.renderer.as_mut().unwrap(),
+                dt,
+                self.yaw,
+                self.pitch,
+                self.distance,
+            )?;
+        } else {
+            match self.phys.mode {
+                ControlMode::OnFoot => {
+                    let wish = {
+                        let r = self.renderer.as_ref().unwrap();
+                        wish_from_keys(r, self.keys.w, self.keys.s, self.keys.a, self.keys.d)
+                    };
+                    let jump = self.jump_queued;
+                    self.jump_queued = false;
+                    self.phys.step_character(wish, jump, dt, &[]);
+                    let r = self.renderer.as_mut().unwrap();
+                    sync_follow_cam(
+                        r,
+                        follow_eye_character(&self.phys.character),
+                        self.yaw,
+                        self.pitch,
+                        self.distance,
+                    );
+                }
+                ControlMode::Driving => {
+                    let throttle = if self.keys.w {
+                        1.0
+                    } else if self.keys.s {
+                        -1.0
+                    } else {
+                        0.0
+                    };
+                    let steer = if self.keys.a {
+                        -1.0
+                    } else if self.keys.d {
+                        1.0
+                    } else {
+                        0.0
+                    };
+                    self.jump_queued = false;
+                    self.phys.step_vehicle(throttle, steer, dt, &[]);
+                    // Camera yaw tracks vehicle heading while driving (mouse still offsets).
+                    let cam_yaw = self.phys.vehicle.yaw + self.yaw;
+                    let r = self.renderer.as_mut().unwrap();
+                    sync_follow_cam(
+                        r,
+                        follow_eye_vehicle(&self.phys.vehicle),
+                        cam_yaw,
+                        self.pitch,
+                        self.distance.max(5.0),
+                    );
+                }
             }
-            ControlMode::Driving => {
-                let throttle = if self.keys.w {
-                    1.0
-                } else if self.keys.s {
-                    -1.0
-                } else {
-                    0.0
-                };
-                let steer = if self.keys.a {
-                    -1.0
-                } else if self.keys.d {
-                    1.0
-                } else {
-                    0.0
-                };
-                self.jump_queued = false;
-                self.phys.step_vehicle(throttle, steer, dt, &[]);
-                // Camera yaw tracks vehicle heading while driving (mouse still offsets).
-                let cam_yaw = self.phys.vehicle.yaw + self.yaw;
-                let r = self.renderer.as_mut().unwrap();
-                sync_follow_cam(
-                    r,
-                    follow_eye_vehicle(&self.phys.vehicle),
-                    cam_yaw,
-                    self.pitch,
-                    self.distance.max(5.0),
-                );
-            }
+            self.rebuild_overlay()?;
         }
-        self.rebuild_overlay()?;
 
         let window = self.window.as_ref().unwrap();
         let surface = self.surface.as_ref().unwrap();
@@ -372,23 +383,29 @@ impl ApplicationHandler for PlayState {
 
         let mut renderer = Renderer::from_device(device, queue, format).expect("renderer");
         renderer.load_scene(&self.scene).expect("load scene");
-        let mut overlay = self.bounds_overlay.clone();
-        overlay.extend(vehicle_overlay(&self.phys.vehicle));
-        overlay.extend(character_overlay(&self.phys.character));
-        renderer.set_overlay_lines(&overlay).expect("overlay");
-        sync_follow_cam(
-            &mut renderer,
-            follow_eye_character(&self.phys.character),
-            self.yaw,
-            self.pitch,
-            self.distance,
-        );
-
+        if self.traffic.is_some() {
+            window.set_title("OpenRage | Traffic | Space pause | Tab camera | C clear wanted | RMB orbit | Scroll zoom");
+        } else {
+            let mut overlay = self.bounds_overlay.clone();
+            overlay.extend(vehicle_overlay(&self.phys.vehicle));
+            overlay.extend(character_overlay(&self.phys.character));
+            renderer.set_overlay_lines(&overlay).expect("overlay");
+            sync_follow_cam(
+                &mut renderer,
+                follow_eye_character(&self.phys.character),
+                self.yaw,
+                self.pitch,
+                self.distance,
+            );
+        }
         self.window = Some(window.clone());
         self.renderer = Some(renderer);
         self.surface.replace(surface);
         self.config = Some(config);
         window.request_redraw();
+        if self.traffic.is_some() {
+            return;
+        }
         println!(
             "play: WASD move/drive, RMB look, Space jump, F enter/exit vehicle, scroll zoom, Esc quit"
         );
@@ -418,6 +435,18 @@ impl ApplicationHandler for PlayState {
                 ..
             } => {
                 let down = state == ElementState::Pressed;
+                if let Some(street) = &mut self.traffic {
+                    if down {
+                        match code {
+                            KeyCode::Space => street.paused = !street.paused,
+                            KeyCode::Tab => street.cycle(),
+                            KeyCode::KeyC => street.clear(),
+                            KeyCode::Escape => event_loop.exit(),
+                            _ => {}
+                        }
+                    }
+                    return;
+                }
                 match code {
                     KeyCode::KeyW => self.keys.w = down,
                     KeyCode::KeyA => self.keys.a = down,
@@ -461,7 +490,8 @@ impl ApplicationHandler for PlayState {
                     winit::event::MouseScrollDelta::LineDelta(_, y) => y,
                     winit::event::MouseScrollDelta::PixelDelta(p) => p.y as f32 * 0.01,
                 };
-                self.distance = (self.distance * (1.0 - dy * 0.1)).clamp(1.5, 20.0);
+                self.distance = (self.distance * (1.0 - dy * 0.1))
+                    .clamp(1.5, if self.traffic.is_some() { 40. } else { 20. });
             }
             _ => {}
         }
@@ -497,6 +527,14 @@ pub fn run_character_windowed(
 ) -> Result<()> {
     phys.character.position = OrVec3::new(-1.0, 2.0, 0.5);
     phys.vehicle.position = OrVec3::new(-2.5, -1.5, 0.45);
+    run_window(scene, phys, bounds_overlay, None)
+}
+pub(super) fn run_window(
+    scene: openrage_assets::FixtureScene,
+    phys: PhysicsSystem,
+    bounds_overlay: Vec<OverlayVertex>,
+    traffic: Option<super::street_view::Street>,
+) -> Result<()> {
     let event_loop = EventLoop::new()?;
     event_loop.set_control_flow(ControlFlow::Poll);
     let mut app = PlayState {
@@ -508,9 +546,10 @@ pub fn run_character_windowed(
         bounds_overlay,
         scene,
         keys: Keys::default(),
-        yaw: 0.0,
-        pitch: 0.35,
-        distance: 4.5,
+        yaw: if traffic.is_some() { -0.5 } else { 0. },
+        pitch: if traffic.is_some() { 0.72 } else { 0.35 },
+        distance: traffic.as_ref().map_or(4.5, |street| street.distance),
+        traffic,
         mouse_look: false,
         last_frame: Instant::now(),
         jump_queued: false,

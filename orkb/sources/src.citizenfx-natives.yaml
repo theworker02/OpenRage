@@ -9,6 +9,9 @@ http_status: 200
 license: "Check repo"
 redistribution: "Data citation for native definitions"
 paths:
+  - ENTITY/SetEntityTrafficlightOverride.md
+  - VEHICLE/IsVehicleStoppedAtTrafficLights.md
+  - TASK/TaskWanderStandard.md
   - PATHFIND/GetNthClosestVehicleNodeWithHeading.md
   - PATHFIND/SetRoadsInArea.md
   - TASK/SetDriveTaskCruiseSpeed.md

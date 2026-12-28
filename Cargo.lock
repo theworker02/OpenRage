@@ -1882,6 +1882,7 @@ dependencies = [
  "openrage-physics",
  "openrage-render",
  "openrage-rsc",
+ "openrage-runtime",
  "openrage-world",
  "pollster",
  "tracing",

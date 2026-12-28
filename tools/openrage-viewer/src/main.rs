@@ -11,6 +11,7 @@
 //! Built-in demos are complex prop assemblies — never quads/cubes.
 
 mod character_play;
+mod street_view;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -37,6 +38,12 @@ use std::path::PathBuf;
 #[derive(Parser, Debug)]
 #[command(name = "openrage-viewer", about = "OpenRage asset viewer")]
 struct Args {
+    /// Run an authored traffic JSON scene with the live game runtime.
+    #[arg(long,conflicts_with_all=["character","world","demo","path","skin_gpu","skeleton","collision","stream_camera"])]
+    traffic: Option<PathBuf>,
+    /// Queue a patrol response for a scene with a wanted_patrol roster.
+    #[arg(long,requires="traffic",value_parser=clap::value_parser!(u8).range(1..=5))]
+    wanted: Option<u8>,
     /// Asset path (.orasset.json, .ydr RSC/ORAF, .ytd)
     path: Option<PathBuf>,
     /// Built-in demo: prop | torus | sphere | vertex-pack | legacy | skin | block
@@ -78,7 +85,7 @@ struct Args {
     /// bind pose. Synthetic influences are used only by `--demo skin`.
     #[arg(long)]
     skin_gpu: bool,
-    /// Sample the OpenRage-authored skin demo animation at this time in seconds.
+    /// Sample the OpenRage traffic simulation or skin demo animation at this time in seconds.
     /// This is deliberately not a YCD sequence decoder.
     #[arg(long)]
     animation_time: Option<f32>,
@@ -177,6 +184,9 @@ fn main() -> Result<()> {
         )
         .init();
     let mut args = Args::parse();
+    if let Some(path) = &args.traffic {
+        return street_view::run(path, &args);
+    }
     let want_gpu_skin = args.skin_gpu || args.demo.as_deref() == Some("skin");
     if args.demo.as_deref() == Some("skin") && !args.skin_gpu {
         // `--demo skin` always implies the GPU path; keep the flag discoverable.

@@ -64,6 +64,10 @@ impl TrafficSystem {
 
     /// First unit follows the target, each backup follows the previous unit.
     pub fn begin_pursuit(&mut self, team: Pursuit) -> Result<(), RoadError> {
+        self.validate_team(&team)?;
+        self.activate_team(team)
+    }
+    pub(super) fn validate_team(&self, team: &Pursuit) -> Result<(), RoadError> {
         if !self.drivers.contains_key(&team.target)
             || team.units.is_empty()
             || !(4.0..=50.0).contains(&team.gap)
@@ -73,6 +77,9 @@ impl TrafficSystem {
         {
             return Err(RoadError::Pursuit);
         }
+        Ok(())
+    }
+    fn activate_team(&mut self, team: Pursuit) -> Result<(), RoadError> {
         self.end_pursuit();
         let destination = self.drivers[&team.target].destination;
         let route_speed = self.drivers[&team.target].cruise;
@@ -92,6 +99,7 @@ impl TrafficSystem {
     }
 
     pub fn end_pursuit(&mut self) {
+        self.dispatched = false;
         for d in self.drivers.values_mut() {
             if let Some(original) = d.original_destination.take() {
                 d.destination = original;

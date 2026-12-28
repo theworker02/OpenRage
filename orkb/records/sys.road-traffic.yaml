@@ -4,7 +4,7 @@ title: Directed road routing and arcade traffic
 summary: >
   Authored one-way roads, junction closures and travel-time routes. Fixed-step
   drivers steer, pass slower traffic and coordinate a police formation.
-  Offline playback draws vehicle and road snapshots.
+  Signals, crossing pedestrians and wanted patrols share state with the native viewer.
 status: tested
 confidence: low
 subsystem: world
@@ -12,11 +12,15 @@ format: openrage
 compatibility: [openrage]
 tags: [roads, traffic, steering, vehicles]
 sources: [src.citizenfx-natives]
-depends_on: [beh.aabb-vehicle-controller]
+depends_on: [beh.aabb-vehicle-controller, sys.wanted-dispatch, sys.render]
 implements: []
 related: [sys.incidents, unk.traffic-routing]
 spec_path: research/specifications/road-traffic.md
 impl_paths:
+  - crates/openrage-runtime/src/traffic/street.rs
+  - crates/openrage-runtime/tests/street.rs
+  - tools/openrage-viewer/src/street_view.rs
+  - tests/fixtures/world/traffic_city.json
   - crates/openrage-runtime/src/roads.rs
   - crates/openrage-runtime/src/traffic.rs
   - crates/openrage-runtime/src/traffic/maneuver.rs
@@ -32,5 +36,5 @@ impl_paths:
 notes: Independent design. Public task descriptions inform the controls only.
 limitations:
   - Flat authored roads with one or two lanes. No scenery collision or retail data parsing.
-  - One authored pursuit without incident binding or deadlock recovery. Offline 2D replay only.
+  - One authored pursuit without incident binding or deadlock recovery. Crosswalk walkers only. Native view limited to 5 km.
 updated: "2026-12-28"

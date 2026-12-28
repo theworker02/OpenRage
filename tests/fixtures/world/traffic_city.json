@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {"id":1,"x":-56,"y":0},{"id":2,"x":0,"y":0},{"id":3,"x":60,"y":0},
+    {"id":4,"x":0,"y":-40},{"id":5,"x":0,"y":42}
+  ],
+  "roads": [
+    {"from":1,"to":2,"speed":10},{"from":2,"to":3,"speed":10},
+    {"from":4,"to":2,"speed":8},{"from":2,"to":5,"speed":8}
+  ],
+  "signals":[
+    {"from":1,"to":2,"walker_speed":0.9},
+    {"from":4,"to":2,"walker_speed":1.45}
+  ],
+  "vehicles": [
+    {"id":10,"from":1,"to":3,"offset":39,"cruise":7},
+    {"id":11,"from":1,"to":3,"offset":28,"cruise":8},
+    {"id":12,"from":1,"to":3,"offset":17,"cruise":8},
+    {"id":20,"from":4,"to":5,"offset":20,"cruise":6},
+    {"id":21,"from":4,"to":5,"offset":10,"cruise":7}
+  ],
+  "wanted_patrol":{"target":10,"units":[11,12],"gap":7}
+}

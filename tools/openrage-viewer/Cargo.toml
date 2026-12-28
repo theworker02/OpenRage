@@ -13,6 +13,7 @@ name = "openrage-viewer"
 path = "src/main.rs"
 
 [dependencies]
+openrage-runtime = { workspace = true }
 openrage-assets = { workspace = true }
 openrage-render = { workspace = true }
 openrage-animation = { workspace = true }

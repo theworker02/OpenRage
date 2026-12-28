@@ -6,6 +6,8 @@ breaking changes are called out explicitly.
 
 ## Unreleased
 
+- Added native 3D traffic playback, signal-controlled queues, crosswalk pedestrians and optional wanted patrols. The viewer now links the existing runtime. Increased the driving model's following distance to keep queued vehicle bodies apart.
+
 - Added two-lane passing, pursuit formations and a standalone animated traffic replay with `sim-traffic --html`. Existing JSON roads default to one lane. Rust code constructing a `Road` directly must supply `lanes`.
 
 - Added `sim-traffic` and `Engine::traffic` for authored directed roads, closures, cruise control, rolling turns, following and predictive yielding. A new synthetic intersection demonstrates a bypass and a disconnected route.

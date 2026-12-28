@@ -39,8 +39,19 @@ An invalid target or unit count leaves the request available for retry.
 | 14 | Boat |
 
 Only these police services are accepted. The source assigns ID 15 twice and skips
-12. Neither is inferred. No native binding, star decay, crime detection, AI pursuit,
+12. Neither is inferred. No native binding, star decay, crime detection,
 spawning, or retail timing parity is implied.
+
+## Optional road patrol
+
+When an authored scene provides `wanted_patrol`, gameplay offers a ready
+Patrol request to that roster before the host polls. One successful handoff
+consumes the request and starts coordinated following. Dispatch gates and
+delays still apply. All eligible levels use the same assigned vehicles.
+Clearing wanted status or disabling player or patrol dispatch releases the
+active dispatched team. Explicit scripted pursuits remain independent.
+Missing rosters and non-patrol services leave requests available to the host.
+See the [city fixture and controls](road-traffic.md#native-3d-and-signal-control).
 
 ## Replay
 

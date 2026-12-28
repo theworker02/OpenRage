@@ -3,7 +3,7 @@ kind: subsystem
 title: Local wanted level and police dispatch
 summary: >
   One local player with capped reports, immediate application, delayed responses
-  and independent player and service gates. A host consumes a request once.
+  and independent player and service gates. A road patrol or the host consumes a request once.
 status: tested
 confidence: low
 subsystem: world
@@ -16,6 +16,8 @@ implements: []
 related: [sys.incidents, unk.dispatch-response]
 spec_path: research/specifications/wanted-dispatch.md
 impl_paths:
+  - crates/openrage-runtime/src/traffic/street.rs
+  - crates/openrage-runtime/tests/street.rs
   - crates/openrage-runtime/tests/incidents.rs
   - crates/openrage-runtime/src/wanted.rs
   - crates/openrage-runtime/src/engine.rs
@@ -25,4 +27,4 @@ notes: Independent simulation. Fixed delays and report replacement are OpenRage 
 limitations:
   - No native bindings or automatic decay. Spawning requires explicit incident handoff.
   - One player and one unconsumed request
-updated: "2026-12-27"
+updated: "2026-12-28"
