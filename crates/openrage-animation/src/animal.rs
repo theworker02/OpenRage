@@ -66,9 +66,12 @@ impl AnimalGaitProfile {
                 && distance >= 0.0
                 && distance <= self.stop_distance * (1.0 + speed * 0.15)
         });
-        let turning_penalty = (finite(input.turn_rate).abs() / 3.0).clamp(0.0, 0.45);
+        // Left turns count too. The fence doesn't care which way you hit it.
+        let turning_penalty = (finite(input.turn_rate.abs()) / 3.0).clamp(0.0, 0.45);
+        // If the wall wins, give the statue the standing gait's rate.
+        let gait = if stop { AnimalGait::Stand } else { gait };
         AnimalGaitOutput {
-            gait: if stop { AnimalGait::Stand } else { gait },
+            gait,
             playback_rate: gait_rate(gait) * (1.0 - turning_penalty),
             should_stop_match: stop,
             control_scale: (1.0 - agitation * 0.20 - turning_penalty).clamp(0.35, 1.0),
@@ -117,5 +120,23 @@ mod tests {
         });
         assert!(output.should_stop_match);
         assert_eq!(output.gait, AnimalGait::Stand);
+        assert_eq!(output.playback_rate, gait_rate(AnimalGait::Stand));
+    }
+    #[test]
+    fn turns_are_symmetric() {
+        let profile = AnimalGaitProfile::default();
+        let input = AnimalMotionInput {
+            speed: 4.0,
+            requested_speed: 4.0,
+            turn_rate: 1.0,
+            agitation: 0.0,
+            obstacle_distance: None,
+        };
+        let right = profile.select(input);
+        let left = profile.select(AnimalMotionInput { turn_rate: -1.0, ..input });
+        let straight = profile.select(AnimalMotionInput { turn_rate: 0.0, ..input });
+        assert_eq!(left.playback_rate, right.playback_rate);
+        assert_eq!(left.control_scale, right.control_scale);
+        assert!(left.playback_rate < straight.playback_rate);
     }
 }
