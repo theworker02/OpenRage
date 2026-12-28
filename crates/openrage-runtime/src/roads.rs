@@ -30,6 +30,8 @@ pub enum RoadError {
     Pursuit,
     #[error("invalid pedestrian roster, speed or disconnected walking path")]
     Crowd,
+    #[error("invalid, excessive or overlapping shop footprints")]
+    Building,
     #[error("invalid signal or crosswalk at road {0} -> {1}")]
     Crossing(u16, u16),
 }
@@ -47,6 +49,8 @@ pub(crate) struct Scene {
     pub signals: Vec<crate::traffic::street::SignalSpec>,
     #[serde(default)]
     pub paths: Option<crate::traffic::crowd::Paths>,
+    #[serde(default)]
+    pub buildings: Vec<crate::Building>,
     pub vehicles: Vec<Spawn>,
 }
 
@@ -84,6 +88,7 @@ pub struct RoadNetwork {
     nodes: BTreeMap<u16, Vec3>,
     outgoing: BTreeMap<u16, Vec<Road>>,
     closed: BTreeSet<u16>,
+    pub(crate) blocked: BTreeSet<(u16, u16)>,
 }
 
 fn one_lane() -> u8 {
@@ -170,7 +175,10 @@ impl RoadNetwork {
             done.insert(id);
             let p = self.nodes[&id];
             for &edge in self.outgoing.get(&id).into_iter().flatten() {
-                if done.contains(&edge.to) || self.closed.contains(&edge.to) {
+                if self.blocked.contains(&(id, edge.to))
+                    || done.contains(&edge.to)
+                    || self.closed.contains(&edge.to)
+                {
                     continue;
                 }
                 let q = self.nodes[&edge.to];

@@ -4,7 +4,7 @@ title: Retail traffic routing, steering and conflict resolution
 summary: >
   Public controls do not establish travel costs, right-of-way rules, steering
   curves, closure timing, lane reservations, passing thresholds, pursuit
-  formation rules, signal timing, walking graph costs, live target prediction, pedestrian gap acceptance or collision prediction in commercial engines.
+  formation rules, signal timing, walking graph costs, stationary obstacle handling, live target prediction, pedestrian gap acceptance or collision prediction in commercial engines.
 status: research
 confidence: unverified
 subsystem: world

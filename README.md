@@ -321,7 +321,9 @@ Watch the walkers clear the zebra crossings, the patrol activate after five seco
 cargo run --locked -p openrage-viewer -- --traffic tests/fixtures/world/traffic_city.json --drive --wanted 3 --distance 18
 ```
 
-Use **W/S** for throttle and brake/reverse, **A/D** to steer. The player starts in the white car. The lead patrol follows its live movement after dispatch and backup tracks the lead. **C** releases the patrol while you keep driving. Ten sidewalk pedestrians plan paths around the block alongside the two signal-controlled walkers. Buildings and street furniture are scenery without collision.
+Use **W/S** for throttle and brake/reverse, **A/D** to steer. The player starts in the white car. The lead patrol follows its live movement after dispatch and backup tracks the lead. **C** releases the patrol while you keep driving. Ten sidewalk pedestrians plan paths around the block alongside the two signal-controlled walkers. The storefront walls and other cars stop your vehicle on contact. Street furniture remains decorative.
+
+Try parking across the south sidewalk between the two western corners. Walkers can turn back and use the path through the grass. Move the car to reopen the sidewalk. The native viewer also draws moving sun shadows, rotating wheels, sky reflections and textured pavement.
 
 ### Watch an overtake and a police pursuit
 

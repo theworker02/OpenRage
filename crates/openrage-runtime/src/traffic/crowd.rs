@@ -27,6 +27,7 @@ pub enum Behavior {
     Avoiding,
     Fleeing,
     Resting,
+    Waiting,
 }
 #[derive(Debug)]
 pub struct Pedestrian {
@@ -35,14 +36,17 @@ pub struct Pedestrian {
     pub heading: f32,
     pub behavior: Behavior,
     pub stride: f32,
-    route: Vec<Vec3>,
-    next: usize,
+    home: u16,
+    destination: u16,
+    anchor: u16,
+    next: u16,
+    goal: Vec3,
     speed: f32,
     pause: u16,
 }
 impl Pedestrian {
     pub fn waypoint(&self) -> Vec3 {
-        self.route[self.next]
+        self.goal
     }
 }
 
@@ -66,7 +70,9 @@ impl TrafficSystem {
                 })
             })
             .collect();
-        let graph = RoadNetwork::build(paths.nodes, roads)?;
+        let mut graph = RoadNetwork::build(paths.nodes, roads)?;
+        graph.blocked = blocked_links(&graph, &self.buildings, &[]);
+
         for p in paths.people {
             let position = graph.position(p.from)?;
             if p.from == p.to
@@ -81,22 +87,23 @@ impl TrafficSystem {
             let links = graph
                 .route(p.from, p.to, p.speed)?
                 .ok_or(RoadError::Crowd)?;
-            let mut route = vec![position];
-            for road in links {
-                route.push(graph.position(road.to)?);
-            }
+            let next = links[0].to;
             self.people.push(Pedestrian {
                 id: p.id,
                 position,
                 heading: 0.,
                 behavior: Behavior::Walking,
                 stride: 0.,
-                route,
-                next: 1,
+                home: p.from,
+                destination: p.to,
+                anchor: p.from,
+                next,
+                goal: graph.position(next)?,
                 speed: p.speed,
                 pause: 0,
             });
         }
+        self.paths = graph;
         self.people.sort_by_key(|p| p.id);
         Ok(())
     }
@@ -104,19 +111,52 @@ impl TrafficSystem {
         if self.people.is_empty() {
             return;
         }
+        let parked: Vec<_> = self
+            .drivers
+            .values()
+            .map(|d| d.body)
+            .chain(player)
+            .filter(|b| b.speed.abs() < 0.3)
+            .map(super::contact::Footprint::car)
+            .collect();
+        // Four checks per second. A delivery van is a temporary wall with hazard lights.
+        let refresh = self.ticks % 15 == 1;
+        if refresh {
+            self.paths.blocked = blocked_links(&self.paths, &self.buildings, &parked);
+        }
         let positions: Vec<_> = self.people.iter().map(|p| p.position).collect();
         for (i, p) in self.people.iter_mut().enumerate() {
             let here = p.position;
-            let goal = p.waypoint();
-            let distance = separation(here, goal);
             if p.pause > 0 {
                 p.pause -= 1;
-            } else if distance < 0.18 {
-                p.next += 1;
-                if p.next == p.route.len() {
-                    p.route.reverse();
-                    p.next = 1;
-                    p.pause = 90 + (p.id % 90);
+            }
+            let arrived = separation(here, p.goal) < 0.18;
+            if p.anchor != p.next && arrived {
+                p.anchor = p.next;
+                if p.anchor == p.destination {
+                    std::mem::swap(&mut p.home, &mut p.destination);
+                    p.pause = 90 + p.id % 90;
+                }
+            }
+            if p.anchor != p.next
+                && self.paths.blocked.contains(&(p.anchor, p.next))
+                && parked.iter().any(|b| b.blocks(here, p.goal))
+            {
+                // Backtrack to the last junction instead of cutting across private property.
+                p.next = p.anchor;
+                p.goal = self.paths.position(p.anchor).unwrap();
+            }
+            if p.anchor == p.next && separation(here, p.goal) < 0.18 && p.pause == 0 {
+                if p.behavior != Behavior::Waiting || refresh {
+                    if let Some(route) = self.paths.route(p.anchor, p.destination, p.speed).unwrap()
+                    {
+                        p.next = route[0].to;
+                        p.goal = self.paths.position(p.next).unwrap();
+                    }
+                }
+                if p.anchor == p.next {
+                    p.behavior = Behavior::Waiting;
+                    continue;
                 }
             }
             let target = p.waypoint();
@@ -167,6 +207,17 @@ impl TrafficSystem {
             p.heading = y.atan2(x);
             let (sin, cos) = p.heading.sin_cos();
             let proposed = Vec3::new(here.x + step * cos, here.y + step * sin, here.z);
+            if self
+                .buildings
+                .iter()
+                .any(|b| b.footprint().blocks(here, proposed))
+                || parked
+                    .iter()
+                    .any(|b| b.blocks(proposed, proposed) && !b.blocks(here, here))
+            {
+                p.behavior = Behavior::Avoiding;
+                continue;
+            }
             if positions.iter().enumerate().any(|(j, q)| {
                 i != j
                     && separation(proposed, *q) < 0.62 + step
@@ -194,4 +245,21 @@ pub(super) fn pedestrian_limit(body: VehicleBody, people: &[Pedestrian]) -> f32 
         }
     }
     limit
+}
+
+fn blocked_links(
+    graph: &RoadNetwork,
+    buildings: &[super::Building],
+    parked: &[super::contact::Footprint],
+) -> std::collections::BTreeSet<(u16, u16)> {
+    graph
+        .roads()
+        .filter_map(|r| {
+            let a = graph.position(r.from).unwrap();
+            let b = graph.position(r.to).unwrap();
+            (buildings.iter().any(|wall| wall.footprint().blocks(a, b))
+                || parked.iter().any(|v| v.blocks(a, b)))
+            .then_some((r.from, r.to))
+        })
+        .collect()
 }

@@ -1,0 +1,17 @@
+id: src.box2d-collision
+title: Box2D collision documentation
+url: https://box2d.org/documentation/md_collision.html
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-12-28"
+http_status: 200
+license: "See original publication"
+redistribution: "Citation only"
+paths: []
+topics: [collision, physics]
+limitations:
+  - General technical reference. No retail engine observations.
+derived_from: []
+related: []
+notes: Independent OpenRage implementation.

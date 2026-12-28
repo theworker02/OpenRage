@@ -2,6 +2,8 @@
 pub(crate) mod crowd;
 mod player;
 pub use crowd::{Behavior, Pedestrian};
+mod contact;
+pub use contact::{Building, Contact};
 mod maneuver;
 pub(crate) mod street;
 use crate::roads::{Road, RoadError, RoadNetwork, Scene};
@@ -36,6 +38,8 @@ pub struct Driver {
     pub cruise: f32,
     pub yield_ticks: u64,
     pub braking: bool,
+    pub wheel_angle: f32,
+    pub contact: Option<Contact>,
     reaction: u8,
     next: Option<Road>,
     pub lane: LaneState,
@@ -111,6 +115,8 @@ pub struct TrafficSystem {
     crossings: BTreeMap<(u16, u16), Crossing>,
     ticks: u64,
     people: Vec<Pedestrian>,
+    paths: RoadNetwork,
+    buildings: Vec<Building>,
     controlled: Option<u16>,
 }
 
@@ -128,6 +134,7 @@ impl TrafficSystem {
             graph,
             ..Default::default()
         };
+        system.install_buildings(scene.buildings)?;
         for v in scene.vehicles {
             system.spawn_at(v.id, v.from, v.to, v.cruise, v.offset)?;
         }
@@ -217,7 +224,9 @@ impl TrafficSystem {
             destination: to,
             cruise,
             yield_ticks: 0,
+            wheel_angle: 0.,
             braking: false,
+            contact: None,
             reaction: 0,
             next: None,
             lane: LaneState::Travel,
@@ -243,6 +252,9 @@ impl TrafficSystem {
             return Err(RoadError::Vehicle(id));
         }
         driver.body.yaw = driver.intent(&self.graph).turn;
+        if contact::hit(driver.body, id, &self.buildings, &self.footprints()).is_some() {
+            return Err(RoadError::Vehicle(id));
+        }
         self.drivers.insert(id, driver);
         Ok(())
     }
@@ -286,6 +298,9 @@ impl TrafficSystem {
             coast_drag: 0.0,
             ..Default::default()
         };
+        for d in self.drivers.values_mut() {
+            d.contact = None;
+        }
         let player = self.bind_player(player);
         self.walk(player);
         self.advance_crossings(player);
@@ -351,6 +366,8 @@ impl TrafficSystem {
                 },
             ));
         }
+        // Reserve accepted poses in stable ID order, including the cars yet to move.
+        let mut occupied = self.footprints();
         for (i, driver) in self.drivers.values_mut().enumerate() {
             if self.controlled == Some(driver.id) {
                 continue;
@@ -447,11 +464,17 @@ impl TrafficSystem {
                     + dy * (other.position.y - before.position.y);
                 2.0 * closing > gap * (gap - SEPARATION).max(0.0)
             });
+            driver.contact = contact::hit(next, driver.id, &self.buildings, &occupied);
+            let unsafe_step = unsafe_step || driver.contact.is_some();
             if unsafe_step {
-                next = before;
+                next = driver.body;
                 next.speed = 0.0;
             }
             driver.braking = next.speed < before.speed - 0.01 || next.speed < 0.1;
+            occupied[i].1 = contact::Footprint::car(next);
+            driver.wheel_angle = (driver.wheel_angle
+                + separation(driver.body.position, next.position) / 0.384)
+                % std::f32::consts::TAU;
             driver.body = next;
             driver.state = if yielding || unsafe_step {
                 driver.yield_ticks += 1;

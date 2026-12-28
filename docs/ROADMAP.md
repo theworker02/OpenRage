@@ -63,6 +63,7 @@ commercial game compatibility.
 - [x] Two-lane passing, coordinated pursuit and local animated traffic replay (`sim-traffic --html`)
 - [x] Native 3D traffic, signal phases, crosswalk pedestrians and wanted patrol dispatch
 - [x] Pedestrian path graphs, local avoidance, live vehicle pursuit and detailed native street geometry
+- [x] Oriented vehicle contacts, solid shop footprints, pedestrian detours and street shadow maps
 - [ ] Link traffic drivers to incident units and resolve blocked opposing lanes
 - [x] Signed clock offsets, pause and timed weather presets (`sys.weather-time`, `openrage sim-weather`)
 - [ ] Ped scenarios, ambient traffic generation and viewer presentation

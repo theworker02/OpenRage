@@ -37,6 +37,16 @@ impl Model {
             let p = self.origin + self.rot * p;
             let mut v = Vertex::pos(p.x, p.y, p.z);
             v.normal = normal.to_array();
+            // Street geometry uses the white atlas. The first UV selects the procedural finish.
+            v.uv[0] = if rgb == GLASS {
+                1.
+            } else if rgb == [0.48, 0.53, 0.52] || rgb == [0.094, 0.121, 0.15] {
+                2.
+            } else if rgb == [0.20, 0.36, 0.235] {
+                3.
+            } else {
+                0.
+            };
             v.color = [rgb[0], rgb[1], rgb[2], 1.];
             self.mesh.vertices.push(v);
         }
@@ -173,6 +183,7 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
     let mut m = Model::default();
     let graph = t.network();
     let mut budget = 0;
+    let mut trees = 0;
     for r in graph.roads() {
         let a = graph.position(r.from)?;
         let b = graph.position(r.to)?;
@@ -188,17 +199,6 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
             [length + 3.8, width, 0.22],
             [0.094, 0.121, 0.15],
         );
-        // Place the commercial strip behind long, eastbound single-lane approaches.
-        if r.lanes == 1
-            && length >= 42.
-            && v.y.abs() < 0.01
-            && v.x > 0.
-            && t.crossings().any(|c| c.from == r.from && c.to == r.to)
-        {
-            m.place(xy(b.x, b.y), 0.);
-            m.shops();
-            m.place(xy(a.x, a.y), v.y.atan2(v.x));
-        }
         if length > 5. {
             for side in [-1., 1.] {
                 let edge = center + side * width * 0.5;
@@ -220,16 +220,12 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
                     if side > 0. && v.x > 0. && v.y.abs() < 0.01 && i % 20 == 8 {
                         continue;
                     }
+                    if trees >= 180 {
+                        break;
+                    }
+                    trees += 1;
                     let x = i as f32;
                     let y = edge + side * 3.8;
-                    m.solid(
-                        [x + 0.9, y + 0.55, -0.012],
-                        [4.7, 3.6, 0.024],
-                        [0.095, 0.206, 0.15],
-                        10,
-                        1.,
-                        Quat::IDENTITY,
-                    );
                     m.solid(
                         [x, y, 0.96],
                         [0.33, 0.33, 2.],
@@ -265,6 +261,10 @@ fn streets(t: &TrafficSystem) -> Result<Model> {
         }
     }
     ensure!(budget > 0, "traffic rendering needs at least one road");
+    for (index, b) in t.buildings().iter().enumerate() {
+        m.place(xy(b.x, b.y - 11.8), 0.);
+        m.shop(index, b.height);
+    }
     let bounds = m.mesh.aabb().unwrap();
     let center = Vec3::from(bounds.center());
     m.place(xy(center.x, center.y), 0.);
@@ -352,12 +352,16 @@ impl Street {
                 police,
                 t.simulation_ticks() % 40 < 20,
                 d.braking || d.body.speed.abs() < 0.1,
+                d.wheel_angle,
             );
         }
         for p in t.pedestrians() {
             m.place(xy(p.position.x, p.position.y), p.heading);
             m.walker(
-                if p.behavior == openrage_runtime::Behavior::Resting {
+                if matches!(
+                    p.behavior,
+                    openrage_runtime::Behavior::Resting | openrage_runtime::Behavior::Waiting
+                ) {
                     0.
                 } else {
                     p.stride.sin() * 0.52
@@ -502,7 +506,7 @@ pub(super) fn run(path: &Path, args: &super::Args) -> Result<()> {
             (1..=4096).contains(&args.width) && (1..=4096).contains(&args.height),
             "image dimensions must be 1 to 4096"
         );
-        let mut renderer = Renderer::headless_with_msaa(true)?;
+        let mut renderer = Renderer::headless_street()?;
         renderer.set_light_direction([0.85, 0.48, -0.56]);
         renderer.load_scene(&scene)?;
         renderer
@@ -526,6 +530,33 @@ pub(super) fn run(path: &Path, args: &super::Args) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reversing_sun_direction_moves_the_cast_shadow() {
+        let Ok(mut r) = Renderer::headless_street() else {
+            return;
+        };
+        let mut m = Model::default();
+        m.block([0., 0., -0.2], [30., 30., 0.4], WHITE);
+        m.block([0., 0., 1.5], [1., 1., 3.], WHITE);
+        r.upload_mesh(&m.mesh).unwrap();
+        r.bind_texture(&TextureImage::checker("test", 1)).unwrap();
+        r.camera.follow_character_z_up(Vec3::ZERO, 0., 1.3, 11.);
+        r.set_light_direction([1., 0., -1.]);
+        let a = r.render_to_rgba(192, 128).unwrap();
+        r.set_light_direction([-1., 0., -1.]);
+        let b = r.render_to_rgba(192, 128).unwrap();
+        let mut changes = [0; 2];
+        for (i, (p, q)) in a.chunks_exact(4).zip(b.chunks_exact(4)).enumerate() {
+            let x = i % 192;
+            if x < 85 && p[0] > q[0].saturating_add(30) {
+                changes[0] += 1;
+            }
+            if x > 107 && q[0] > p[0].saturating_add(30) {
+                changes[1] += 1;
+            }
+        }
+        assert!(changes.iter().all(|&n| n > 30), "{changes:?}");
+    }
     #[test]
     fn street_mesh_follows_dispatch_clear_and_camera_switches() {
         let mut engine = Engine::new(Default::default());

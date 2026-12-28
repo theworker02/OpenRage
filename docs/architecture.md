@@ -44,8 +44,16 @@ with this mode. See [road traffic](../research/specifications/road-traffic.md).
 The street renderer requests four-sample anti-aliasing for RGBA8 and BGRA8
 targets and resolves into the ordinary output view. Depth and color buffers
 resize together. Other viewer modes retain single-sample defaults. The street
-view sets a directional light and uses stylized contact shadows. Windowed
-drive mode samples keyboard input and advances physics before each 60 Hz
-gameplay step. Decorative shop rows appear on long eastbound single-lane
-signal approaches. Scenery placement is illustrative and can overlap other
-links on custom networks.
+view uses a separate depth pass and a 2048-square sun shadow map covering
+84 metres around the camera target. A texel-aligned projection reduces
+shimmer. The fragment shader filters nine depth comparisons and fades
+shadows near the edge. Street materials use the first UV channel to select
+glass, pavement and grass. The sky reflection is an approximation. The
+ordinary asset viewer retains its textured pipeline. Equal-sized street
+meshes reuse GPU buffers. Tree placement is capped at 180 per scene.
+
+Windowed drive mode samples keyboard input and advances physics before
+each 60 Hz gameplay step. Scene-authored buildings supply the same centers
+and wall dimensions to rendering, pedestrian routing and vehicle contacts.
+See [WGSL comparison sampling](https://www.w3.org/TR/WGSL/#textureSampleCompareLevel-builtin)
+and [WebGPU shadow mapping](https://webgpufundamentals.org/webgpu/lessons/webgpu-shadows.html).

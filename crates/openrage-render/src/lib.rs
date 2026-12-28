@@ -13,6 +13,7 @@ mod atmosphere;
 mod camera;
 mod gpu;
 mod pass;
+mod shadow;
 mod skin;
 
 pub use atmosphere::{AtmosphereError, AtmosphereFrame, AtmosphereProfile, AtmosphereTarget};

@@ -6,6 +6,8 @@ breaking changes are called out explicitly.
 
 ## Unreleased
 
+- Added vehicle and shop contacts, pedestrian detours around stationary vehicles, live shadow mapping and reflective glass. Traffic scenes now specify shop positions with `buildings`. Custom scenes that relied on automatic storefront placement should add explicit footprints.
+
 - Added `--drive` for player-controlled wanted pursuits, pedestrian path routing and avoidance, traffic reaction delays and brake lights. The native street view adds multisampling, articulated walkers, new vehicle bodywork and storefronts.
 
 - Added native 3D traffic playback, signal-controlled queues, crosswalk pedestrians and optional wanted patrols. The viewer now links the existing runtime. Increased the driving model's following distance to keep queued vehicle bodies apart.

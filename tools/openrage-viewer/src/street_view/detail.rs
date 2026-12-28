@@ -22,13 +22,20 @@ impl Model {
             self.face(&[a[i], a[j], b[j], b[i]], color);
         }
     }
-    pub(super) fn car(&mut self, paint: Color, police: bool, flash: bool, braking: bool) {
+    pub(super) fn car(
+        &mut self,
+        paint: Color,
+        police: bool,
+        flash: bool,
+        braking: bool,
+        wheel_angle: f32,
+    ) {
         let silver = [0.66, 0.74, 0.79];
         let dark = [0.008, 0.012, 0.02];
         self.solid(
             [-0.14, -0.08, 0.043],
-            [5.34, 2.61, 0.012],
-            [0.032, 0.042, 0.064],
+            [4.6, 2.16, 0.012],
+            [0.023, 0.035, 0.054],
             16,
             1.,
             Quat::IDENTITY,
@@ -108,7 +115,7 @@ impl Model {
                         silver,
                         4,
                         1.,
-                        Quat::from_rotation_y(i as f32 * 0.628),
+                        Quat::from_rotation_y(wheel_angle + i as f32 * std::f32::consts::PI / 5.),
                     );
                 }
             }
@@ -151,15 +158,31 @@ impl Model {
             (0.32, 0.52, 3.3, 1.67, [0.215, 0.542, 0.162]),
             (-0.12, 0., 3.65, 1.62, [0.317, 0.655, 0.217]),
         ] {
-            let p = [x + dx, y + dy, z + seed * 0.35];
-            self.solid(
-                p,
-                [r, r, 1.25],
-                color,
-                8,
-                0.57,
-                Quat::from_rotation_x(seed * 0.29),
-            );
+            let center = Vec3::new(x + dx, y + dy, z + seed * 0.35);
+            let ring = |elevation: f32| -> [Vec3; 10] {
+                std::array::from_fn(|i| {
+                    let angle = i as f32 * std::f32::consts::TAU / 10. + seed;
+                    let jitter = 1. + 0.13 * (angle * 7. + z * 12. + elevation * 4.).sin();
+                    let radius = elevation.cos() * r * 0.54 * jitter;
+                    center
+                        + Vec3::new(
+                            angle.cos() * radius,
+                            angle.sin() * radius,
+                            elevation.sin() * 0.94 * jitter,
+                        )
+                })
+            };
+            let mut lower = ring(-1.55);
+            for angle in [-0.65, 0., 0.71, 1.55] {
+                let upper = ring(angle);
+                for i in 0..10 {
+                    let j = (i + 1) % 10;
+                    let tint = color.map(|v| v * (0.88 + 0.17 * (i as f32 * 4. + seed).cos()));
+                    self.face(&[lower[i], lower[j], upper[j]], tint);
+                    self.face(&[lower[i], upper[j], upper[i]], tint);
+                }
+                lower = upper;
+            }
         }
     }
     pub(super) fn pavement(&mut self, length: f32, edge: f32, side: f32) {
@@ -228,105 +251,108 @@ impl Model {
 }
 
 impl Model {
-    pub(super) fn shops(&mut self) {
-        for (i, accent) in [
+    pub(super) fn shop(&mut self, i: usize, h: f32) {
+        let accent = [
             [0.08, 0.55, 0.53],
             [0.91, 0.27, 0.12],
             [0.95, 0.65, 0.19],
             [0.19, 0.34, 0.67],
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let x = -9. - i as f32 * 8.;
-            let h = 6.6 + 3. * (i % 2) as f32;
-            let stucco = if i % 2 == 0 {
-                [0.87, 0.71, 0.51]
-            } else {
-                [0.67, 0.59, 0.48]
-            };
-            self.block([x, 6., 0.02], [8., 4., 0.14], [0.55, 0.5, 0.42]);
-            self.block([x, 11.8, h / 2.], [7.96, 8., h], stucco);
-            self.block([x, 11.8, h], [8.05, 8.2, 0.28], WHITE);
-            self.block([x, 11.8, h + 0.16], [7.42, 7.6, 0.07], STEEL);
-            self.block([x + 1., 11.5, h + 0.57], [2., 1.5, 0.82], WHITE);
+        ][i % 4];
+        let x = 0.;
+        let stucco = if i % 2 == 0 {
+            [0.87, 0.71, 0.51]
+        } else {
+            [0.67, 0.59, 0.48]
+        };
+        self.block([x, 6., 0.02], [8., 4., 0.14], [0.55, 0.5, 0.42]);
+        self.block(
+            [x, 11.8, h / 2.],
+            [
+                openrage_runtime::Building::WIDTH,
+                openrage_runtime::Building::DEPTH,
+                h,
+            ],
+            stucco,
+        );
+        self.block([x, 11.8, h], [8.05, 8.2, 0.28], WHITE);
+        self.block([x, 11.8, h + 0.16], [7.42, 7.6, 0.07], STEEL);
+        self.block([x + 1., 11.5, h + 0.57], [2., 1.5, 0.82], WHITE);
+        self.solid(
+            [x + 1., 11.5, h + 1.],
+            [1.2, 1.2, 0.12],
+            INK,
+            12,
+            1.,
+            Quat::IDENTITY,
+        );
+        self.block([x, 7.68, 3.09], [7.9, 0.33, 0.44], accent);
+        for n in 0..5 {
+            let dx = x - 3. + n as f32 * 1.5;
+            self.block([dx, 7.73, 1.42], [1.42, 0.17, 2.52], GLASS);
+            self.block([dx, 7.62, 2.04], [1.44, 0.05, 0.075], WHITE);
+            self.block([dx, 7.63, 0.42], [1.41, 0.07, 0.14], accent);
+            for level in 0..((h - 3.) / 2.87).floor() as usize {
+                let z = 4.88 + level as f32 * 2.87;
+                self.block([dx, 7.72, z], [1.18, 0.19, 1.88], WHITE);
+                self.block([dx, 7.6, z], [0.99, 0.1, 1.66], GLASS);
+                self.block([dx, 7.53, z], [0.055, 0.11, 1.7], WHITE);
+                self.block([dx, 7.53, z + 0.19], [1.06, 0.12, 0.07], WHITE);
+                self.block([dx, 7.52, z - 0.97], [1.37, 0.4, 0.13], WHITE);
+            }
+        }
+        for n in 0..19 {
+            let color = if n % 2 == 0 { accent } else { WHITE };
             self.solid(
-                [x + 1., 11.5, h + 1.],
-                [1.2, 1.2, 0.12],
+                [x - 3.6 + 0.4 * n as f32, 7., 2.65],
+                [0.4, 1.57, 0.13],
+                color,
+                4,
+                1.,
+                Quat::from_rotation_x(0.34),
+            );
+            self.block(
+                [x - 3.6 + 0.4 * n as f32, 6.26, 2.29],
+                [0.4, 0.08, 0.24],
+                color,
+            );
+        }
+        // Tiny sidewalk tables. Nobody ordered a side of vehicular manslaughter.
+        for dx in [-1.8, 1.8] {
+            self.solid(
+                [x + dx, 5.43, 0.48],
+                [0.12, 0.12, 0.84],
                 INK,
+                7,
+                1.,
+                Quat::IDENTITY,
+            );
+            self.solid(
+                [x + dx, 5.43, 0.91],
+                [1.08, 1.08, 0.095],
+                WHITE,
                 12,
                 1.,
                 Quat::IDENTITY,
             );
-            self.block([x, 7.68, 3.09], [7.9, 0.33, 0.44], accent);
-            for n in 0..5 {
-                let dx = x - 3. + n as f32 * 1.5;
-                self.block([dx, 7.73, 1.42], [1.42, 0.17, 2.52], GLASS);
-                self.block([dx, 7.62, 2.04], [1.44, 0.05, 0.075], WHITE);
-                self.block([dx, 7.63, 0.42], [1.41, 0.07, 0.14], accent);
-                for level in 0..=i % 2 {
-                    let z = 4.88 + level as f32 * 2.87;
-                    self.block([dx, 7.72, z], [1.18, 0.19, 1.88], WHITE);
-                    self.block([dx, 7.6, z], [0.99, 0.1, 1.66], GLASS);
-                    self.block([dx, 7.53, z], [0.055, 0.11, 1.7], WHITE);
-                    self.block([dx, 7.53, z + 0.19], [1.06, 0.12, 0.07], WHITE);
-                    self.block([dx, 7.52, z - 0.97], [1.37, 0.4, 0.13], WHITE);
-                }
-            }
-            for n in 0..19 {
-                let color = if n % 2 == 0 { accent } else { WHITE };
-                self.solid(
-                    [x - 3.6 + 0.4 * n as f32, 7., 2.65],
-                    [0.4, 1.57, 0.13],
-                    color,
-                    4,
-                    1.,
-                    Quat::from_rotation_x(0.34),
-                );
+            for offset in [-0.87, 0.87] {
+                self.block([x + dx + offset, 5.43, 0.36], [0.45, 0.5, 0.56], accent);
                 self.block(
-                    [x - 3.6 + 0.4 * n as f32, 6.26, 2.29],
-                    [0.4, 0.08, 0.24],
-                    color,
+                    [x + dx + offset * 1.2, 5.43, 0.8],
+                    [0.095, 0.5, 0.5],
+                    accent,
                 );
             }
-            // Tiny sidewalk tables. Nobody ordered a side of vehicular manslaughter.
-            for dx in [-1.8, 1.8] {
-                self.solid(
-                    [x + dx, 5.43, 0.48],
-                    [0.12, 0.12, 0.84],
-                    INK,
-                    7,
-                    1.,
-                    Quat::IDENTITY,
-                );
-                self.solid(
-                    [x + dx, 5.43, 0.91],
-                    [1.08, 1.08, 0.095],
-                    WHITE,
-                    12,
-                    1.,
-                    Quat::IDENTITY,
-                );
-                for offset in [-0.87, 0.87] {
-                    self.block([x + dx + offset, 5.43, 0.36], [0.45, 0.5, 0.56], accent);
-                    self.block(
-                        [x + dx + offset * 1.2, 5.43, 0.8],
-                        [0.095, 0.5, 0.5],
-                        accent,
-                    );
-                }
-            }
-            for side in [-1., 1.] {
-                self.block([x + side * 3.5, 6.33, 0.41], [0.65, 0.72, 0.77], accent);
-                self.solid(
-                    [x + side * 3.5, 6.33, 1.03],
-                    [0.97, 0.92, 0.64],
-                    [0.16, 0.47, 0.19],
-                    9,
-                    0.62,
-                    Quat::IDENTITY,
-                );
-            }
+        }
+        for side in [-1., 1.] {
+            self.block([x + side * 3.5, 6.33, 0.41], [0.65, 0.72, 0.77], accent);
+            self.solid(
+                [x + side * 3.5, 6.33, 1.03],
+                [0.97, 0.92, 0.64],
+                [0.16, 0.47, 0.19],
+                9,
+                0.62,
+                Quat::IDENTITY,
+            );
         }
     }
 }

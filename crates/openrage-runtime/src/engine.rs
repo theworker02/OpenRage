@@ -251,7 +251,17 @@ impl Engine {
         self.physics.tick(dt);
         let player = (self.physics.mode == openrage_physics::ControlMode::Driving)
             .then_some(self.physics.vehicle);
+        let tick = self.traffic.simulation_ticks();
         self.traffic.tick_with_player(dt, player);
+        if tick != self.traffic.simulation_ticks() {
+            if let Some(driver) = self
+                .traffic
+                .controlled_vehicle()
+                .and_then(|id| self.traffic.driver(id))
+            {
+                self.physics.vehicle = driver.body;
+            }
+        }
         self.animation.tick(dt);
         self.weather.tick(dt);
         self.wanted.tick(dt);

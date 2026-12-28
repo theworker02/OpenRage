@@ -1,0 +1,17 @@
+id: src.wgsl-shadow
+title: WebGPU Shading Language comparison sampling
+url: https://www.w3.org/TR/WGSL/#textureSampleCompareLevel-builtin
+kind: documentation
+commit: null
+version: null
+retrieved: "2026-12-28"
+http_status: 200
+license: "See original publication"
+redistribution: "Citation only"
+paths: []
+topics: [rendering, gpu]
+limitations:
+  - General technical reference. No retail engine observations.
+derived_from: []
+related: []
+notes: Independent OpenRage implementation.

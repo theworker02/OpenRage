@@ -34,8 +34,13 @@ impl TrafficSystem {
             return player;
         };
         if let Some(body) = player {
+            let body = self.resolve_player(id, body);
             let driver = self.drivers.get_mut(&id).unwrap();
             driver.braking = body.speed < driver.body.speed || body.speed.abs() < 0.1;
+            let f = driver.body.forward_xy();
+            let roll = (body.position.x - driver.body.position.x) * f.x
+                + (body.position.y - driver.body.position.y) * f.y;
+            driver.wheel_angle = (driver.wheel_angle + roll / 0.384) % std::f32::consts::TAU;
             driver.body = body;
         } else {
             self.controlled = None;

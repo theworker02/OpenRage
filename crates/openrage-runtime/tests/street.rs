@@ -144,7 +144,7 @@ fn player_steers_off_route_and_both_patrol_cars_follow() {
         e.physics.vehicle.on_ground = true;
         e.physics.step_vehicle(
             if tick < 60 { 1. } else { 0. },
-            if tick < 80 { 1. } else { 0. },
+            if tick < 80 { -1. } else { 0. },
             1. / 60.,
             &[],
         );
@@ -154,10 +154,10 @@ fn player_steers_off_route_and_both_patrol_cars_follow() {
             e.traffic.driver(id).unwrap().body.position
         );
     }
-    assert!(e.physics.vehicle.position.y > 6.);
+    assert!(e.physics.vehicle.position.y < -6.);
     for id in [11, 12] {
         let pos = e.traffic.driver(id).unwrap().body.position;
-        assert!(pos.y > 1., "unit {id} at {pos:?}");
+        assert!(pos.y < -1., "unit {id} at {pos:?}");
     }
     e.wanted.clear();
     e.tick_gameplay(1. / 60.);

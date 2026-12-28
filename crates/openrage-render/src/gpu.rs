@@ -1,6 +1,7 @@
 // A moment of silence for the fan bearing about to give its life.
 use crate::camera::Camera;
 use crate::pass::DrawMode;
+use crate::shadow::Shadow;
 use bytemuck::{Pod, Zeroable};
 use openrage_assets::{FixtureScene, Mesh, TextureImage, Vertex};
 use wgpu::util::DeviceExt;
@@ -23,6 +24,8 @@ struct Uniforms {
     view_proj: [[f32; 4]; 4],
     light_dir: [f32; 4],
     ambient: [f32; 4],
+    sun: [[f32; 4]; 4],
+    eye: [f32; 4],
 }
 
 /// One endpoint of an overlay line (model space, linear RGBA).
@@ -46,6 +49,7 @@ pub struct Renderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
+    shadow: Option<Shadow>,
     bind_group_layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
     pub camera: Camera,
@@ -73,6 +77,12 @@ impl Renderer {
         Self::headless_with_msaa(false)
     }
     pub fn headless_with_msaa(enabled: bool) -> Result<Self> {
+        Self::headless(enabled, false)
+    }
+    pub fn headless_street() -> Result<Self> {
+        Self::headless(true, true)
+    }
+    fn headless(enabled: bool, street: bool) -> Result<Self> {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all(),
             ..Default::default()
@@ -95,7 +105,13 @@ impl Renderer {
         ))
         .map_err(|e| RenderError::Wgpu(format!("device: {e}")))?;
 
-        Self::device_with_msaa(device, queue, wgpu::TextureFormat::Rgba8UnormSrgb, enabled)
+        Self::configured(
+            device,
+            queue,
+            wgpu::TextureFormat::Rgba8UnormSrgb,
+            enabled,
+            street,
+        )
     }
 
     pub fn device(&self) -> &wgpu::Device {
@@ -130,6 +146,22 @@ impl Renderer {
         color_format: wgpu::TextureFormat,
         enabled: bool,
     ) -> Result<Self> {
+        Self::configured(device, queue, color_format, enabled, false)
+    }
+    pub fn street(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        format: wgpu::TextureFormat,
+    ) -> Result<Self> {
+        Self::configured(device, queue, format, true, true)
+    }
+    fn configured(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        color_format: wgpu::TextureFormat,
+        enabled: bool,
+        street: bool,
+    ) -> Result<Self> {
         let samples = if enabled
             && matches!(
                 color_format,
@@ -144,7 +176,9 @@ impl Renderer {
         };
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("openrage-lit"),
-            source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+            source: wgpu::ShaderSource::Wgsl(
+                format!("{}\n{}", SHADER, include_str!("street.wgsl")).into(),
+            ),
         });
 
         let bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -179,9 +213,14 @@ impl Renderer {
             ],
         });
 
+        let shadow_layout = street.then(|| Shadow::layout(&device));
+        let mut layouts = vec![&bind_group_layout];
+        if let Some(layout) = &shadow_layout {
+            layouts.push(layout);
+        }
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("openrage-pl"),
-            bind_group_layouts: &[&bind_group_layout],
+            bind_group_layouts: &layouts,
             push_constant_ranges: &[],
         });
 
@@ -204,12 +243,12 @@ impl Renderer {
             vertex: wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"),
-                buffers: &[vertex_layout],
+                buffers: std::slice::from_ref(&vertex_layout),
                 compilation_options: Default::default(),
             },
             fragment: Some(wgpu::FragmentState {
                 module: &shader,
-                entry_point: Some("fs_main"),
+                entry_point: Some(if street { "fs_street" } else { "fs_main" }),
                 targets: &[Some(wgpu::ColorTargetState {
                     format: color_format,
                     blend: Some(wgpu::BlendState::ALPHA_BLENDING),
@@ -323,6 +362,8 @@ impl Renderer {
             cache: None,
         });
 
+        let shadow = shadow_layout
+            .map(|layout| Shadow::new(&device, &layout, &overlay_layout, &shader, &vertex_layout));
         let mut camera = Camera::default();
         camera.sync_orbit_eye();
 
@@ -330,6 +371,7 @@ impl Renderer {
             device,
             queue,
             pipeline,
+            shadow,
             bind_group_layout,
             sampler,
             camera,
@@ -446,6 +488,8 @@ impl Renderer {
             view_proj: vp.to_cols_array_2d(),
             light_dir: self.light,
             ambient: [0.25, 0.25, 0.28, 1.0],
+            sun: Shadow::matrix(self.camera.target, self.light).to_cols_array_2d(),
+            eye: self.camera.eye.extend(1.).to_array(),
         };
         self.queue
             .write_buffer(&self.uniform_buf, 0, bytemuck::bytes_of(&uniforms));
@@ -457,6 +501,15 @@ impl Renderer {
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("enc") });
+        if let Some(shadow) = &self.shadow {
+            shadow.draw(
+                &mut encoder,
+                &self.overlay_bind_group,
+                self.mesh_vb.as_ref().unwrap(),
+                self.mesh_ib.as_ref().unwrap(),
+                index_count,
+            );
+        }
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("pass"),
@@ -484,6 +537,9 @@ impl Renderer {
                 ..Default::default()
             });
             pass.set_pipeline(&self.pipeline);
+            if let Some(shadow) = &self.shadow {
+                pass.set_bind_group(1, &shadow.group, &[]);
+            }
             pass.set_bind_group(0, self.bind_group.as_ref().unwrap(), &[]);
             pass.set_vertex_buffer(0, self.mesh_vb.as_ref().unwrap().slice(..));
             pass.set_index_buffer(
@@ -526,19 +582,31 @@ impl Renderer {
             self.mesh_ib = None;
             return Ok(());
         }
+        if self.shadow.is_some()
+            && self.stats.vertices as usize == mesh.vertices.len()
+            && self.stats.indices as usize == mesh.indices.len()
+        {
+            if let (Some(vb), Some(ib)) = (&self.mesh_vb, &self.mesh_ib) {
+                self.queue
+                    .write_buffer(vb, 0, bytemuck::cast_slice(&mesh.vertices));
+                self.queue
+                    .write_buffer(ib, 0, bytemuck::cast_slice(&mesh.indices));
+                return Ok(());
+            }
+        }
         let vb = self
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("vb"),
                 contents: bytemuck::cast_slice(&mesh.vertices),
-                usage: wgpu::BufferUsages::VERTEX,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
             });
         let ib = self
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some("ib"),
                 contents: bytemuck::cast_slice(&mesh.indices),
-                usage: wgpu::BufferUsages::INDEX,
+                usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
             });
         self.stats.vertices = mesh.vertices.len() as u32;
         self.stats.indices = mesh.indices.len() as u32;
@@ -691,6 +759,7 @@ struct Uniforms {
     view_proj: mat4x4<f32>,
     light_dir: vec4<f32>,
     ambient: vec4<f32>,
+    sun:mat4x4<f32>, eye:vec4<f32>,
 };
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @group(0) @binding(1) var t_diffuse: texture_2d<f32>;
@@ -708,6 +777,7 @@ struct VsOut {
     @location(0) normal: vec3<f32>,
     @location(1) uv: vec2<f32>,
     @location(2) color: vec4<f32>,
+    @location(3) world:vec3<f32>,
 };
 
 @vertex
@@ -717,6 +787,7 @@ fn vs_main(v: VsIn) -> VsOut {
     o.normal = v.normal;
     o.uv = v.uv;
     o.color = v.color;
+    o.world=v.position;
     return o;
 }
 

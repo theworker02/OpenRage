@@ -385,9 +385,12 @@ impl ApplicationHandler for PlayState {
         };
         surface.configure(&device, &config);
 
-        let mut renderer =
-            Renderer::device_with_msaa(device, queue, format, self.traffic.is_some())
-                .expect("renderer");
+        let mut renderer = if self.traffic.is_some() {
+            Renderer::street(device, queue, format)
+        } else {
+            Renderer::from_device(device, queue, format)
+        }
+        .expect("renderer");
         renderer.load_scene(&self.scene).expect("load scene");
         if self.traffic.is_some() {
             renderer.set_light_direction([0.85, 0.48, -0.56]);

@@ -5,19 +5,22 @@ summary: >
   Authored one-way roads, junction closures and travel-time routes. Fixed-step
   drivers steer, pass slower traffic and coordinate a police formation.
   Signals, crossing pedestrians and wanted patrols share state with the native viewer.
-  Path walkers avoid neighbours and police can follow a live player target.
+  Walkers reroute around parked vehicles. Cars stop at shop walls and other
+  vehicles. Police can follow a live player target.
 status: tested
 confidence: low
 subsystem: world
 format: openrage
 compatibility: [openrage]
 tags: [roads, traffic, steering, vehicles]
-sources: [src.citizenfx-natives, src.reynolds-steering]
+sources: [src.citizenfx-natives, src.reynolds-steering, src.box2d-collision]
 depends_on: [beh.aabb-vehicle-controller, sys.wanted-dispatch, sys.render]
 implements: []
 related: [sys.incidents, unk.traffic-routing]
 spec_path: research/specifications/road-traffic.md
 impl_paths:
+  - crates/openrage-runtime/src/traffic/contact.rs
+  - crates/openrage-runtime/tests/contacts.rs
   - crates/openrage-runtime/src/traffic/crowd.rs
   - crates/openrage-runtime/src/traffic/player.rs
   - tools/openrage-viewer/src/street_view/detail.rs
@@ -39,6 +42,6 @@ impl_paths:
   - tests/fixtures/world/traffic_crossing.json
 notes: Independent design. Public task descriptions inform the controls only.
 limitations:
-  - Flat authored roads with one or two lanes. No scenery collision or retail data parsing.
+  - Flat authored roads with one or two lanes. Planar shop and vehicle contacts without impact dynamics or retail data parsing.
   - One authored pursuit without incident binding or deadlock recovery. Authored pedestrian paths without navmesh extraction. Native view limited to 5 km.
 updated: "2026-12-28"

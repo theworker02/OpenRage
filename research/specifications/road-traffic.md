@@ -23,7 +23,8 @@ original OpenRage JSON document. Coordinates are metres on a level XY plane.
 | --- | --- | --- |
 | nodes | id, x, y | 1 to 256 nodes, coordinates within +/-100000 |
 | roads | from, to, speed, optional lanes | Up to 2048 directed edges, each at least 3 metres long |
-| vehicles | id, from, to, cruise, optional offset | Up to 64 cars, starting at least 2.5 metres apart |
+| vehicles | id, from, to, cruise, optional offset | Up to 64 cars, starting at least 2.5 metres apart with non-overlapping footprints |
+| buildings | x, y, height | Up to 128 non-overlapping shop sites with heights from 4 to 80 metres |
 
 IDs are unsigned 16-bit integers. Use separate edges for opposite directions.
 Speed limits and cruise settings range from 0.5 to 14 m/s. Unknown fields,
@@ -131,7 +132,7 @@ Use `wanted_patrol` instead of `pursuit` with the same roster fields to wait
 for a [wanted response](wanted-dispatch.md). The viewer's `--wanted` queues
 a patrol report. The target represents the wanted vehicle in this authored
 scene. Only one team is supported. Incident-owned units, interception
-tactics and static scenery collision remain outside the model. Tight turns,
+tactics and street furniture collision remain outside the model. Tight turns,
 blocked merges and opposing traffic can stall. All geometry is original.
 
 ## Drive a live target
@@ -154,6 +155,29 @@ around buildings. Clearing wanted status restores scripted destinations.
 Ordinary drivers wait 9 to 20 ticks to restart after a stop, show brake
 lamps during braking and slow for pedestrians directly ahead.
 
+## Vehicle contacts
+
+Add `"buildings":[{"x":-9,"y":11.8,"height":6.6}]` to place a shop.
+The center and size come from the runtime. Every shop has an axis-aligned
+7.96 by 8 m footprint. Omitting this array leaves no shops. Older custom
+scenes that relied on automatic placement can copy the sites in the city
+fixture. Awnings, trees, tables and lamp posts remain decorative.
+
+The traffic layer checks 4.4 by 2 m oriented rectangles on a level plane.
+It tests both vehicles' axes, accepts non-overlapping positions in stable
+driver order and stops blocked movement. The controlled vehicle samples
+translation and rotation in increments of at most 0.12 m of estimated
+corner travel. External jumps above 64 m in a tick are rejected. Gameplay
+writes the accepted player pose back to the physics body. Read
+`Driver::contact` after a step to distinguish a vehicle ID from a zero-based
+building index. The model does not transfer momentum, deform cars or solve
+3D rigid bodies. Police can get stuck against buildings.
+
+```sh
+cargo test --locked -p openrage-runtime --test contacts --test street
+cargo test --locked -p openrage-viewer reversing_sun_direction
+```
+
 ## Pedestrian paths
 
 The optional scene field `paths` accepts an independent graph. For example,
@@ -171,8 +195,16 @@ pause at endpoints, sidestep neighbours and evade predicted vehicle paths.
 The viewer animates strides from travelled distance. Read current goals
 and behavior via `TrafficSystem::pedestrians()` and `Pedestrian::waypoint()`.
 
-Place paths on walkable terrain. There is no inferred navigation mesh,
-crowd deadlock solver or dynamic path replanning. Signal-controlled walkers
+Building footprints exclude walking links at load. Every 15 ticks the
+runtime checks links against vehicles travelling below 0.3 m/s with a
+0.35 m walking margin. A walker facing a blockage returns to the previous
+junction, recalculates the shortest available route and waits if there is
+no exit. Waiting walkers retry on the next refresh. Removing a vehicle
+reopens its links. In the city, parking between nodes 5 and 6 can divert
+walkers via nodes 14 and 15.
+
+Place paths on walkable terrain. There is no inferred navigation mesh or
+crowd deadlock solver. Signal-controlled walkers
 are separate. Path walkers do not automatically obey a light if routed
 across a road. Avoidance cannot prevent deliberate player impacts.
 
@@ -210,3 +242,7 @@ Pedestrian steering and pursuit draw on [Craig Reynolds' steering behaviors](htt
 CitizenFX also documents [fleeing a position](https://github.com/citizenfx/natives/blob/master/TASK/TaskSmartFleeCoord.md).
 Neither source establishes retail prediction horizons, path costs, controls
 or crowd spacing. These are local choices.
+
+The [Box2D collision overview](https://box2d.org/documentation/md_collision.html)
+describes geometric collision queries and the tunnelling problem. OpenRage
+uses its own rectangle tests and bounded sampling without a Box2D dependency.
