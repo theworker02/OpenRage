@@ -40,13 +40,14 @@ impl SectorGrid {
     }
 
     /// Chebyshev neighbourhood radius in cells (0 = only the camera cell).
+    /// Cells beyond the i32 coordinate range are clipped rather than wrapped.
     pub fn cells_in_radius(self, p: Vec3, cell_radius: i32) -> Vec<(i32, i32)> {
         let (cx, cy) = self.cell_of(p);
         let r = cell_radius.max(0);
         let mut out = Vec::new();
-        for dy in -r..=r {
-            for dx in -r..=r {
-                out.push((cx + dx, cy + dy));
+        for y in cy.saturating_sub(r)..=cy.saturating_add(r) {
+            for x in cx.saturating_sub(r)..=cx.saturating_add(r) {
+                out.push((x, y));
             }
         }
         out
@@ -416,4 +417,30 @@ mod tests {
         assert_eq!(by(mid, 2).reject, Some(RejectReason::OutsideLodDistance));
         assert_eq!(mid.resident_entities, 1);
     }
+    
+    #[test]
+    fn sector_grid_clips_at_integer_limits() {
+        let grid = SectorGrid::new(1.0);
+        let cells = grid.cells_in_radius(Vec3::new(f32::MAX, -f32::MAX, 0.0), 1);
+        assert_eq!(
+            cells,
+            vec![
+                (i32::MAX - 1, i32::MIN),
+                (i32::MAX, i32::MIN),
+                (i32::MAX - 1, i32::MIN + 1),
+                (i32::MAX, i32::MIN + 1),
+            ],
+        );
+        let cells = grid.cells_in_radius(Vec3::new(-f32::MAX, f32::MAX, 0.0), 1);
+        assert_eq!(
+            cells,
+            vec![
+                (i32::MIN, i32::MAX - 1),
+                (i32::MIN + 1, i32::MAX - 1),
+                (i32::MIN, i32::MAX),
+                (i32::MIN + 1, i32::MAX),
+            ],
+        );
+    }
 }
+
