@@ -4,6 +4,10 @@
 
 # OpenRage
 
+[![Workspace checks](https://img.shields.io/github/actions/workflow/status/theworker02/OpenRage/orkb-and-tests.yml?branch=main&style=flat-square&label=workspace%20CI)](https://github.com/theworker02/OpenRage/actions/workflows/orkb-and-tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/theworker02/OpenRage?style=flat-square&color=14735C&label=release&sort=date)](https://github.com/theworker02/OpenRage/releases/latest)
+[![OpenRage discussions](https://img.shields.io/badge/community-discussions-6443A4?style=flat-square)](https://github.com/theworker02/OpenRage/discussions)
+
 > **Open world systems, examined in daylight.**
 
 **OpenRage** is an independent, clean-room Rust workspace for studying and building
