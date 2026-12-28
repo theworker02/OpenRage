@@ -15,6 +15,8 @@ a game-data downloader, or a promise of commercial-game compatibility. Every
 implemented claim is backed by a documented scope, synthetic tests, and an explicit
 account of what remains unknown.
 
+Read the [OpenRage article on DEV](https://dev.to/magnexis/openrage-building-an-independent-open-world-research-engine-in-the-open-3682).
+
 | Project signal | Meaning |
 | --- | --- |
 | **OR** | Original runtime and tooling systems authored in this repository |
