@@ -33,16 +33,38 @@ impl Default for LocomotionPlayback {
 }
 
 impl LocomotionPlayback {
+    /// Default cadence, same phase: changing speed shouldn't give the legs whiplash.
     pub fn tick(&mut self, dt: f32, state: LocomotionState) {
-        self.state = state;
-        self.playback_rate = match state {
+        let playback_rate = match state {
             LocomotionState::Idle => 1.0,
             LocomotionState::Walk => 0.9,
             LocomotionState::Run => 1.15,
             LocomotionState::Sprint => 1.35,
         };
-        if dt.is_finite() && dt > 0.0 {
-            self.phase = (self.phase + dt * self.playback_rate).rem_euclid(1.0);
+        self.tick_with_rate(dt, state, playback_rate);
+    }
+
+    /// Set cycles per second: negative flees backwards; zero plays dead.
+    /// Negative rates reverse the loop; zero pauses it.
+    /// The state is always updated. Non-finite rates leave rate and phase unchanged;
+    /// nonpositive or non-finite dt, or a non-finite phase, leaves phase unchanged.
+    pub fn tick_with_rate(&mut self, dt: f32, state: LocomotionState, playback_rate: f32) {
+        self.state = state;
+        // NaN is not a speed, no matter what the crash report says.
+        if !playback_rate.is_finite() {
+            return;
+        }
+        self.playback_rate = playback_rate;
+        if dt.is_finite() && dt > 0.0 && self.phase.is_finite() {
+            // f64 keeps huge ticks finite. The pedestrian isn't so lucky.
+            let advance = f64::from(dt) * f64::from(playback_rate);
+            let phase = (f64::from(self.phase) + advance).rem_euclid(1.0) as f32;
+            // Rounding can produce 1.0: that's 0.0 wearing a fake moustache.
+            self.phase = if phase >= 1.0 {
+                0.0
+            } else {
+                phase
+            };
         }
     }
 }
@@ -112,5 +134,37 @@ mod tests {
     fn missing_state_clip_is_an_explicit_empty_result() {
         let clips = LocomotionClips::default();
         assert!(clips.sample(LocomotionPlayback::default()).is_none());
+    }
+
+    #[test]
+    fn custom_cadence_can_pause_and_reverse() {
+        let mut playback = LocomotionPlayback::default();
+        playback.tick_with_rate(0.25, LocomotionState::Walk, 2.0);
+        assert_eq!(playback.phase, 0.5);
+        assert_eq!(playback.playback_rate, 2.0);
+        playback.tick_with_rate(1.0, LocomotionState::Run, 0.0);
+        assert_eq!(playback.state, LocomotionState::Run);
+        assert_eq!(playback.phase, 0.5);
+        playback.tick_with_rate(0.75, LocomotionState::Sprint, -1.0);
+        assert_eq!(playback.phase, 0.75);
+        assert_eq!(playback.playback_rate, -1.0);
+    }
+
+    #[test]
+    fn invalid_inputs_and_large_ticks_do_not_poison_phase() {
+        let mut playback = LocomotionPlayback::default();
+        playback.tick_with_rate(1.0, LocomotionState::Walk, f32::NAN);
+        assert_eq!(playback.state, LocomotionState::Walk);
+        assert_eq!(playback.playback_rate, 1.0);
+        assert_eq!(playback.phase, 0.0);
+        playback.tick_with_rate(f32::NAN, LocomotionState::Run, 2.0);
+        assert_eq!(playback.state, LocomotionState::Run);
+        assert_eq!(playback.playback_rate, 2.0);
+        assert_eq!(playback.phase, 0.0);
+        playback.tick_with_rate(f32::MAX, LocomotionState::Sprint, f32::MAX);
+        assert!((0.0..1.0).contains(&playback.phase));
+        playback.phase = 0.0;
+        playback.tick_with_rate(f32::MIN_POSITIVE, LocomotionState::Walk, -1.0);
+        assert!((0.0..1.0).contains(&playback.phase));
     }
 }
